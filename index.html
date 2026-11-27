@@ -143,7 +143,7 @@ th.num{text-align:right}
 .act-wrap{position:relative;display:inline-block}
 .act-btn{width:30px;height:28px;border:1px solid var(--line);border-radius:6px;background:#fff;font-weight:800;color:var(--muted);letter-spacing:1px}
 .act-btn:hover{background:var(--paper);color:var(--text)}
-.act-menu{display:none;position:absolute;right:0;top:32px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(23,34,59,.16);z-index:60;min-width:130px;padding:6px;text-align:left}
+.act-menu{display:none;position:fixed;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(23,34,59,.16);z-index:300;min-width:150px;padding:6px;text-align:left}
 .act-menu.open{display:block}
 .act-menu button{display:block;width:100%;text-align:left;padding:8px 12px;border-radius:6px;font-size:13px;font-weight:500;white-space:nowrap}
 .act-menu button:hover{background:var(--paper)}
@@ -1697,11 +1697,25 @@ function renderOrderTable(){
 }
 function toggleActMenu(e,id){
   e.stopPropagation();
-  const m=document.getElementById('act-'+id); const wasOpen=m.classList.contains('open');
-  closeActMenus(); if(!wasOpen) m.classList.add('open');
+  const m=document.getElementById('act-'+id); if(!m) return;
+  const wasOpen=m.classList.contains('open');
+  closeActMenus(); if(wasOpen) return;
+  // 메뉴를 body로 옮겨 표의 스크롤 영역 밖에 표시
+  if(m.parentElement!==document.body){ m._home=m.parentElement; document.body.appendChild(m); }
+  m.classList.add('open');
+  const r=e.currentTarget.getBoundingClientRect();
+  const mw=m.offsetWidth, mh=m.offsetHeight;
+  let left=r.right-mw, top=r.bottom+4;
+  if(top+mh>window.innerHeight-8) top=r.top-mh-4;   // 아래 공간 부족하면 위로
+  if(left<8) left=8;
+  m.style.left=left+'px'; m.style.top=top+'px';
 }
-function closeActMenus(){ document.querySelectorAll('.act-menu.open').forEach(m=>m.classList.remove('open')); }
+function closeActMenus(){
+  document.querySelectorAll('.act-menu.open').forEach(m=>{ m.classList.remove('open'); if(m._home&&m._home.isConnected) m._home.appendChild(m); });
+}
 document.addEventListener('click',()=>closeActMenus());
+window.addEventListener('scroll',()=>closeActMenus(),true);
+window.addEventListener('resize',()=>closeActMenus());
 /* 주문 상세 보기 */
 function orderDetail(id){
   const o=orders.find(x=>x.id===id);
@@ -1733,8 +1747,9 @@ function orderDetail(id){
       <span>마진 <b class="${margin>=0?'margin-pos':'margin-neg'}">${won(margin)}</b> <span style="font-size:12px;color:var(--muted)">(${supply>0?Math.round(margin/supply*100):0}%)</span></span>
       <span>부가세 <b>${won(vat)}</b></span>
       <span class="grand">합계 <b>${won(supply+vat)}</b></span>
-      ${orderCash(o)?`<span>현금수령 <b style="color:var(--stamp)">${won(orderCash(o))}</b> <span style="font-size:11px;color:var(--muted)">(원가 ${wonS(cost)} + 회사몫 ${wonS(margin-settleAmt(margin,orderRate(o)))} 차감)</span></span>`:''}
-      <span>정산금 <b class="${settleCls(orderSettle(o))}" style="${orderSettle(o)<0?'':'color:var(--primary)'}">${won(orderSettle(o))}</b></span>
+      ${isCash(o)
+        ?`<span>💵 현금수령 <b style="color:var(--amber)">${won(orderCash(o))}</b></span><span>정산 차감 <b style="color:var(--stamp)">−${won(orderCashDue(o))}</b> <span style="font-size:11px;color:var(--muted)">(원가+회사몫)</span></span>`
+        :`<span>정산금 <b style="color:var(--primary)">${won(orderSettle(o))}</b></span>`}
     </div>
   </div>
   <div class="modal-f">
@@ -2238,11 +2253,11 @@ function renderErpUI(){
     <div class="card"><div class="card-h"><h3>거래처별 매출 순위</h3></div><div class="card-b flush" id="erpRank"></div></div>
   </div>
   <div class="card" style="margin-top:16px">
-    <div class="card-h"><h3>📅 월별 적립 정산금</h3><span style="font-size:12px;color:var(--muted)">최근 6개월 · 월별로 쌓인 정산금 합계</span></div>
+    <div class="card-h"><h3>📅 월별 적립 정산금</h3><span style="font-size:12px;color:var(--muted)">최근 6개월 · 실지급 기준 (계좌 정산금 − 현금 차감)</span></div>
     <div class="card-b flush" id="erpMonthly"></div>
   </div>
   <div class="card" style="margin-top:16px">
-    <div class="card-h"><h3>💰 직원별 정산 관리</h3><span style="font-size:12px;color:var(--muted)">정산금 = 마진(판매−원가) × 직원 정산율 · 직원을 클릭하면 건별 내역이 표시됩니다</span></div>
+    <div class="card-h"><h3>💰 직원별 정산 관리</h3><span style="font-size:12px;color:var(--muted)">실지급액 = 계좌 건 정산금 − 현금 건 차감(원가+회사 몫) · 직원 클릭 시 건별 내역</span></div>
     <div class="card-b flush" id="erpSettle"></div>
   </div>
   <div class="card" style="margin-top:16px"><div class="card-h"><h3 id="settleDetailTitle">정산 상세 내역</h3></div><div class="card-b flush" id="settleDetail"><div class="empty">위 정산 표에서 직원을 선택하면 주문 건별 정산 내역이 표시됩니다.</div></div></div>
@@ -2350,7 +2365,7 @@ function drawMonthlySettle(){
     const mine=orders.filter(o=>o.userId===u.id && (!st||o.status===st));
     const vals=months.map(m=>{
       const b=erpBasis(); const mo=mine.filter(o=>(o[b]||o.date).startsWith(m));
-      return mo.reduce((sum,o)=>sum+orderSettle(o),0);
+      return mo.reduce((sum,o)=>sum+orderNet(o),0);
     });
     return {u, vals, total:vals.reduce((a,b)=>a+b,0)};
   }).filter(r=>isAdmin?true:true);
@@ -2379,7 +2394,13 @@ const orderRate = o => {
 const rateSource = o => hasVal(o.settleRate) ? 'order' : (hasVal(clientOf(o.clientId)?.settleRate) ? 'client' : 'user');
 const orderSettleBase = o => settleAmt(orderMargin(o), orderRate(o));
 const orderCash = o => o.cashReceived||0;
-const orderSettle = o => orderSettleBase(o) - orderCash(o);
+const isCash = o => orderCash(o)>0;
+/* 정산금(계좌 지급 대상): 현금 건은 제외 */
+const orderSettle = o => isCash(o) ? 0 : orderSettleBase(o);
+/* 현금 건 회사 입금액: 직원이 받은 현금 − 직원 몫 정산금 = 원가 + 회사 몫 (+초과 수령분) */
+const orderCashDue = o => isCash(o) ? orderCash(o) - orderSettleBase(o) : 0;
+/* 실지급 정산금 = 계좌 건 정산금 − 현금 건 차감액 (직원이 회사에 입금하지 않고 정산에서 차감) */
+const orderNet = o => orderSettle(o) - orderCashDue(o);
 const settleCls = v => v<0 ? 'margin-neg' : '';
 function drawSettle(list){
   const isAdmin=currentUser.role==='admin';
@@ -2388,12 +2409,17 @@ function drawSettle(list){
     const sales=mine.reduce((s,o)=>s+orderTotal(o),0);
     const cost=mine.reduce((s,o)=>s+orderCost(o),0);
     const margin=sales-cost;
-    return {u, count:mine.length, sales, cost, margin, settle:mine.reduce((sum,o)=>sum+orderSettle(o),0)};
-  }).sort((a,b)=>b.settle-a.settle);
+    return {u, count:mine.length, sales, cost, margin,
+      settle:mine.reduce((sum,o)=>sum+orderSettle(o),0),
+      cashCnt:mine.filter(isCash).length,
+      cashRecv:mine.reduce((sum,o)=>sum+orderCash(o),0),
+      cashDue:mine.reduce((sum,o)=>sum+orderCashDue(o),0),
+      net:mine.reduce((sum,o)=>sum+orderNet(o),0)};
+  }).sort((a,b)=>b.net-a.net);
 
   document.getElementById('erpSettle').innerHTML = staff.some(r=>r.count) ? `
   <table><thead><tr>
-    <th>직원</th><th class="num">주문</th><th class="num">매출</th><th class="num">원가</th><th class="num">마진</th><th class="num">정산율</th><th class="num">정산금</th>${isAdmin?'<th style="width:80px"></th>':''}
+    <th>직원</th><th class="num">주문</th><th class="num">매출</th><th class="num">원가</th><th class="num">마진</th><th class="num">정산율</th><th class="num">정산금<br><span style="font-weight:500">(계좌 건)</span></th><th class="num">현금 수령<br><span style="font-weight:500">(현금 건)</span></th><th class="num">현금 차감<br><span style="font-weight:500">(원가+회사몫)</span></th><th class="num">실지급액</th>${isAdmin?'<th style="width:80px"></th>':''}
   </tr></thead><tbody>
   ${staff.map(r=>`<tr style="cursor:pointer" onclick="settleDetail(${r.u.id})">
     <td><b>${esc(r.u.name)}</b> <span style="font-size:11px;color:var(--muted)">${r.u.role==='admin'?'관리자':'팀원'}</span></td>
@@ -2402,7 +2428,10 @@ function drawSettle(list){
     <td class="num" style="color:var(--amber)">${wonS(r.cost)}</td>
     <td class="num ${r.margin>=0?'margin-pos':'margin-neg'}" style="font-weight:700">${wonS(r.margin)}</td>
     <td class="num"><b>${r.u.rate||0}%</b></td>
-    <td class="num ${settleCls(r.settle)}" style="font-weight:800;${r.settle<0?'':'color:var(--primary)'}">${wonS(r.settle)}</td>
+    <td class="num" style="font-weight:800;color:var(--primary)">${wonS(r.settle)}</td>
+    <td class="num" style="color:var(--amber)">${r.cashCnt?wonS(r.cashRecv)+` <span style="font-size:11px;color:var(--muted)">${r.cashCnt}건</span>`:'-'}</td>
+    <td class="num" style="font-weight:700;color:var(--stamp)">${r.cashCnt?'−'+wonS(r.cashDue):'-'}</td>
+    <td class="num ${settleCls(r.net)}" style="font-weight:800;font-size:14px;${r.net<0?'':'color:var(--primary)'}">${wonS(r.net)}</td>
     ${isAdmin?`<td style="text-align:right"><button class="mini-btn" onclick="event.stopPropagation();rateForm(${r.u.id})">정산율</button></td>`:''}
   </tr>`).join('')}
   </tbody></table>` : '<div class="empty">기간 내 정산할 주문이 없습니다.</div>';
@@ -2416,7 +2445,7 @@ function settleDetail(userId){
   document.getElementById('settleDetailTitle').textContent=`정산 상세 내역 · ${u?.name||''} (기본 정산율 ${u?.rate||0}%)`;
   const isAdmin=currentUser.role==='admin';
   document.getElementById('settleDetail').innerHTML = mine.length ? `
-  <table><thead><tr><th>등록일</th><th>거래처</th><th>품목</th><th class="num">매출</th><th class="num">원가</th><th class="num">마진</th><th class="num">정산율</th><th class="num">현금수령</th><th class="num">정산금</th><th>상태</th><th style="text-align:center;width:70px">입금</th></tr></thead><tbody>
+  <table><thead><tr><th>등록일</th><th>거래처</th><th>품목</th><th class="num">매출</th><th class="num">원가</th><th class="num">마진</th><th class="num">정산율</th><th>구분</th><th class="num">정산금</th><th class="num">현금 차감</th><th>상태</th><th style="text-align:center;width:70px">입금</th></tr></thead><tbody>
   ${mine.map(o=>{
     const sales=orderTotal(o), cost=orderCost(o), margin=sales-cost;
     const custom=(o.settleRate!==null&&o.settleRate!==undefined);
@@ -2433,19 +2462,27 @@ function settleDetail(userId){
         ?`<button class="mini-btn ${src!=='user'?'blue':''}" onclick="rateOrderForm(${o.id})" title="이 주문만 정산율 변경">${orderRate(o)}%${srcLbl}</button>`
         :`<span style="font-weight:700${src!=='user'?';color:var(--primary)':''}">${orderRate(o)}%${srcLbl}</span>`}
     </td>
-    <td class="num" onclick="event.stopPropagation()">
-      ${orderCash(o)
-        ?`<button class="mini-btn" style="color:var(--stamp);border-color:var(--stamp)" onclick="cashForm(${o.id})" title="${esc(o.cashMemo||'')}">−${wonS(orderCash(o))}</button>`
-        :`<button class="mini-btn" onclick="cashForm(${o.id})" title="현금 수령 등록">현금</button>`}
+    <td onclick="event.stopPropagation()">
+      ${isCash(o)
+        ?`<button class="mini-btn" style="color:var(--amber);border-color:var(--amber);background:var(--amber-soft)" onclick="cashForm(${o.id})" title="${esc(o.cashMemo||'')} · 수령 ${wonS(orderCash(o))}원">💵 현금</button>`
+        :`<button class="mini-btn" onclick="cashForm(${o.id})" title="현금 수령으로 전환">계좌</button>`}
     </td>
-    <td class="num ${settleCls(orderSettle(o))}" style="font-weight:800;${orderSettle(o)<0?'':'color:var(--primary)'}">${wonS(orderSettle(o))}</td>
+    <td class="num" style="font-weight:800;${isCash(o)?'color:var(--muted)':'color:var(--primary)'}">${isCash(o)?'-':wonS(orderSettle(o))}</td>
+    <td class="num" style="font-weight:800;${isCash(o)?'color:var(--stamp)':'color:var(--muted)'}">${isCash(o)?'−'+wonS(orderCashDue(o)):'-'}</td>
     <td><span class="status-pill ${o.status==='완료'?'st-done':'st-ing'}">${o.status}</span></td>
     <td style="text-align:center" onclick="event.stopPropagation()"><input type="checkbox" style="width:17px;height:17px;cursor:pointer" ${o.paid?'checked':''} onclick="event.preventDefault();confirmPaid(${o.id},${o.paid?'false':'true'})"></td>
   </tr>`;}).join('')}
-  </tbody><tfoot><tr style="background:#FBFBF7;font-weight:800">
-    <td colspan="8" style="text-align:right">입금 완료 정산금 합계</td>
-    <td class="num" style="color:var(--green)">${wonS(mine.filter(o=>o.paid).reduce((sum,o)=>sum+orderSettle(o),0))}</td>
-    <td colspan="2" style="font-weight:600;color:var(--muted);font-size:12px">${mine.filter(o=>o.paid).length} / ${mine.length}건</td>
+  </tbody><tfoot>
+  <tr style="background:#FBFBF7;font-weight:700">
+    <td colspan="8" style="text-align:right;color:var(--muted)">정산금 합계 (계좌 ${mine.filter(o=>!isCash(o)).length}건) · 현금 차감 (현금 ${mine.filter(isCash).length}건)</td>
+    <td class="num" style="color:var(--primary)">${wonS(mine.reduce((sum,o)=>sum+orderSettle(o),0))}</td>
+    <td class="num" style="color:var(--stamp)">−${wonS(mine.reduce((sum,o)=>sum+orderCashDue(o),0))}</td>
+    <td colspan="2"></td>
+  </tr>
+  <tr style="background:var(--primary-soft);font-weight:800">
+    <td colspan="8" style="text-align:right">실지급 정산금 (차감 후)</td>
+    <td class="num ${settleCls(mine.reduce((sum,o)=>sum+orderNet(o),0))}" colspan="2" style="font-size:15px;${mine.reduce((sum,o)=>sum+orderNet(o),0)<0?'':'color:var(--primary)'}">${wonS(mine.reduce((sum,o)=>sum+orderNet(o),0))}</td>
+    <td colspan="2" style="font-weight:600;color:var(--muted);font-size:12px">입금완료 ${mine.filter(o=>o.paid).length} / ${mine.length}건</td>
   </tr></tfoot></table>` : '<div class="empty">기간 내 주문이 없습니다.</div>';
 
 }
@@ -2485,7 +2522,7 @@ function cashForm(id){
   <div class="modal-h"><h3>💵 현금 수령 등록</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b">
     <div style="background:var(--amber-soft);color:var(--amber);font-size:12.5px;font-weight:600;padding:10px 12px;border-radius:8px;margin-bottom:14px">
-      직원이 거래처에서 매출액을 현금으로 직접 받은 경우입니다. 매출 전액이 직원에게 있으므로 <b>원가 + 회사 몫 정산금</b>을 정산에서 차감(마이너스)합니다.
+      직원이 거래처에서 매출액을 현금으로 직접 받은 경우입니다. 이 건은 정산금에서 제외되고, <b>원가 + 회사 몫 정산금</b>이 '현금 차감'으로 잡혀 직원의 다른 정산금에서 차감됩니다.
     </div>
     <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13px;margin-bottom:14px">
       <b style="color:var(--muted)">거래처</b><span>${esc(clientOf(o.clientId)?.name||'-')}</span>
@@ -2505,10 +2542,10 @@ function cashForm(id){
       <tr><td style="color:var(--muted)">　회사 몫 정산금 (마진의 ${100-rate}%) 차감</td><td class="num" style="color:var(--amber)">−${wonS(coShare)}</td></tr>
       <tr><td style="color:var(--muted)">　직원 몫 정산금 (마진의 ${rate}%)</td><td class="num" style="color:var(--green)">+${wonS(empShare)}</td></tr>
       <tr id="cp_extraRow" style="display:none"><td style="color:var(--muted)">　공급가 초과 수령분 (VAT 등) 차감</td><td class="num" style="color:var(--amber)" id="cp_extra"></td></tr>
-      <tr style="background:#FBFBF7;font-weight:800"><td>직원 정산금 (차감 후)</td><td class="num" id="cashPreview" style="color:var(--stamp)">${won(empShare-(cur||sales))}</td></tr>
+      <tr style="background:#FBFBF7;font-weight:800"><td>정산에서 차감될 금액</td><td class="num" id="cashPreview" style="color:var(--stamp)">${won((cur||sales)-empShare)}</td></tr>
     </tbody></table>
     <div class="field"><label>메모</label><input id="f_cashMemo" value="${esc(o.cashMemo||'')}" placeholder="예: 10/16 현장에서 현금 수령"></div>
-    <div style="font-size:12px;color:var(--muted)">마이너스 금액은 직원이 회사에 입금해야 할 금액입니다.</div>
+    <div style="font-size:12px;color:var(--muted)">회사에 따로 입금하지 않고, 위 금액만큼 직원의 계좌 정산금에서 차감됩니다.</div>
   </div>
   <div class="modal-f">
     ${cur?`<button class="btn btn-ghost" style="margin-right:auto;color:var(--stamp)" onclick="saveCash(${id},0)">현금 수령 해제</button>`:''}
@@ -2523,9 +2560,9 @@ function cashRecalc(sales,cost,empShare){
   const row=document.getElementById('cp_extraRow');
   if(extra>0){ row.style.display=''; document.getElementById('cp_extra').textContent='−'+wonS(extra); }
   else row.style.display='none';
-  const res=empShare-v;
+  const res=v-empShare;
   const el=document.getElementById('cashPreview');
-  el.textContent=won(res); el.style.color=res<0?'var(--stamp)':'var(--primary)';
+  el.textContent=won(res); el.style.color=res>0?'var(--stamp)':'var(--primary)';
 }
 async function saveCash(id, reset){
   let amt, memo='';
@@ -2538,7 +2575,7 @@ async function saveCash(id, reset){
   try{ await dbUpd('orders',id,{cashReceived:amt, cashMemo:memo}); }catch(e){ return; }
   const o=orders.find(x=>x.id===id); if(o){ o.cashReceived=amt; o.cashMemo=memo; }
   closeModal(); drawErp();
-  toast(amt?'현금 수령을 등록했습니다 (정산금에서 차감)':'현금 수령을 해제했습니다');
+  toast(amt?'현금 수령으로 등록했습니다 (정산금에서 분리)':'현금 수령을 해제했습니다 (계좌 건으로 전환)');
 }
 
 /* 주문별 정산율 개별 지정 (슈퍼어드민) */
@@ -2649,25 +2686,26 @@ function exportExcel(){
   list=[...list].sort((a,b)=>a.date.localeCompare(b.date));
 
   /* 시트1: 주문 내역 (정산금 = 해당 주문 마진 × 담당자 정산율) */
-  const rows1=[['등록일','거래처','담당자','품목','시작일','마감일','공급가','원가','부가세','합계','정산율(%)','현금수령','정산금','입금여부']];
+  const rows1=[['등록일','거래처','담당자','품목','시작일','마감일','공급가','원가','부가세','합계','정산율(%)','구분','정산금(계좌)','현금수령','현금 차감','실지급액','입금여부']];
   list.forEach(o=>{
     const u=userOf(o.userId);
     const sales=orderTotal(o), cost=orderCost(o), margin=sales-cost, vat=Math.round(sales*0.1);
     rows1.push([o.date, clientOf(o.clientId)?.name||'-', u?.name||'-',
       o.items.map(i=>`${i.name} x${i.qty}`).join(', '),
-      o.startDate, o.dueDate, sales, cost, vat, sales+vat, orderRate(o), orderCash(o)?-orderCash(o):0, orderSettle(o),
+      o.startDate, o.dueDate, sales, cost, vat, sales+vat, orderRate(o), isCash(o)?'현금':'계좌', orderSettle(o), orderCash(o), orderCashDue(o)?-orderCashDue(o):0, orderNet(o),
       o.paid?'입금완료':'입금대기']);
   });
   const tSales=list.reduce((s,o)=>s+orderTotal(o),0), tCost=list.reduce((s,o)=>s+orderCost(o),0);
   const tSettle=list.reduce((s,o)=>s+orderSettle(o),0);
   const paidCnt=list.filter(o=>o.paid).length;
   rows1.push([]);
-  const tCash=list.reduce((s,o)=>s+orderCash(o),0);
-  rows1.push(['합계','','','','','',tSales,tCost,Math.round(tSales*0.1),tSales+Math.round(tSales*0.1),'',tCash?-tCash:0,tSettle,`입금완료 ${paidCnt}/${list.length}건`]);
+  const tCash=list.reduce((s,o)=>s+orderCash(o),0), tCashDue=list.reduce((s,o)=>s+orderCashDue(o),0);
+  const tNet=list.reduce((s,o)=>s+orderNet(o),0);
+  rows1.push(['합계','','','','','',tSales,tCost,Math.round(tSales*0.1),tSales+Math.round(tSales*0.1),'','',tSettle,tCash,tCashDue?-tCashDue:0,tNet,`입금완료 ${paidCnt}/${list.length}건`]);
 
   /* 시트2: 직원별 정산 */
   const staffIds=[...new Set(list.map(o=>o.userId))];
-  const rows2=[['직원','정산율(%)','주문 건수','매출','원가','정산금','입금완료 정산금']];
+  const rows2=[['직원','정산율(%)','주문 건수','매출','원가','정산금(계좌)','현금 건수','현금 수령','현금 차감','실지급액','입금완료 정산금']];
   staffIds.map(uid=>{
     const u=userOf(uid);
     const mine=list.filter(o=>o.userId===uid);
@@ -2677,14 +2715,16 @@ function exportExcel(){
   }).sort((a,b)=>b.margin-a.margin).forEach(r=>{
     const mineX=list.filter(o=>o.userId===r.u?.id);
     const paidSettle=mineX.filter(o=>o.paid).reduce((sum,o)=>sum+orderSettle(o),0);
-    rows2.push([r.u?.name||'-', r.u?.rate||0, r.count, r.sales, r.cost, mineX.reduce((sum,o)=>sum+orderSettle(o),0), paidSettle]);
+    const cd=mineX.reduce((sum,o)=>sum+orderCashDue(o),0);
+    rows2.push([r.u?.name||'-', r.u?.rate||0, r.count, r.sales, r.cost, mineX.reduce((sum,o)=>sum+orderSettle(o),0),
+      mineX.filter(isCash).length, mineX.reduce((sum,o)=>sum+orderCash(o),0), cd?-cd:0, mineX.reduce((sum,o)=>sum+orderNet(o),0), paidSettle]);
   });
 
   const wb=XLSX.utils.book_new();
   const ws1=XLSX.utils.aoa_to_sheet(rows1);
-  ws1['!cols']=[{wch:11},{wch:16},{wch:9},{wch:38},{wch:11},{wch:11},{wch:13},{wch:12},{wch:12},{wch:14},{wch:10},{wch:12},{wch:12},{wch:11}];
+  ws1['!cols']=[{wch:11},{wch:16},{wch:9},{wch:38},{wch:11},{wch:11},{wch:13},{wch:12},{wch:12},{wch:14},{wch:10},{wch:7},{wch:13},{wch:12},{wch:12},{wch:13},{wch:11}];
   const ws2=XLSX.utils.aoa_to_sheet(rows2);
-  ws2['!cols']=[{wch:10},{wch:10},{wch:10},{wch:13},{wch:12},{wch:12},{wch:15}];
+  ws2['!cols']=[{wch:10},{wch:10},{wch:10},{wch:13},{wch:12},{wch:13},{wch:9},{wch:12},{wch:12},{wch:13},{wch:15}];
   XLSX.utils.book_append_sheet(wb, ws1, '주문내역');
   XLSX.utils.book_append_sheet(wb, ws2, '직원별정산');
   const staffTag = staffId ? `_${userOf(staffId)?.name||''}` : '';
