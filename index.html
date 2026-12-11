@@ -207,6 +207,47 @@ tr.selected{background:var(--primary-soft)!important}
 .acc-item.pickable{cursor:pointer}
 .acc-item.pickable:hover{background:var(--primary-soft)}
 .acc-count{font-size:12px;color:var(--muted);font-weight:500;margin-left:8px}
+.att-my{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.att-date{font-weight:800;font-size:15px;white-space:nowrap}
+.att-date span{font-weight:500;font-size:12px;color:var(--muted);margin-left:10px}
+.att-times{display:flex;align-items:center;gap:20px;margin-top:8px;font-size:13px;color:var(--muted);flex-wrap:wrap;white-space:nowrap}
+.att-times b{font-size:18px;color:var(--text);font-variant-numeric:tabular-nums;margin-left:6px;font-weight:800}
+.att-btn{padding:12px 30px;font-size:15px}
+.att-out{background:var(--ink);color:#fff}
+.att-ctl{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted);white-space:nowrap}
+.att-ctl input{width:150px;padding:6px 10px;font-size:13px}
+.att-stats{display:grid;grid-template-columns:repeat(6,1fr);border-bottom:1px solid var(--line)}
+.att-stats div{padding:14px 18px;border-right:1px solid var(--line);font-size:13px;color:var(--muted);white-space:nowrap}
+.att-stats div:last-child{border-right:0}
+.att-stats span{display:block;font-size:11px;font-weight:700;margin-bottom:2px}
+.att-stats b{font-size:20px;font-weight:800;color:var(--text);margin-right:2px;font-variant-numeric:tabular-nums}
+.att-stats .warn b{color:var(--amber)}
+.att-stats .bad b{color:var(--stamp)}
+@media(max-width:900px){.att-stats{grid-template-columns:repeat(3,1fr)}}
+.att-t{font-variant-numeric:tabular-nums;font-weight:700}
+.att-hint{font-size:12px;color:var(--muted);margin-top:8px;white-space:nowrap}
+.att-cfgbar{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin-bottom:16px;font-size:13px;color:var(--muted);white-space:nowrap}
+.att-cfgbar span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.att-cfgbar b{color:var(--text)}
+.att-grid{width:auto;min-width:100%}
+.att-grid th,.att-grid td{padding:7px 0;text-align:center;min-width:31px;font-size:12px}
+.att-grid th{line-height:1.3}
+.att-grid th span{font-weight:500;font-size:10px}
+.att-grid th:first-child,.att-grid td:first-child{position:sticky;left:0;background:#fff;text-align:left;padding:7px 16px;min-width:120px;z-index:1}
+.att-grid .we{background:#F6F6F2}
+.att-grid .td-today{box-shadow:inset 2px 0 0 var(--primary),inset -2px 0 0 var(--primary)}
+.att-m{font-weight:800;font-size:13px}
+.att-m.ok{color:var(--green)}
+.att-m.warn{color:var(--amber)}
+.att-m.bad{color:var(--stamp)}
+.att-m.off{color:var(--muted);font-size:11px;font-weight:700}
+.org-div{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.org-div-h,.org-team{display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:nowrap}
+.org-div-h{padding:12px 14px;background:#FBFBF9;font-size:14px}
+.org-team{padding:9px 14px 9px 24px;border-top:1px solid var(--line);font-size:13px}
+.org-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.org-act{display:flex;gap:6px;flex-shrink:0}
+.org-note{background:var(--amber-soft);color:var(--amber);font-size:12.5px;font-weight:600;padding:10px 14px;border-radius:8px;margin-bottom:16px;white-space:normal;line-height:1.6}
 
 /* 직원별 매출 아코디언 */
 .staff-acc .acc-h{background:#fff;padding:15px 18px}
@@ -329,12 +370,13 @@ tr.selected{background:var(--primary-soft)!important}
     <nav class="nav" id="navMenu">
       <div class="nav-label">업무</div>
       <button data-page="dashboard" onclick="go('dashboard')"><span class="ico">▦</span><span class="txt">대시보드</span></button>
+      <button data-page="attendance" onclick="go('attendance')"><span class="ico">◷</span><span class="txt">출퇴근</span></button>
       <button data-page="orderNew" onclick="go('orderNew')"><span class="ico">＋</span><span class="txt">주문 등록</span></button>
       <button data-page="orders" onclick="go('orders')"><span class="ico">☰</span><span class="txt">주문 목록</span></button>
       <button data-page="quote" onclick="go('quote')"><span class="ico">▤</span><span class="txt">견적서</span></button>
       <div class="nav-label">기준 정보</div>
       <button data-page="clients" onclick="go('clients')"><span class="ico">◈</span><span class="txt">거래처 관리</span></button>
-      <button data-page="suppliers" onclick="go('suppliers')"><span class="ico">⬡</span><span class="txt">공급사 관리</span></button>
+      <button data-page="suppliers" onclick="go('suppliers')" id="navSuppliers"><span class="ico">⬡</span><span class="txt">공급사 관리</span></button>
       <button data-page="products" onclick="go('products')"><span class="ico">▣</span><span class="txt">상품 관리</span></button>
       <button data-page="forms" onclick="go('forms')" id="navForms"><span class="ico">▥</span><span class="txt">견적서 양식</span></button>
       <div class="nav-label">경영</div>
@@ -389,19 +431,27 @@ const SB_KEY='sb_publishable_BLlvvY7I-MKv2pAwYSSFdA_OYKO1Khg';
 const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
 
 let users=[], clients=[], suppliers=[], supCategories=[], supProducts=[], categories=[], products=[], orders=[], notifications=[], quoteForms=[], samples=[], clientProducts=[];
+let divisions=[], teams=[];   // 조직: 본부 · 팀
+let orgReady=false;           // 조직 테이블(SQL) 적용 여부
 
+/* DB에 새 테이블·열이 아직 없을 때(SQL 미실행) 안내 */
+const SCHEMA_ERR=/schema cache|Could not find|does not exist|PGRST20[45]|42P01|42703/i;
+function dbErrMsg(error){
+  const m=(error&&error.message)||'서버 오류';
+  return SCHEMA_ERR.test(m+' '+((error&&error.code)||'')) ? 'DB 업데이트가 필요합니다 — Supabase에서 최신 SQL을 먼저 실행해주세요' : m;
+}
 async function dbIns(t,row){
   const {data,error}=await sb.from(t).insert(row).select().single();
-  if(error){ console.error(t,error); toast('저장 실패: '+(error.message||'서버 오류')); throw error; }
+  if(error){ console.error(t,error); toast('저장 실패: '+dbErrMsg(error), 6000); throw error; }
   return data;
 }
 async function dbUpd(t,id,patch){
   const {error}=await sb.from(t).update(patch).eq('id',id);
-  if(error){ console.error(t,error); toast('수정 실패: '+(error.message||'서버 오류')); throw error; }
+  if(error){ console.error(t,error); toast('수정 실패: '+dbErrMsg(error), 6000); throw error; }
 }
 async function dbDel(t,id){
   const {error}=await sb.from(t).delete().eq('id',id);
-  if(error){ console.error(t,error); toast('삭제 실패: '+(error.message||'서버 오류')); throw error; }
+  if(error){ console.error(t,error); toast('삭제 실패: '+dbErrMsg(error), 6000); throw error; }
 }
 async function loadAll(){
   const tables=['users','clients','suppliers','supCategories','supProducts','categories','products','orders','notifications','quoteForms','samples','clientProducts'];
@@ -416,6 +466,16 @@ async function loadAll(){
     if(co) supplier={...supplier, name:co.name||'', bizNo:co.bizNo||'', ceo:co.ceo||'', addr:co.addr||'',
       phone:co.phone||'', email:co.email||'', bank:co.bank||'', account:co.account||'', holder:co.holder||''};
   }catch(e){ console.warn('company load', e); }
+  // 조직(본부·팀): 테이블이 아직 없으면(SQL 미실행) 기존 방식대로 동작
+  try{
+    const [dv,tm]=await Promise.all([sb.from('divisions').select('*').order('id'), sb.from('teams').select('*').order('id')]);
+    const er=dv.error||tm.error;
+    if(!er){ divisions=dv.data||[]; teams=tm.data||[]; orgReady=true; }
+    else if(SCHEMA_ERR.test((er.message||'')+' '+(er.code||''))){ divisions=[]; teams=[]; orgReady=false; }
+    else console.warn('org load', er); // 일시적 오류: 이전 값 유지
+  }catch(e){ console.warn('org load', e); }
+  // 내 계정의 권한·소속을 서버 값으로 최신화
+  if(currentUser){ const me=users.find(u=>u.id===currentUser.id); if(me){ currentUser=me; saveSession(me); applyRoleUI(); } }
   return true;
 }
 async function refreshData(){
@@ -467,13 +527,73 @@ function dChip(o){
   if(n<=3) return `<span class="dchip d-soon">D-${n}</span>`;
   return `<span class="dchip d-ok">D-${n}</span>`;
 }
-function myOrders(){ return currentUser.role==='admin' ? orders : orders.filter(o=>o.userId===currentUser.id); }
-function myClients(){ return currentUser.role==='admin' ? clients : clients.filter(c=>c.userId===currentUser.id); }
+/* ============================================================
+   조직 · 권한: 최고관리자 > 본부관리자 > 팀관리자 > 팀원
+   - 조회 범위: 최고관리자=전사 / 본부관리자=소속 본부 / 팀관리자=소속 팀 / 팀원=본인
+   - 원가·마진: 본부관리자 이상만 열람
+   - 계정 생성: 팀관리자 이상 (자기보다 아래 직급만)
+============================================================ */
+const ROLE_LV={member:1, lead:2, hq:3, admin:4};
+const ROLE_NAME={admin:'최고관리자', hq:'본부관리자', lead:'팀관리자', member:'팀원'};
+const roleLv = r => ROLE_LV[r]||1;
+const roleName = r => ROLE_NAME[r]||'팀원';
+const amAdmin = () => currentUser?.role==='admin';
+const isMgr = () => roleLv(currentUser?.role)>=2;        // 팀관리자 이상
+const canSeeCost = () => roleLv(currentUser?.role)>=3;   // 본부관리자 이상
+const canManageUsers = () => isMgr();
+const teamOf = id => teams.find(t=>t.id===id);
+const divOf = id => divisions.find(d=>d.id===id);
+/* 소속 본부: 팀이 있으면 그 팀의 본부, 없으면 본부 직속 */
+const userDivId = u => { if(!u) return null; const t=u.teamId?teamOf(u.teamId):null; return (t?t.divisionId:u.divisionId)||null; };
+function orgLabel(u){
+  if(!u) return '';
+  if(u.role==='admin') return '전사';
+  const t=u.teamId?teamOf(u.teamId):null, d=divOf(userDivId(u));
+  return [d?.name, t?.name].filter(Boolean).join(' · ');
+}
+/* 내가 볼 수 있는 직원 목록 (본인 포함) */
+function scopeUsers(){
+  const me=currentUser; if(!me) return [];
+  let list=[];
+  if(me.role==='admin') list=users;
+  else if(me.role==='hq'){ const d=userDivId(me); if(d) list=users.filter(u=>u.role!=='admin'&&userDivId(u)===d); }
+  else if(me.role==='lead'){ if(me.teamId) list=users.filter(u=>u.teamId===me.teamId&&roleLv(u.role)<=2); }
+  if(!list.some(u=>u.id===me.id)) list=[userOf(me.id)||me, ...list];
+  return list;
+}
+function scopeIds(){ return new Set(scopeUsers().map(u=>u.id)); }
+const inScope = uid => amAdmin() || scopeIds().has(uid);
+function scopeLabel(){
+  const me=currentUser;
+  if(me.role==='admin') return '전사';
+  if(me.role==='hq') return divOf(userDivId(me))?.name||'본부 미지정';
+  if(me.role==='lead') return teamOf(me.teamId)?.name||'팀 미지정';
+  return '내 담당';
+}
+function myOrders(){ if(amAdmin()) return orders; const ids=scopeIds(); return orders.filter(o=>ids.has(o.userId)); }
+function myClients(){ if(amAdmin()) return clients; const ids=scopeIds(); return clients.filter(c=>ids.has(c.userId)); }
+/* 담당자 선택 옵션 (내 조회 범위의 직원) */
+function ownerOptions(selId){
+  let list=scopeUsers();
+  const sel=selId?userOf(selId):null;
+  if(sel && !list.some(u=>u.id===sel.id)) list=[sel, ...list];
+  return list.map(u=>`<option value="${u.id}" ${u.id===selId?'selected':''}>${esc(u.name)}${u.role!=='member'?' ('+roleName(u.role)+')':''}</option>`).join('');
+}
+/* 메뉴 · 권한 표시 갱신 */
+function applyRoleUI(){
+  const u=currentUser; if(!u) return;
+  const org=orgLabel(u);
+  document.getElementById('sideUserName').textContent=u.name;
+  document.getElementById('sideUserRole').textContent=roleName(u.role)+(org&&u.role!=='admin'?' · '+org:'');
+  document.getElementById('navUsers').style.display=canManageUsers()?'flex':'none';
+  document.getElementById('navForms').style.display=amAdmin()?'flex':'none';
+  document.getElementById('navSuppliers').style.display=canSeeCost()?'flex':'none';
+}
 function alertOrders(){ return myOrders().filter(o=>o.status!=='완료' && ddays(o.dueDate)<=3).sort((a,b)=>ddays(a.dueDate)-ddays(b.dueDate)); }
 
-function toast(msg){
+function toast(msg, ms){
   const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),2200);
+  clearTimeout(t._tm); t._tm=setTimeout(()=>t.classList.remove('show'),ms||2200);
 }
 
 /* ============================================================
@@ -538,13 +658,13 @@ async function showDeadlinePopup(title, refresh){
   if(refresh && sb){ try{ await loadAll(); renderBell(); }catch(e){} }
   const list=alertOrders();
   if(!list.length) return; // 완료 처리된 건은 제외 → 남은 게 없으면 팝업 없음
-  const isAdmin=currentUser.role==='admin';
+  const isAdmin=isMgr(); // 관리자는 담당자 열 표시
   const over=list.filter(o=>ddays(o.dueDate)<0), soon=list.filter(o=>ddays(o.dueDate)>=0);
   openModal(`
   <div class="modal-h"><h3>⏰ ${esc(title)}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b" style="max-height:62vh;overflow:auto">
     <div style="background:var(--stamp-soft);color:var(--stamp);font-weight:700;padding:12px 14px;border-radius:8px;margin-bottom:14px">
-      ${isAdmin?'전 직원':'담당'} 미완료 주문 중 마감 초과 <b>${over.length}건</b> · 마감 3일 이내 <b>${soon.length}건</b>이 있습니다.
+      ${amAdmin()?'전 직원':isAdmin?esc(scopeLabel()):'담당'} 미완료 주문 중 마감 초과 <b>${over.length}건</b> · 마감 3일 이내 <b>${soon.length}건</b>이 있습니다.
       <div style="font-size:12px;font-weight:500;margin-top:4px">주문 목록에서 완료 처리하면 다음 알림부터 표시되지 않습니다.</div>
     </div>
     <table><thead><tr><th>마감</th><th>거래처</th><th>품목</th>${isAdmin?'<th>담당</th>':''}<th class="num">금액</th><th>마감일</th></tr></thead><tbody>
@@ -570,10 +690,7 @@ function enterApp(){
   try{ history.replaceState({page:'dashboard'},'','#dashboard'); }catch(e){}
   document.getElementById('loginView').style.display='none';
   document.getElementById('appView').style.display='block';
-  document.getElementById('sideUserName').textContent=u.name;
-  document.getElementById('sideUserRole').textContent=u.role==='admin'?'슈퍼어드민':'팀원';
-  document.getElementById('navUsers').style.display=u.role==='admin'?'flex':'none';
-  document.getElementById('navForms').style.display=u.role==='admin'?'flex':'none';
+  applyRoleUI();
   go('dashboard');
 }
 
@@ -581,7 +698,8 @@ function enterApp(){
 /* 세션: 로그아웃 버튼을 누르기 전까지 유지. 서버 연결 실패는 세션을 지우지 않고 재시도. */
 function saveSession(u){
   try{
-    localStorage.setItem('lufons_session', JSON.stringify({id:u.id, user:u, at:Date.now()}));
+    const {pw, ...safe}=u; // 비밀번호는 브라우저에 저장하지 않음
+    localStorage.setItem('lufons_session', JSON.stringify({id:u.id, user:safe, at:Date.now()}));
     localStorage.setItem('lufons_uid', String(u.id)); // 구버전 호환
   }catch(e){}
 }
@@ -636,7 +754,7 @@ async function restoreSession(){
     document.getElementById('loginView').style.display='flex';
     toast('계정을 찾을 수 없어 로그아웃되었습니다'); return;
   }
-  if(u){ currentUser=u; saveSession(u); }
+  if(u){ currentUser=u; saveSession(u); applyRoleUI(); }
   if(!currentUser){ connBanner(true,'서버에 연결할 수 없습니다. 연결되면 자동으로 이어집니다'); await sleep(5000); return restoreSession(); }
   // 3) 데이터 로딩 (성공할 때까지 재시도)
   const ok=await loadAllRetry(0);
@@ -652,7 +770,7 @@ window.addEventListener('DOMContentLoaded',restoreSession);
 
 /* 관리자 피드백 요청 알림 */
 async function sendPing(userId, orderId){
-  if(currentUser.role!=='admin'){ toast('알림 전송은 슈퍼어드민만 가능합니다'); return; }
+  if(!isMgr()||!inScope(userId)){ toast('알림 전송은 담당 관리자만 가능합니다'); return; }
   if(notifications.some(n=>n.orderId===orderId&&n.toUserId===userId&&!n.read)){ toast('이미 알림을 보냈습니다'); return; }
   const row=await dbIns('notifications',{toUserId:userId, orderId, fromName:currentUser.name, sentAt:ymd(today), read:false});
   notifications.push(row);
@@ -696,19 +814,20 @@ function logout(){
   if(reminderTimer){ clearInterval(reminderTimer); reminderTimer=null; }
   connBanner(false);
   currentUser=null; clearSession();
+  attRows=[]; attTouch(); attSelUser=null; attMonth=null; attDay=null; attCfg=null; attNet=null;
   document.getElementById('appView').style.display='none';
   document.getElementById('loginView').style.display='flex';
   document.getElementById('loginId').value=''; document.getElementById('loginPw').value='';
   document.getElementById('loginErr').style.display='none';
 }
-const titles={dashboard:'대시보드',orderNew:'주문 등록',orderEdit:'주문 수정',orderRenew:'주문 연장',orders:'주문 목록',quote:'견적서',clients:'거래처 관리',suppliers:'공급사 관리',products:'상품 관리',forms:'견적서 양식',erp:'매출 ERP',users:'계정 관리'};
+const titles={dashboard:'대시보드',attendance:'출퇴근',orderNew:'주문 등록',orderEdit:'주문 수정',orderRenew:'주문 연장',orders:'주문 목록',quote:'견적서',clients:'거래처 관리',suppliers:'공급사 관리',products:'상품 관리',forms:'견적서 양식',erp:'매출 ERP',users:'계정 관리'};
 function go(page, param, skipHistory){
   currentPage=page;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===((page==='orderEdit'||page==='orderRenew')?'orders':page)));
   document.getElementById('pageTitle').textContent=titles[page];
   document.getElementById('bellPanel').classList.remove('open');
   renderBell();
-  const fn=({dashboard:renderDashboard,orderNew:()=>renderOrderNew(),orderEdit:()=>renderOrderNew(param),orderRenew:()=>renderOrderNew(param,'renew'),orders:renderOrders,quote:()=>renderQuote(param),clients:renderClients,suppliers:renderSuppliers,products:renderProducts,forms:renderForms,erp:renderErp,users:renderUsers})[page];
+  const fn=({dashboard:renderDashboard,attendance:renderAttendance,orderNew:()=>renderOrderNew(),orderEdit:()=>renderOrderNew(param),orderRenew:()=>renderOrderNew(param,'renew'),orders:renderOrders,quote:()=>renderQuote(param),clients:renderClients,suppliers:renderSuppliers,products:renderProducts,forms:renderForms,erp:renderErp,users:renderUsers})[page];
   try{ const r=fn&&fn(); if(r&&r.catch) r.catch(e=>console.error(page,e)); }catch(e){ console.error(page,e); }
   document.querySelector('.main').scrollTop=0; window.scrollTo(0,0);
   if(!skipHistory){
@@ -767,6 +886,7 @@ function renderDashboard(){
   const recent=[...list].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
 
   document.getElementById('content').innerHTML=`
+  <div class="card" id="attWidgetCard" style="margin-bottom:16px"><div class="card-b" id="attWidget" style="padding:16px 20px"><div style="color:var(--muted);font-size:13px;min-height:54px;display:flex;align-items:center">출퇴근 정보를 불러오는 중...</div></div></div>
   <div class="stats">
     <div class="stat"><div class="k">이번 달 매출</div><div class="v">${wonS(monthSales)}<small> 원</small></div></div>
     <div class="stat"><div class="k">전체 주문</div><div class="v">${list.length}<small> 건</small></div></div>
@@ -791,15 +911,18 @@ function renderDashboard(){
       </div>
     </div>
   </div>
-  ${currentUser.role==='admin' ? renderStaffSection() : ''}`;
+  ${isMgr() ? renderStaffSection() : ''}`;
+  /* 내 출퇴근: 먼저 가진 값으로 그리고, 서버 값으로 다시 갱신 */
+  if(!attReady || attRows.some(r=>r.userId===currentUser.id&&r.date===attToday())) drawAttWidget();
+  attFetchMine().then(()=>{ if(currentPage==='dashboard') drawAttWidget(); });
 }
 
-/* 직원별 매출 현황 (슈퍼어드민 전용) */
+/* 직원별 매출 현황 (관리자: 내 조회 범위의 직원) */
 function renderStaffSection(){
   const todayStr=ymd(today);
   const weekAgo=dstr(-6);   // 오늘 포함 최근 7일
   const thisMonth=ymd(today).slice(0,7);
-  const staffList=users.map(u=>{
+  const staffList=scopeUsers().map(u=>{
     const mine=orders.filter(o=>o.userId===u.id);
     const daily=mine.filter(o=>o.date===todayStr).reduce((s,o)=>s+orderTotal(o),0);
     const weekly=mine.filter(o=>o.date>=weekAgo).reduce((s,o)=>s+orderTotal(o),0);
@@ -810,14 +933,14 @@ function renderStaffSection(){
 
   return `
   <div class="card" style="margin-top:16px">
-    <div class="card-h"><h3>👥 직원별 매출 현황</h3><span style="font-size:12px;color:var(--muted)">카드를 누르면 상세가 펼쳐집니다</span></div>
+    <div class="card-h"><h3>👥 직원별 매출 현황</h3><span style="font-size:12px;color:var(--muted)">${esc(scopeLabel())} 기준 · 카드를 누르면 상세가 펼쳐집니다</span></div>
     <div class="card-b" style="padding:14px 18px">
       ${staffList.map(({u,mine,daily,weekly,monthly,urgent})=>`
       <div class="acc staff-acc" id="staff-${u.id}">
         <div class="acc-h" onclick="document.getElementById('staff-${u.id}').classList.toggle('open')">
           <div class="staff-head">
             <div class="staff-avatar">${esc(u.name.slice(0,1))}</div>
-            <div class="staff-name">${esc(u.name)}<small>${u.role==='admin'?'슈퍼어드민':'팀원'} · ${esc(u.username)}</small></div>
+            <div class="staff-name">${esc(u.name)}<small>${roleName(u.role)}${u.role!=='admin'&&orgLabel(u)?' · '+esc(orgLabel(u)):''} · ${esc(u.username)}</small></div>
             <div class="staff-daily"><div class="k">오늘 매출</div><div class="v">${wonS(daily)}원</div></div>
             ${urgent.length?`<span class="dchip d-over">임박 ${urgent.length}</span>`:''}
           </div>
@@ -859,9 +982,9 @@ function renderClients(){
   <div class="toolbar">
     <div class="filters">
       <input id="clientSearch" placeholder="상호명 · 대표자 검색" oninput="renderClientTable()" style="width:220px">
-      ${currentUser.role==='admin'?`<select id="clientUserF" onchange="renderClientTable()" style="width:150px">
+      ${isMgr()?`<select id="clientUserF" onchange="renderClientTable()" style="width:150px">
         <option value="">전체 담당자</option>
-        ${users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}
+        ${scopeUsers().map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}
       </select>`:''}
     </div>
     <button class="btn btn-primary" onclick="clientForm()">+ 거래처 등록</button>
@@ -901,10 +1024,10 @@ function clientForm(id){
     </div>
     <div class="field"><label>이메일</label><input id="f_email" value="${esc(c.email)}" placeholder="name@company.com"></div>
     <div class="field"><label>담당자 <span class="req">*</span></label>
-      <select id="f_owner" ${currentUser.role!=='admin'?'disabled':''}>
-        ${users.map(u=>`<option value="${u.id}" ${c.userId===u.id?'selected':''}>${esc(u.name)}${u.role==='admin'?' (관리자)':''}</option>`).join('')}
+      <select id="f_owner" ${isMgr()?'':'disabled'}>
+        ${ownerOptions(c.userId)}
       </select>
-      ${currentUser.role!=='admin'?'<div style="font-size:11px;color:var(--muted);margin-top:4px">담당자 변경은 슈퍼어드민만 가능합니다</div>':''}
+      ${isMgr()?'':'<div style="font-size:11px;color:var(--muted);margin-top:4px">담당자 변경은 관리자만 가능합니다</div>'}
     </div>
     ${currentUser.role==='admin'?`<div class="field"><label>거래처 정산율 (%)</label>
       <input id="f_crate" type="number" min="0" max="100" value="${hasVal(c.settleRate)?c.settleRate:''}" placeholder="비워두면 담당자 기본 정산율 적용">
@@ -917,6 +1040,7 @@ async function saveClient(id){
   const v=k=>document.getElementById('f_'+k).value.trim();
   if(!v('biz')||!v('name')||!v('ceo')||!v('phone')){ toast('필수 항목을 입력하세요'); return; }
   const userId=parseInt(document.getElementById('f_owner').value)||currentUser.id;
+  if(!inScope(userId)){ toast('담당자는 내 조회 범위의 직원만 지정할 수 있습니다'); return; }
   const data={bizNo:v('biz'),name:v('name'),ceo:v('ceo'),phone:v('phone'),email:v('email'),userId};
   if(currentUser.role==='admin'){
     const rv=document.getElementById('f_crate').value.trim();
@@ -941,10 +1065,10 @@ async function delClient(id){
 }
 
 /* ---- 거래처별 판매 상품 · 단가 ---- */
-function canEditClient(c){ return currentUser.role==='admin' || c.userId===currentUser.id; }
+function canEditClient(c){ return amAdmin() || inScope(c.userId); }
 function cpForm(clientId){
   const c=clientOf(clientId);
-  if(!canEditClient(c)){ toast('담당자 또는 슈퍼어드민만 관리할 수 있습니다'); return; }
+  if(!canEditClient(c)){ toast('담당자 또는 담당 관리자만 관리할 수 있습니다'); return; }
   const list=clientProducts.filter(x=>x.clientId===clientId);
   openModal(`
   <div class="modal-h"><h3>판매 상품 · 단가 · ${esc(c.name)}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
@@ -997,10 +1121,11 @@ async function delCp(id, clientId){
    공급사 관리 (매입처 · 서비스 상품 · 원가)
 ============================================================ */
 function renderSuppliers(){
+  if(!canSeeCost()){ document.getElementById('content').innerHTML='<div class="card"><div class="empty">공급사·원가 정보는 본부관리자 이상만 볼 수 있습니다.</div></div>'; return; }
   const isAdmin=currentUser.role==='admin';
   document.getElementById('content').innerHTML=`
   <div class="toolbar">
-    <div style="color:var(--muted);font-size:13px">서비스를 받아오는 매입처입니다. 공급사별 서비스 상품과 원가를 등록하면 주문 등록 시 마진이 자동 계산됩니다.${isAdmin?'':' (등록·수정은 슈퍼어드민만 가능)'}</div>
+    <div style="color:var(--muted);font-size:13px">서비스를 받아오는 매입처입니다. 공급사별 서비스 상품과 원가를 등록하면 주문 등록 시 마진이 자동 계산됩니다.${isAdmin?'':' (등록·수정은 최고관리자만 가능)'}</div>
     ${isAdmin?'<button class="btn btn-primary" onclick="supForm()">+ 공급사 등록</button>':''}
   </div>
   <div id="supAcc"></div>`;
@@ -1054,7 +1179,7 @@ function renderSupAcc(){
 }
 /* 공급사 카테고리 */
 function supCatForm(supId, catId){
-  if(currentUser.role!=='admin'){ toast('카테고리 등록·수정은 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('카테고리 등록·수정은 최고관리자만 가능합니다'); return; }
   const c=catId?supCategories.find(x=>x.id===catId):{name:''};
   openModal(`
   <div class="modal-h"><h3>${catId?'카테고리 수정':'카테고리 추가'} · ${esc(suppliers.find(s=>s.id===supId).name)}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
@@ -1073,14 +1198,14 @@ async function saveSupCat(supId, catId){
   document.getElementById('sup-'+supId)?.classList.add('open');
 }
 async function delSupCat(catId){
-  if(currentUser.role!=='admin'){ toast('삭제는 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('삭제는 최고관리자만 가능합니다'); return; }
   if(supProducts.some(p=>p.supCatId===catId)){ toast('상품이 있는 카테고리는 삭제할 수 없습니다'); return; }
   if(!confirm('이 카테고리를 삭제할까요?')) return;
   try{ await dbDel('supCategories',catId); }catch(e){ return; }
   supCategories=supCategories.filter(c=>c.id!==catId); renderSuppliers(); toast('삭제했습니다');
 }
 function supForm(id){
-  if(currentUser.role!=='admin'){ toast('공급사 등록·수정은 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('공급사 등록·수정은 최고관리자만 가능합니다'); return; }
   const s=id?suppliers.find(x=>x.id===id):{name:'',bizNo:'',phone:'',email:''};
   openModal(`
   <div class="modal-h"><h3>${id?'공급사 수정':'공급사 등록'}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
@@ -1105,7 +1230,7 @@ async function saveSup(id){
   closeModal(); renderSuppliers();
 }
 async function delSup(id){
-  if(currentUser.role!=='admin'){ toast('공급사 삭제는 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('공급사 삭제는 최고관리자만 가능합니다'); return; }
   if(supProducts.some(p=>p.supId===id)){ toast('서비스 상품이 있는 공급사는 삭제할 수 없습니다'); return; }
   if(supCategories.some(c=>c.supId===id)){ toast('카테고리가 있는 공급사는 삭제할 수 없습니다'); return; }
   if(!confirm('이 공급사를 삭제할까요?')) return;
@@ -1113,7 +1238,7 @@ async function delSup(id){
   suppliers=suppliers.filter(s=>s.id!==id); renderSuppliers(); toast('삭제했습니다');
 }
 function supProdForm(supId, supCatId, pid){
-  if(currentUser.role!=='admin'){ toast('서비스 상품 등록·수정은 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('서비스 상품 등록·수정은 최고관리자만 가능합니다'); return; }
   const p=pid?supProducts.find(x=>x.id===pid):{name:'',cost:''};
   const cat=supCategories.find(c=>c.id===supCatId);
   openModal(`
@@ -1137,7 +1262,7 @@ async function saveSupProd(supId,supCatId,pid){
   document.getElementById('supcat-'+supCatId)?.classList.add('open');
 }
 async function delSupProd(id){
-  if(currentUser.role!=='admin'){ toast('삭제는 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('삭제는 최고관리자만 가능합니다'); return; }
   if(products.some(p=>p.spId===id)){ toast('이 서비스 상품과 연결된 판매 상품이 있어 삭제할 수 없습니다'); return; }
   if(!confirm('이 서비스 상품을 삭제할까요?')) return;
   try{ await dbDel('supProducts',id); }catch(e){ return; }
@@ -1151,12 +1276,14 @@ function renderProducts(){
   const isAdmin = currentUser.role==='admin';
   document.getElementById('content').innerHTML=`
   <div class="toolbar">
-    <div style="color:var(--muted);font-size:13px">${isAdmin?'카테고리를 눌러 상품을 확인하고, 카테고리별로 상품을 등록하세요.':'카테고리를 눌러 상품을 확인하세요. 상품 등록·수정은 슈퍼어드민만 가능합니다.'}</div>
+    <div style="color:var(--muted);font-size:13px">${isAdmin?'카테고리를 눌러 상품을 확인하고, 카테고리별로 상품을 등록하세요.':'카테고리를 눌러 상품을 확인하세요. 상품 등록·수정은 최고관리자만 가능합니다.'}</div>
     ${isAdmin?'<button class="btn btn-primary" onclick="catForm()">+ 카테고리 추가</button>':''}
   </div>
   <div id="prodAcc"></div>`;
   renderProdAcc();
 }
+/* 공급사·원가 꼬리표: 본부관리자 이상에게만 표시 */
+function prodSupTag(p){ return canSeeCost() ? `<span class="acc-count">· ${prodSupLabel(p)}</span>` : ''; }
 function prodSupLabel(p){
   if(p.spId==null) return '<span style="color:var(--muted)">자체상품</span>';
   const sp=supProducts.find(x=>x.id===p.spId);
@@ -1182,7 +1309,7 @@ function renderProdAcc(){
       </div>
       <div class="acc-body">
         ${ps.length ? ps.map(p=>`<div class="acc-item">
-          <span><span class="p-name">${esc(p.name)}</span><span class="acc-count">· ${prodSupLabel(p)}</span></span>
+          <span><span class="p-name">${esc(p.name)}</span>${prodSupTag(p)}</span>
           <span style="display:flex;align-items:center;gap:10px">
             <span class="p-price">${won(p.price)}</span>
             ${isAdmin?`<button class="mini-btn" onclick="prodForm(${p.catId},${p.id})">수정</button>
@@ -1194,7 +1321,7 @@ function renderProdAcc(){
   }).join('') : `<div class="card"><div class="empty">${isAdmin?'카테고리를 먼저 추가하세요.':'등록된 카테고리가 없습니다.'}</div></div>`;
 }
 function catForm(){
-  if(currentUser.role!=='admin'){ toast('카테고리 추가는 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('카테고리 추가는 최고관리자만 가능합니다'); return; }
   openModal(`
   <div class="modal-h"><h3>카테고리 추가</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b"><div class="field"><label>카테고리명 <span class="req">*</span></label><input id="f_cat" placeholder="예: 사무용품"></div></div>
@@ -1208,14 +1335,14 @@ async function saveCat(){
   closeModal(); renderProducts(); toast('카테고리를 추가했습니다');
 }
 async function delCat(id){
-  if(currentUser.role!=='admin'){ toast('카테고리 삭제는 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('카테고리 삭제는 최고관리자만 가능합니다'); return; }
   if(products.some(p=>p.catId===id)){ toast('상품이 있는 카테고리는 삭제할 수 없습니다'); return; }
   if(!confirm('이 카테고리를 삭제할까요?')) return;
   try{ await dbDel('categories',id); }catch(e){ return; }
   categories=categories.filter(c=>c.id!==id); renderProducts(); toast('삭제했습니다');
 }
 function prodForm(catId, pid){
-  if(currentUser.role!=='admin'){ toast('상품 등록·수정은 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('상품 등록·수정은 최고관리자만 가능합니다'); return; }
   const p=pid?products.find(x=>x.id===pid):{name:'',price:'',spId:null};
   openModal(`
   <div class="modal-h"><h3>${pid?'상품 수정':'상품 등록'} · ${esc(categories.find(c=>c.id===catId).name)}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
@@ -1242,7 +1369,7 @@ function prodForm(catId, pid){
   <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="saveProd(${catId},${pid||0})">저장</button></div>`);
 }
 async function saveProd(catId,pid){
-  if(currentUser.role!=='admin'){ toast('상품 등록·수정은 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('상품 등록·수정은 최고관리자만 가능합니다'); return; }
   const name=document.getElementById('f_pname').value.trim();
   const price=parseInt(document.getElementById('f_pprice').value)||0;
   const sv=document.getElementById('f_pspid').value;
@@ -1256,7 +1383,7 @@ async function saveProd(catId,pid){
   document.getElementById('acc-'+catId)?.classList.add('open');
 }
 async function delProd(id){
-  if(currentUser.role!=='admin'){ toast('상품 삭제는 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('상품 삭제는 최고관리자만 가능합니다'); return; }
   if(!confirm('이 상품을 삭제할까요?')) return;
   try{ await dbDel('products',id); }catch(e){ return; }
   products=products.filter(p=>p.id!==id); renderProducts(); toast('삭제했습니다');
@@ -1291,13 +1418,11 @@ function renderOrderNew(orderId, mode){
     <div class="card-b">
       <div class="field-row" style="grid-template-columns:1.6fr 1fr .9fr;margin-bottom:8px">
         <div class="field"><label>거래처 <span class="req">*</span></label>
-          <select id="o_client" onchange="syncOrderOwner()"><option value="">거래처 선택</option>${myClients().map(c=>`<option value="${c.id}" ${eo&&eo.clientId===c.id?'selected':''}>${esc(c.name)}${c.userId&&currentUser.role==='admin'?' ('+esc(userOf(c.userId)?.name||'')+')':''}</option>`).join('')}</select>
+          <select id="o_client" onchange="syncOrderOwner()"><option value="">거래처 선택</option>${myClients().map(c=>`<option value="${c.id}" ${eo&&eo.clientId===c.id?'selected':''}>${esc(c.name)}${c.userId&&isMgr()?' ('+esc(userOf(c.userId)?.name||'')+')':''}</option>`).join('')}</select>
         </div>
         <div class="field"><label>담당자 <span class="req">*</span></label>
-          <select id="o_owner" ${currentUser.role!=='admin'?'disabled':''}>
-            ${currentUser.role==='admin'
-              ? users.map(u=>`<option value="${u.id}" ${u.id===(eo?eo.userId:currentUser.id)?'selected':''}>${esc(u.name)}</option>`).join('')
-              : `<option value="${currentUser.id}">${esc(currentUser.name)}</option>`}
+          <select id="o_owner" ${isMgr()?'':'disabled'}>
+            ${ownerOptions(eo?eo.userId:currentUser.id)}
           </select>
         </div>
         <div class="field"><label>주문일 <span class="req">*</span> <span style="font-weight:400;color:var(--muted)">(정산 기준)</span></label>
@@ -1323,16 +1448,16 @@ function renderOrderNew(orderId, mode){
       </div>
       <div id="sellLines"></div>
 
-      <div class="sec-head">
+      ${canSeeCost()?`<div class="sec-head">
         <span class="t buy">🚚 공급사 주문 (매입)</span>
         <button class="sec-add buy" onclick="addBuyLine()">＋ 공급사 주문 추가</button>
       </div>
-      <div id="buyLines"></div>
+      <div id="buyLines"></div>`:''}
 
       <div class="order-total" style="flex-wrap:wrap">
         <span>공급가액 <b id="tSupply">0원</b></span>
-        <span>원가 합계 <b id="tCost">0원</b></span>
-        <span>마진 <b id="tMargin" class="margin-pos">0원</b> <b id="tMarginRate" style="font-size:13px;color:var(--muted)"></b></span>
+        ${canSeeCost()?`<span>원가 합계 <b id="tCost">0원</b></span>
+        <span>마진 <b id="tMargin" class="margin-pos">0원</b> <b id="tMarginRate" style="font-size:13px;color:var(--muted)"></b></span>`:''}
         <span>부가세(10%) <b id="tVat">0원</b></span>
         <span class="grand">합계 <b id="tGrand">0원</b></span>
       </div>
@@ -1356,10 +1481,10 @@ function syncOrderOwner(){
     draftSell=draftSell.map(l=>l.productId?{...l,productId:null,name:'',price:0}:l);
     renderSellLines(); toast('거래처가 변경되어 선택한 상품이 초기화되었습니다');
   }
-  if(currentUser.role!=='admin') return;
+  if(!isMgr()) return;
   const cid=parseInt(document.getElementById('o_client').value)||0;
   const c=clientOf(cid);
-  if(c&&c.userId&&users.some(u=>u.id===c.userId)) document.getElementById('o_owner').value=c.userId;
+  if(c&&c.userId&&users.some(u=>u.id===c.userId)&&inScope(c.userId)) document.getElementById('o_owner').value=c.userId;
 }
 function calcDue(){
   const start=document.getElementById('o_start').value;
@@ -1401,6 +1526,7 @@ function updSell(i){ document.getElementById('sellSum'+i).textContent=wonS(draft
 /* ---- 공급사 주문(매입) 섹션 ---- */
 function renderBuyLines(){
   const el=document.getElementById('buyLines');
+  if(!el){ updTotal(); return; } // 원가 비공개 계정: 매입 칸 없음
   el.innerHTML = draftBuy.length ? `
     <div class="line-head" style="padding:8px 0 2px"><span>공급사 서비스 상품</span><span>메모</span><span style="text-align:right">원가</span><span style="text-align:right">수량</span><span style="text-align:right">합계</span><span></span></div>
     ${draftBuy.map((l,i)=>`
@@ -1426,11 +1552,13 @@ function updTotal(){
   const margin=supply-cost;
   const vat=Math.round(supply*0.1);
   document.getElementById('tSupply').textContent=won(supply);
-  document.getElementById('tCost').textContent=won(cost);
   const m=document.getElementById('tMargin');
-  m.textContent=won(margin);
-  m.className=margin>=0?'margin-pos':'margin-neg';
-  document.getElementById('tMarginRate').textContent=supply>0?`(${Math.round(margin/supply*100)}%)`:'';
+  if(m){ // 원가·마진은 본부관리자 이상에게만 표시
+    document.getElementById('tCost').textContent=won(cost);
+    m.textContent=won(margin);
+    m.className=margin>=0?'margin-pos':'margin-neg';
+    document.getElementById('tMarginRate').textContent=supply>0?`(${Math.round(margin/supply*100)}%)`:'';
+  }
   document.getElementById('tVat').textContent=won(vat);
   document.getElementById('tGrand').textContent=won(supply+vat);
 }
@@ -1458,7 +1586,7 @@ function openPicker(lineIdx){
             ${rows.map(cp=>{
               const p=products.find(x=>x.id===cp.productId);
               return `<div class="acc-item pickable" onclick="pickProduct(${lineIdx},${p.id},${cp.price})">
-                <span><span class="p-name">${esc(p.name)}</span><span class="acc-count">· ${prodSupLabel(p)}</span></span><span class="p-price"><b>${won(cp.price)}</b></span>
+                <span><span class="p-name">${esc(p.name)}</span>${prodSupTag(p)}</span><span class="p-price"><b>${won(cp.price)}</b></span>
               </div>`;
             }).join('')}
           </div></div>`;
@@ -1477,7 +1605,7 @@ function openPicker(lineIdx){
         </div>
         <div class="acc-body">
           ${ps.map(p=>`<div class="acc-item pickable" onclick="pickNewProduct(${lineIdx},${p.id},${cid})">
-            <span><span class="p-name">${esc(p.name)}</span><span class="acc-count">· ${prodSupLabel(p)}</span></span><span class="p-price">${won(p.price)}</span>
+            <span><span class="p-name">${esc(p.name)}</span>${prodSupTag(p)}</span><span class="p-price">${won(p.price)}</span>
           </div>`).join('')}
         </div></div>`;
     }).join('') || (cps.length?'<div style="color:var(--muted);font-size:13px;padding:8px 2px">추가로 선택할 상품이 없습니다.</div>':'<div class="empty">상품 관리에서 카테고리와 상품을 먼저 등록하세요.</div>')}
@@ -1504,6 +1632,7 @@ function pickProduct(lineIdx, pid, cpPrice){
 }
 /* 판매 상품에 연결된 공급사 상품이 있으면 매입 줄 자동 추가 */
 function autoLinkBuy(p, qty){
+  if(!canSeeCost()) return; // 원가 비공개 계정은 저장할 때 자동 구성 (deriveBuyItems)
   if(!p.spId) return;
   const sp=supProducts.find(x=>x.id===p.spId);
   if(!sp) return;
@@ -1559,6 +1688,47 @@ function pickSupProduct(lineIdx, spid){
   }
   closeModal(); renderBuyLines();
 }
+/* ------------------------------------------------------------
+   원가 비공개 계정(팀관리자·팀원)의 주문 저장
+   매입(원가)은 화면에 보이지 않으므로, 판매 상품에 연결된 공급사 상품으로 자동 구성한다.
+   - 신규: 연결된 공급사 상품 원가 × 판매 수량
+   - 수정·연장: 기존 매입 내역은 그대로 두고, 판매 상품이 추가·삭제·수량 변경된 부분만 반영
+     (관리자가 직접 고친 원가·수량·직접 매입 줄은 건드리지 않음)
+------------------------------------------------------------ */
+function spLabel(sp){
+  const sup=suppliers.find(x=>x.id===sp.supId);
+  const cat=supCategories.find(c=>c.id===sp.supCatId);
+  return `${sup?.name||''}${cat?' · '+cat.name:''} · ${sp.name}`;
+}
+function linkedQty(items){ // 공급사 상품 id → 판매 수량 합계
+  const m=new Map();
+  (items||[]).forEach(l=>{
+    const p=products.find(x=>x.id===l.productId);
+    if(!p||!p.spId||!supProducts.some(x=>x.id===p.spId)) return;
+    m.set(p.spId, (m.get(p.spId)||0)+(l.qty||0));
+  });
+  return m;
+}
+function deriveBuyItems(items, src){
+  const now=linkedQty(items);
+  const before=src?linkedQty(src.items):new Map();
+  const out=src?(src.buyItems||[]).map(l=>({...l})):[];
+  for(const spId of before.keys()){ // 판매에서 빠진 상품 → 연결된 매입 줄 제거
+    if(!now.has(spId)){ const i=out.findIndex(l=>l.spId===spId); if(i>=0) out.splice(i,1); }
+  }
+  for(const [spId,qty] of now){
+    const line=out.find(l=>l.spId===spId);
+    if(!line){
+      if(!before.has(spId)){ // 새로 추가된 상품 → 매입 줄 추가
+        const sp=supProducts.find(x=>x.id===spId);
+        out.push({spId, spName:spLabel(sp), memo:'', cost:sp.cost, qty});
+      }
+    }else if(before.has(spId) && before.get(spId)!==qty && line.qty===before.get(spId)){
+      line.qty=qty; // 판매 수량과 같이 움직이던 줄만 수량 동기화
+    }
+  }
+  return out.filter(l=>l.qty>0);
+}
 async function saveOrder(){
   const clientId=parseInt(document.getElementById('o_client').value);
   const startDate=document.getElementById('o_start').value;
@@ -1568,10 +1738,12 @@ async function saveOrder(){
   if(dueDate<startDate){ toast('마감일은 시작일 이후여야 합니다'); return; }
   const items=draftSell.filter(l=>l.productId&&l.qty>0);
   if(!items.length){ toast('판매 상품을 1개 이상 추가하세요'); return; }
-  const buyItems=draftBuy.filter(l=>(l.spId||l.cost>0)&&l.qty>0).map(l=>({spId:l.spId==='direct'?null:l.spId,spName:l.spName||'직접 매입',memo:l.memo,cost:l.cost||0,qty:l.qty}));
-  const userId = currentUser.role==='admin'
-    ? (parseInt(document.getElementById('o_owner').value)||currentUser.id)
-    : currentUser.id;
+  const srcOrder=orders.find(o=>o.id===(editOrderId||renewFromId))||null;
+  const buyItems = canSeeCost()
+    ? draftBuy.filter(l=>(l.spId||l.cost>0)&&l.qty>0).map(l=>({spId:l.spId==='direct'?null:l.spId,spName:l.spName||'직접 매입',memo:l.memo,cost:l.cost||0,qty:l.qty}))
+    : deriveBuyItems(items, srcOrder);
+  const userId = isMgr() ? (parseInt(document.getElementById('o_owner').value)||currentUser.id) : currentUser.id;
+  if(!inScope(userId)){ toast('담당자는 내 조회 범위의 직원만 지정할 수 있습니다'); return; }
   const formId=parseInt(document.getElementById('o_form').value)||null;
   const orderDate=document.getElementById('o_date').value||dstr(0);
   const payload={clientId, userId, startDate, dueDate, formId, date:orderDate,
@@ -1616,8 +1788,8 @@ function renderOrders(){
       <select id="fClient" onchange="renderOrderTable()" style="width:160px">
         <option value="">전체 거래처</option>${myClients().map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}
       </select>
-      ${currentUser.role==='admin'?`<select id="fStaff" onchange="renderOrderTable()" style="width:120px">
-        <option value="">전체 직원</option>${users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}
+      ${isMgr()?`<select id="fStaff" onchange="renderOrderTable()" style="width:120px">
+        <option value="">전체 직원</option>${scopeUsers().map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}
       </select>`:''}
     </div>
     <button class="btn btn-primary" onclick="go('orderNew')">+ 주문 등록</button>
@@ -1630,7 +1802,7 @@ function renderOrders(){
     <button class="btn btn-ghost" onclick="bulkStatus('진행중')">↺ 진행중으로</button>
     <button class="btn btn-ghost" onclick="bulkPaid(true)">💰 입금 완료</button>
     <button class="btn btn-ghost" onclick="bulkPaid(false)">입금 해제</button>
-    ${currentUser.role==='admin'?`<button class="btn btn-ghost" onclick="bulkAssign()">👤 담당자 변경</button>`:''}
+    ${isMgr()?`<button class="btn btn-ghost" onclick="bulkAssign()">👤 담당자 변경</button>`:''}
     <button class="btn btn-danger" onclick="bulkDelete()">🗑 삭제</button>
     <button class="btn btn-ghost" onclick="clearSel()">선택 해제</button>
   </div>
@@ -1687,11 +1859,12 @@ function bulkDelete(){
     `async()=>{ toast('삭제 중...'); let ok=0; for(const o of selList()){ try{ await dbDel('orders',o.id); orders=orders.filter(x=>x.id!==o.id); ok++; }catch(e){} } selectedIds=new Set(); renderOrderTable(); renderBell(); toast(ok+'건 삭제했습니다'); }`);
 }
 function bulkAssign(){
+  if(!isMgr()){ toast('담당자 변경은 관리자만 가능합니다'); return; }
   openModal(`
   <div class="modal-h"><h3>일괄 담당자 변경</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b">
     <div class="field"><label>선택한 ${selectedIds.size}건의 담당자를 변경합니다</label>
-      <select id="f_bulkOwner">${users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select>
+      <select id="f_bulkOwner">${ownerOptions(currentUser.id)}</select>
     </div>
     <div style="font-size:12px;color:var(--muted)">담당자를 바꾸면 매출·정산 집계도 새 담당자 기준으로 옮겨갑니다.</div>
   </div>
@@ -1699,6 +1872,7 @@ function bulkAssign(){
 }
 function setOrderTab(t){ orderTab=t; renderOrderTable(); }
 function renderOrderTable(){
+  const showCost=canSeeCost(); // 마진 열은 본부관리자 이상만
   const basis=document.getElementById('fBasis').value;
   const from=document.getElementById('fFrom').value, to=document.getElementById('fTo').value;
   const cl=parseInt(document.getElementById('fClient').value)||0;
@@ -1720,7 +1894,7 @@ function renderOrderTable(){
 
   document.getElementById('orderTable').innerHTML = list.length ? `
   <table class="orders-table"><thead><tr>
-    <th style="width:36px"><input type="checkbox" class="chk" id="chkAll" onclick="toggleSelAll(this.checked)" title="전체 선택"></th><th>등록일</th><th>마감</th><th>상태</th><th>거래처</th><th>품목</th><th class="num">합계(VAT)</th><th class="num">마진</th><th>시작일</th><th>마감일</th><th>담당</th><th style="width:40px"></th>
+    <th style="width:36px"><input type="checkbox" class="chk" id="chkAll" onclick="toggleSelAll(this.checked)" title="전체 선택"></th><th>등록일</th><th>마감</th><th>상태</th><th>거래처</th><th>품목</th><th class="num">합계(VAT)</th>${showCost?'<th class="num">마진</th>':''}<th>시작일</th><th>마감일</th><th>담당</th><th style="width:40px"></th>
   </tr></thead><tbody>
   ${list.map(o=>{
     const c=clientOf(o.clientId); const total=orderTotal(o); const grand=total+Math.round(total*0.1);
@@ -1734,7 +1908,7 @@ function renderOrderTable(){
       <td><b>${esc(c?.name||'-')}</b>${o.renewedFrom?' <span class="dchip d-ok" style="font-size:10px;padding:1px 6px" title="연장 주문">연장</span>':''}</td>
       <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(o.items.map(i=>i.name).join(', '))}">${itemLabel}</td>
       <td class="num"><b>${wonS(grand)}</b></td>
-      <td class="num ${margin>=0?'margin-pos':'margin-neg'}" style="font-weight:700">${wonS(margin)}<span style="font-size:11px;color:var(--muted);font-weight:500"> (${total>0?Math.round(margin/total*100):0}%)</span></td>
+      ${showCost?`<td class="num ${margin>=0?'margin-pos':'margin-neg'}" style="font-weight:700">${wonS(margin)}<span style="font-size:11px;color:var(--muted);font-weight:500"> (${total>0?Math.round(margin/total*100):0}%)</span>${orderCost(o)===0?' <span class="dchip d-soon" style="font-size:10px;padding:1px 6px" title="매입(원가)이 등록되지 않은 주문입니다. 주문 수정에서 원가를 확인하세요">원가 미입력</span>':''}</td>`:''}
       <td>${o.startDate}</td><td>${o.dueDate}</td>
       <td>${esc(userOf(o.userId)?.name||'-')}</td>
       <td onclick="event.stopPropagation()">
@@ -1783,6 +1957,7 @@ function orderDetail(id){
   if(!o) return;
   const c=clientOf(o.clientId);
   const supply=orderTotal(o), cost=orderCost(o), margin=supply-cost, vat=Math.round(supply*0.1);
+  const showCost=canSeeCost(); // 매입·원가·마진은 본부관리자 이상만
   openModal(`
   <div class="modal-h"><h3>주문 상세 · ${esc(c?.name||'-')}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b" style="max-height:65vh;overflow:auto">
@@ -1798,14 +1973,14 @@ function orderDetail(id){
     <table style="margin-bottom:14px"><thead><tr><th>품목</th><th>메모</th><th class="num">단가</th><th class="num">수량</th><th class="num">합계</th></tr></thead><tbody>
       ${o.items.map(i=>`<tr><td><b>${esc(i.name)}</b></td><td style="color:var(--muted)">${esc(i.memo)||'-'}</td><td class="num">${wonS(i.price)}</td><td class="num">${i.qty}</td><td class="num"><b>${wonS(i.price*i.qty)}</b></td></tr>`).join('')}
     </tbody></table>
-    <div class="sec-head"><span class="t buy">🚚 공급사 주문 (매입)</span></div>
-    ${(o.buyItems||[]).length?`<table style="margin-bottom:14px"><thead><tr><th>공급사 상품</th><th>메모</th><th class="num">원가</th><th class="num">수량</th><th class="num">합계</th></tr></thead><tbody>
+    ${showCost?`<div class="sec-head"><span class="t buy">🚚 공급사 주문 (매입)</span></div>`:''}
+    ${!showCost?'':(o.buyItems||[]).length?`<table style="margin-bottom:14px"><thead><tr><th>공급사 상품</th><th>메모</th><th class="num">원가</th><th class="num">수량</th><th class="num">합계</th></tr></thead><tbody>
       ${o.buyItems.map(i=>`<tr><td><b>${esc(i.spName||'직접 매입')}</b></td><td style="color:var(--muted)">${esc(i.memo)||'-'}</td><td class="num">${wonS(i.cost)}</td><td class="num">${i.qty}</td><td class="num" style="color:var(--amber)"><b>${wonS(i.cost*i.qty)}</b></td></tr>`).join('')}
     </tbody></table>`:'<div style="color:var(--muted);font-size:13px;padding:8px 0 14px">매입 내역이 없습니다.</div>'}
     <div class="order-total" style="flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px">
       <span>공급가액 <b>${won(supply)}</b></span>
-      <span>원가 <b style="color:var(--amber)">${won(cost)}</b></span>
-      <span>마진 <b class="${margin>=0?'margin-pos':'margin-neg'}">${won(margin)}</b> <span style="font-size:12px;color:var(--muted)">(${supply>0?Math.round(margin/supply*100):0}%)</span></span>
+      ${showCost?`<span>원가 <b style="color:var(--amber)">${won(cost)}</b></span>
+      <span>마진 <b class="${margin>=0?'margin-pos':'margin-neg'}">${won(margin)}</b> <span style="font-size:12px;color:var(--muted)">(${supply>0?Math.round(margin/supply*100):0}%)</span></span>`:''}
       <span>부가세 <b>${won(vat)}</b></span>
       <span class="grand">합계 <b>${won(supply+vat)}</b></span>
       ${isCash(o)
@@ -2015,7 +2190,7 @@ function moveBtns(kind, id, idx, len){
   </span>`;
 }
 
-function mySamples(){ return currentUser.role==='admin' ? samples : samples.filter(x=>x.userId===currentUser.id); }
+function mySamples(){ if(amAdmin()) return samples; const ids=scopeIds(); return samples.filter(x=>ids.has(x.userId)); }
 let sampleItems=[];
 function sampleForm(keepItems){
   if(!keepItems) sampleItems=[{name:'',memo:'',price:0,qty:1}];
@@ -2157,10 +2332,10 @@ async function copyQuoteImage(){
 }
 
 /* ============================================================
-   견적서 양식 관리 (슈퍼어드민)
+   견적서 양식 관리 (최고관리자)
 ============================================================ */
 function renderForms(){
-  if(currentUser.role!=='admin'){ document.getElementById('content').innerHTML='<div class="card"><div class="empty">슈퍼어드민만 접근할 수 있습니다.</div></div>'; return; }
+  if(currentUser.role!=='admin'){ document.getElementById('content').innerHTML='<div class="card"><div class="empty">최고관리자만 접근할 수 있습니다.</div></div>'; return; }
   document.getElementById('content').innerHTML=`
   <div class="toolbar">
     <div style="color:var(--muted);font-size:13px">견적서 하단에 표시될 안내 문구를 양식으로 저장합니다. 주문 등록 시 양식을 선택하면 해당 문구가 적용됩니다.</div>
@@ -2195,7 +2370,7 @@ function renderForms(){
   </div></div>`;
 }
 function companyForm(){
-  if(currentUser.role!=='admin'){ toast('회사 정보 수정은 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('회사 정보 수정은 최고관리자만 가능합니다'); return; }
   const c=supplier;
   openModal(`
   <div class="modal-h"><h3>공급자(회사) 정보 수정</h3><button class="modal-x" onclick="closeModal()">×</button></div>
@@ -2304,7 +2479,7 @@ function renderErpUI(){
       </select>
     </div>
     <div style="display:flex;align-items:center;gap:12px">
-      <span style="font-size:12px;color:var(--muted)">${currentUser.role==='admin'?'전사 데이터 기준':'내 담당 주문 기준'}</span>
+      <span style="font-size:12px;color:var(--muted)">${isMgr()?esc(scopeLabel())+' 데이터 기준':'내 담당 주문 기준'}</span>
       <button class="btn btn-ghost" onclick="excelForm()">📥 엑셀 다운로드</button>
     </div>
   </div>
@@ -2320,6 +2495,10 @@ function renderErpUI(){
   <div class="card" style="margin-top:16px">
     <div class="card-h"><h3>💰 직원별 정산 관리</h3><span style="font-size:12px;color:var(--muted)">실지급액 = 계좌 건 정산금 − 현금 건 차감(원가+회사 몫) · 직원 클릭 시 건별 내역</span></div>
     <div class="card-b flush" id="erpSettle"></div>
+  </div>
+  <div class="card" style="margin-top:16px;display:none" id="erpOvCard">
+    <div class="card-h"><h3>👔 관리자 수당</h3><span style="font-size:12px;color:var(--muted)">관리자별 개별 설정 · 대상 직원 주문의 기준 금액 × 수당율 · 회사 몫에서 지급 (직원 정산금과 별도)</span></div>
+    <div class="card-b flush" id="erpOv"></div>
   </div>
   <div class="card" style="margin-top:16px"><div class="card-h"><h3 id="settleDetailTitle">정산 상세 내역</h3></div><div class="card-b flush" id="settleDetail"><div class="empty">위 정산 표에서 직원을 선택하면 주문 건별 정산 내역이 표시됩니다.</div></div></div>
   <div class="card" style="margin-top:16px"><div class="card-h"><h3 id="erpDetailTitle">거래처 상세 내역</h3></div><div class="card-b flush" id="erpDetail"><div class="empty">거래처 순위에서 거래처를 선택하면 상세 주문 내역이 표시됩니다.</div></div></div>`;
@@ -2411,14 +2590,14 @@ function drawErp(){
   </tbody></table>` : '<div class="empty">기간 내 매출 데이터가 없습니다.</div>';
 
   drawSettle(list);
+  drawOverride(list);
   drawMonthlySettle();
-  if(settleSelUser && (currentUser.role==='admin'||settleSelUser===currentUser.id)) settleDetail(settleSelUser);
+  if(settleSelUser && inScope(settleSelUser)) settleDetail(settleSelUser);
 }
 
 /* 월별 적립 정산금 (기간 필터와 무관하게 최근 6개월) */
 function drawMonthlySettle(){
-  const isAdmin=currentUser.role==='admin';
-  const staff=isAdmin?users:[currentUser];
+  const staff=scopeUsers(); // 내 조회 범위의 직원
   const st=document.getElementById('erpStatus')?.value||'';
   const months=[];
   for(let i=5;i>=0;i--){ const d=new Date(today); d.setDate(1); d.setMonth(d.getMonth()-i); months.push(ymd(d).slice(0,7)); }
@@ -2429,7 +2608,7 @@ function drawMonthlySettle(){
       return mo.reduce((sum,o)=>sum+orderNet(o),0);
     });
     return {u, vals, total:vals.reduce((a,b)=>a+b,0)};
-  }).filter(r=>isAdmin?true:true);
+  });
 
   document.getElementById('erpMonthly').innerHTML=`
   <table><thead><tr><th>직원</th>${months.map(m=>`<th class="num">${parseInt(m.slice(5))}월</th>`).join('')}<th class="num">누적 합계</th></tr></thead><tbody>
@@ -2463,9 +2642,113 @@ const orderCashDue = o => isCash(o) ? orderCash(o) - orderSettleBase(o) : 0;
 /* 실지급 정산금 = 계좌 건 정산금 − 현금 건 차감액 (직원이 회사에 입금하지 않고 정산에서 차감) */
 const orderNet = o => orderSettle(o) - orderCashDue(o);
 const settleCls = v => v<0 ? 'margin-neg' : '';
+/* ============================================================
+   관리자 수당 — 관리자마다 개별 설정
+   - 수당 기준(마진 / 매출 / 직원 정산금) · 수당율 · 본인 주문 포함 여부를 관리자별로 따로 지정
+   - 대상: 팀관리자 = 소속 팀 팀원의 주문, 본부관리자 = 소속 본부 팀관리자·팀원의 주문
+   - 회사 몫에서 지급: 직원 정산금(실지급액)은 줄지 않음
+============================================================ */
+const OV_BASIS={margin:'마진', sales:'매출', settle:'직원 정산금'};
+const ovReady = () => users.some(u=>Object.prototype.hasOwnProperty.call(u,'ovRate')); // DB에 수당 항목이 있는지 (SQL 적용 여부)
+const ovRateOf = u => { const v=parseFloat(u?.ovRate); return isNaN(v)?0:v; };
+const ovBasisOf = u => OV_BASIS[u?.ovBasis] ? u.ovBasis : 'margin';
+const isOvRole = u => !!u && (u.role==='hq'||u.role==='lead');
+/* 이 관리자의 수당 대상 직원 */
+function ovTargets(m){
+  if(!isOvRole(m)) return [];
+  const below = m.role==='hq'
+    ? (userDivId(m) ? users.filter(u=>u.id!==m.id && roleLv(u.role)<3 && userDivId(u)===userDivId(m)) : [])
+    : (m.teamId ? users.filter(u=>u.id!==m.id && roleLv(u.role)<2 && u.teamId===m.teamId) : []);
+  return m.ovSelf ? [m, ...below] : below;
+}
+const ovBaseAmt = (o, basis) => basis==='sales' ? orderTotal(o) : basis==='settle' ? orderSettleBase(o) : orderMargin(o);
+/* 기간 내 주문(list)에 대한 이 관리자의 수당 */
+function ovCalc(m, list){
+  const tg=ovTargets(m), ids=new Set(tg.map(u=>u.id));
+  const mine=list.filter(o=>ids.has(o.userId));
+  const basis=ovBasisOf(m), rate=ovRateOf(m);
+  const base=mine.reduce((s,o)=>s+ovBaseAmt(o,basis),0);
+  return {people:tg.length, count:mine.length, base, basis, rate, amount:Math.round(base*rate/100)};
+}
+const ovLabel = m => ovRateOf(m)>0 ? `${OV_BASIS[ovBasisOf(m)]} ${ovRateOf(m)}%${m.ovSelf?' · 본인 포함':''}` : '미설정';
+function ovManagers(){ return scopeUsers().filter(isOvRole); }
+function drawOverride(list){
+  const card=document.getElementById('erpOvCard'); if(!card) return;
+  const mgrs=ovReady()?ovManagers():[];
+  if(!mgrs.length){ card.style.display='none'; return; }
+  card.style.display='';
+  const showCost=canSeeCost(), admin=amAdmin();
+  const rows=mgrs.map(m=>{
+    const c=ovCalc(m,list);
+    const own=list.filter(o=>o.userId===m.id).reduce((s,o)=>s+orderNet(o),0);
+    return {m,c,own};
+  }).sort((a,b)=>roleLv(b.m.role)-roleLv(a.m.role) || b.c.amount-a.c.amount);
+  document.getElementById('erpOv').innerHTML=`
+  <table><thead><tr>
+    <th>관리자</th><th>수당 기준</th><th class="num">수당율</th><th class="num">대상 직원</th><th class="num">대상 주문</th>${showCost?'<th class="num">기준 금액</th>':''}<th class="num">관리자 수당</th><th class="num">본인 정산<br><span style="font-weight:500">(실지급액)</span></th><th class="num">합계</th>${admin?'<th style="width:90px"></th>':''}
+  </tr></thead><tbody>
+  ${rows.map(({m,c,own})=>`<tr>
+    <td><b>${esc(m.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(m.role)}${orgLabel(m)?' · '+esc(orgLabel(m)):''}</span></td>
+    <td>${c.rate>0 ? OV_BASIS[c.basis]+(m.ovSelf?' <span style="font-size:11px;color:var(--muted)">본인 주문 포함</span>':'') : '<span style="color:var(--amber);font-weight:600">미설정</span>'}</td>
+    <td class="num"><b>${c.rate}%</b></td>
+    <td class="num">${c.people}명</td>
+    <td class="num">${c.count}건</td>
+    ${showCost?`<td class="num">${wonS(c.base)}</td>`:''}
+    <td class="num ${settleCls(c.amount)}" style="font-weight:800;${c.amount<0?'':'color:var(--primary)'}">${wonS(c.amount)}</td>
+    <td class="num ${settleCls(own)}">${wonS(own)}</td>
+    <td class="num ${settleCls(c.amount+own)}" style="font-weight:800;font-size:14px">${wonS(c.amount+own)}</td>
+    ${admin?`<td style="text-align:right"><button class="mini-btn" onclick="ovForm(${m.id})">수당 설정</button></td>`:''}
+  </tr>`).join('')}
+  </tbody></table>`;
+}
+/* 관리자별 수당 설정 (최고관리자) */
+function ovForm(uid){
+  if(!amAdmin()){ toast('관리자 수당 설정은 최고관리자만 가능합니다'); return; }
+  const m=userOf(uid);
+  if(!isOvRole(m)){ toast('본부관리자·팀관리자 계정만 수당을 설정할 수 있습니다'); return; }
+  if(!ovReady()){ toast('DB 업데이트가 필요합니다 — Supabase에서 최신 SQL을 먼저 실행해주세요', 6000); return; }
+  const below=ovTargets({...m, ovSelf:false});
+  const basis=ovBasisOf(m);
+  openModal(`
+  <div class="modal-h"><h3>관리자 수당 설정 · ${esc(m.name)}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13px;margin-bottom:16px">
+      <b style="color:var(--muted)">직급 · 소속</b><span>${roleName(m.role)}${orgLabel(m)?' · '+esc(orgLabel(m)):' · <span style="color:var(--amber)">소속 미배정</span>'}</span>
+      <b style="color:var(--muted)">대상 직원</b><span style="white-space:normal">${below.length?below.map(u=>esc(u.name)).join(', ')+` (${below.length}명)`:'<span style="color:var(--amber)">아직 없음</span>'}</span>
+    </div>
+    <div class="field"><label>수당 기준</label>
+      <select id="f_ovbasis">
+        <option value="margin" ${basis==='margin'?'selected':''}>마진 (판매가 − 원가)</option>
+        <option value="sales" ${basis==='sales'?'selected':''}>매출 (공급가액 · 부가세 제외)</option>
+        <option value="settle" ${basis==='settle'?'selected':''}>직원 정산금 (대상 직원이 받는 정산금)</option>
+      </select>
+    </div>
+    <div class="field"><label>수당율 (%)</label><input id="f_ovrate" type="number" min="0" max="100" step="0.1" value="${ovRateOf(m)}"></div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:14px">
+      <input type="checkbox" id="f_ovself" ${m.ovSelf?'checked':''} style="width:16px;height:16px"> 본인이 직접 등록한 주문도 수당 대상에 포함
+    </label>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:normal;word-break:keep-all">수당 = 대상 직원 주문의 기준 금액 합계 × 수당율<br>회사 몫에서 지급되며 직원 정산금은 줄지 않습니다. 수당율이 0이면 수당이 없습니다.</div>
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="saveOv(${uid})">저장</button></div>`);
+}
+async function saveOv(uid){
+  if(!amAdmin()) return;
+  const m=userOf(uid); if(!isOvRole(m)) return;
+  const basis=document.getElementById('f_ovbasis').value;
+  const rate=parseFloat(document.getElementById('f_ovrate').value);
+  if(!OV_BASIS[basis]){ toast('수당 기준을 선택하세요'); return; }
+  if(isNaN(rate)||rate<0||rate>100){ toast('수당율은 0~100 사이로 입력하세요'); return; }
+  const patch={ovBasis:basis, ovRate:Math.round(rate*100)/100, ovSelf:document.getElementById('f_ovself').checked};
+  try{ await dbUpd('users',uid,patch); }catch(e){ return; }
+  Object.assign(m,patch);
+  closeModal();
+  if(currentPage==='erp') drawErp(); else if(currentPage==='users') renderUsers();
+  toast(`${m.name}님의 관리자 수당을 설정했습니다`);
+}
+
 function drawSettle(list){
-  const isAdmin=currentUser.role==='admin';
-  const staff=(isAdmin?users:[currentUser]).map(u=>{
+  const isAdmin=currentUser.role==='admin', showCost=canSeeCost();
+  const staff=scopeUsers().map(u=>{
     const mine=list.filter(o=>o.userId===u.id);
     const sales=mine.reduce((s,o)=>s+orderTotal(o),0);
     const cost=mine.reduce((s,o)=>s+orderCost(o),0);
@@ -2480,14 +2763,14 @@ function drawSettle(list){
 
   document.getElementById('erpSettle').innerHTML = staff.some(r=>r.count) ? `
   <table><thead><tr>
-    <th>직원</th><th class="num">주문</th><th class="num">매출</th><th class="num">원가</th><th class="num">마진</th><th class="num">정산율</th><th class="num">정산금<br><span style="font-weight:500">(계좌 건)</span></th><th class="num">현금 수령<br><span style="font-weight:500">(현금 건)</span></th><th class="num">현금 차감<br><span style="font-weight:500">(원가+회사몫)</span></th><th class="num">실지급액</th>${isAdmin?'<th style="width:80px"></th>':''}
+    <th>직원</th><th class="num">주문</th><th class="num">매출</th>${showCost?'<th class="num">원가</th><th class="num">마진</th>':''}<th class="num">정산율</th><th class="num">정산금<br><span style="font-weight:500">(계좌 건)</span></th><th class="num">현금 수령<br><span style="font-weight:500">(현금 건)</span></th><th class="num">현금 차감<br><span style="font-weight:500">(원가+회사몫)</span></th><th class="num">실지급액</th>${isAdmin?'<th style="width:80px"></th>':''}
   </tr></thead><tbody>
   ${staff.map(r=>`<tr style="cursor:pointer" onclick="settleDetail(${r.u.id})">
-    <td><b>${esc(r.u.name)}</b> <span style="font-size:11px;color:var(--muted)">${r.u.role==='admin'?'관리자':'팀원'}</span></td>
+    <td><b>${esc(r.u.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(r.u.role)}</span></td>
     <td class="num">${r.count}건</td>
     <td class="num">${wonS(r.sales)}</td>
-    <td class="num" style="color:var(--amber)">${wonS(r.cost)}</td>
-    <td class="num ${r.margin>=0?'margin-pos':'margin-neg'}" style="font-weight:700">${wonS(r.margin)}</td>
+    ${showCost?`<td class="num" style="color:var(--amber)">${wonS(r.cost)}</td>
+    <td class="num ${r.margin>=0?'margin-pos':'margin-neg'}" style="font-weight:700">${wonS(r.margin)}</td>`:''}
     <td class="num"><b>${r.u.rate||0}%</b></td>
     <td class="num" style="font-weight:800;color:var(--primary)">${wonS(r.settle)}</td>
     <td class="num" style="color:var(--amber)">${r.cashCnt?wonS(r.cashRecv)+` <span style="font-size:11px;color:var(--muted)">${r.cashCnt}건</span>`:'-'}</td>
@@ -2499,14 +2782,15 @@ function drawSettle(list){
 }
 let settleSelUser=null;
 function settleDetail(userId){
+  if(!inScope(userId)) return;
   settleSelUser=userId;
   const {list}=erpFiltered();
   const u=userOf(userId);
   const mine=list.filter(o=>o.userId===userId).sort((a,b)=>b.date.localeCompare(a.date));
   document.getElementById('settleDetailTitle').textContent=`정산 상세 내역 · ${u?.name||''} (기본 정산율 ${u?.rate||0}%)`;
-  const isAdmin=currentUser.role==='admin';
+  const isAdmin=currentUser.role==='admin', showCost=canSeeCost(), fc=showCost?8:6;
   document.getElementById('settleDetail').innerHTML = mine.length ? `
-  <table class="settle-table"><thead><tr><th>등록일</th><th>거래처</th><th>품목</th><th class="num">매출</th><th class="num">원가</th><th class="num">마진</th><th class="num">정산율</th><th>구분</th><th class="num">정산금 / 현금차감</th><th>상태</th><th style="text-align:center;width:50px">입금</th></tr></thead><tbody>
+  <table class="settle-table"><thead><tr><th>등록일</th><th>거래처</th><th>품목</th><th class="num">매출</th>${showCost?'<th class="num">원가</th><th class="num">마진</th>':''}<th class="num">정산율</th><th>구분</th><th class="num">정산금 / 현금차감</th><th>상태</th><th style="text-align:center;width:50px">입금</th></tr></thead><tbody>
   ${mine.map(o=>{
     const sales=orderTotal(o), cost=orderCost(o), margin=sales-cost;
     const custom=(o.settleRate!==null&&o.settleRate!==undefined);
@@ -2516,8 +2800,8 @@ function settleDetail(userId){
     <td class="cut" title="${esc(clientOf(o.clientId)?.name||'-')}"><b>${esc(clientOf(o.clientId)?.name||'-')}</b></td>
     <td class="cut" title="${esc(o.items.map(i=>i.name).join(', '))}"><span class="link" style="font-weight:600">${esc(o.items[0].name)}${o.items.length>1?` 외 ${o.items.length-1}건`:''}</span></td>
     <td class="num">${wonS(sales)}</td>
-    <td class="num" style="color:var(--amber)">${wonS(cost)}</td>
-    <td class="num ${margin>=0?'margin-pos':'margin-neg'}" style="font-weight:700">${wonS(margin)}</td>
+    ${showCost?`<td class="num" style="color:var(--amber)">${wonS(cost)}</td>
+    <td class="num ${margin>=0?'margin-pos':'margin-neg'}" style="font-weight:700">${wonS(margin)}</td>`:''}
     <td class="num" onclick="event.stopPropagation()">
       ${isAdmin
         ?`<button class="mini-btn ${src!=='user'?'blue':''}" onclick="rateOrderForm(${o.id})" title="이 주문만 정산율 변경">${orderRate(o)}%${srcLbl}</button>`
@@ -2534,17 +2818,17 @@ function settleDetail(userId){
   </tr>`;}).join('')}
   </tbody><tfoot>
   <tr style="background:#FBFBF7;font-weight:700">
-    <td colspan="8" style="text-align:right;color:var(--muted)">정산금 합계 (계좌 ${mine.filter(o=>!isCash(o)).length}건)</td>
+    <td colspan="${fc}" style="text-align:right;color:var(--muted)">정산금 합계 (계좌 ${mine.filter(o=>!isCash(o)).length}건)</td>
     <td class="num" style="color:var(--primary)">${wonS(mine.reduce((sum,o)=>sum+orderSettle(o),0))}</td>
     <td colspan="2"></td>
   </tr>
   <tr style="background:#FBFBF7;font-weight:700">
-    <td colspan="8" style="text-align:right;color:var(--muted)">현금 차감 (현금 ${mine.filter(isCash).length}건)</td>
+    <td colspan="${fc}" style="text-align:right;color:var(--muted)">현금 차감 (현금 ${mine.filter(isCash).length}건)</td>
     <td class="num" style="color:var(--stamp)">−${wonS(mine.reduce((sum,o)=>sum+orderCashDue(o),0))}</td>
     <td colspan="2"></td>
   </tr>
   <tr style="background:var(--primary-soft);font-weight:800">
-    <td colspan="8" style="text-align:right">실지급 정산금 (차감 후)</td>
+    <td colspan="${fc}" style="text-align:right">실지급 정산금 (차감 후)</td>
     <td class="num ${settleCls(mine.reduce((sum,o)=>sum+orderNet(o),0))}" style="font-size:15px;${mine.reduce((sum,o)=>sum+orderNet(o),0)<0?'':'color:var(--primary)'}">${wonS(mine.reduce((sum,o)=>sum+orderNet(o),0))}</td>
     <td colspan="2" style="font-weight:600;color:var(--muted);font-size:12px;white-space:nowrap">입금 ${mine.filter(o=>o.paid).length}/${mine.length}</td>
   </tr></tfoot></table>` : '<div class="empty">기간 내 주문이 없습니다.</div>';
@@ -2577,7 +2861,8 @@ function confirmPaid(id, checked){
 function cashForm(id){
   const o=orders.find(x=>x.id===id); if(!o) return;
   const u=userOf(o.userId);
-  if(currentUser.role!=='admin' && o.userId!==currentUser.id){ toast('본인 담당 주문만 등록할 수 있습니다'); return; }
+  if(!inScope(o.userId)){ toast('담당 범위의 주문만 등록할 수 있습니다'); return; }
+  const showCost=canSeeCost();
   const sales=orderTotal(o), cost=orderCost(o), margin=sales-cost, rate=orderRate(o);
   const grand=sales+Math.round(sales*0.1);
   const empShare=settleAmt(margin,rate), coShare=margin-empShare;
@@ -2602,9 +2887,10 @@ function cashForm(id){
     </div>
     <table style="margin-bottom:12px;font-size:13px"><tbody>
       <tr><td>직원 수령 현금</td><td class="num" id="cp_cash">${wonS(cur||sales)}</td></tr>
-      <tr><td style="color:var(--muted)">　원가 (공급사 지급분) 차감</td><td class="num" style="color:var(--amber)">−${wonS(cost)}</td></tr>
-      <tr><td style="color:var(--muted)">　회사 몫 정산금 (마진의 ${100-rate}%) 차감</td><td class="num" style="color:var(--amber)">−${wonS(coShare)}</td></tr>
-      <tr><td style="color:var(--muted)">　직원 몫 정산금 (마진의 ${rate}%)</td><td class="num" style="color:var(--green)">+${wonS(empShare)}</td></tr>
+      ${showCost?`<tr><td style="color:var(--muted)">　원가 (공급사 지급분) 차감</td><td class="num" style="color:var(--amber)">−${wonS(cost)}</td></tr>
+      <tr><td style="color:var(--muted)">　회사 몫 정산금 (마진의 ${100-rate}%) 차감</td><td class="num" style="color:var(--amber)">−${wonS(coShare)}</td></tr>`
+      :`<tr><td style="color:var(--muted)">　원가 + 회사 몫 차감</td><td class="num" style="color:var(--amber)">−${wonS(cost+coShare)}</td></tr>`}
+      <tr><td style="color:var(--muted)">　직원 몫 정산금${showCost?` (마진의 ${rate}%)`:''}</td><td class="num" style="color:var(--green)">+${wonS(empShare)}</td></tr>
       <tr id="cp_extraRow" style="display:none"><td style="color:var(--muted)">　공급가 초과 수령분 (VAT 등) 차감</td><td class="num" style="color:var(--amber)" id="cp_extra"></td></tr>
       <tr style="background:#FBFBF7;font-weight:800"><td>정산에서 차감될 금액</td><td class="num" id="cashPreview" style="color:var(--stamp)">${won((cur||sales)-empShare)}</td></tr>
     </tbody></table>
@@ -2642,9 +2928,9 @@ async function saveCash(id, reset){
   toast(amt?'현금 수령으로 등록했습니다 (정산금에서 분리)':'현금 수령을 해제했습니다 (계좌 건으로 전환)');
 }
 
-/* 주문별 정산율 개별 지정 (슈퍼어드민) */
+/* 주문별 정산율 개별 지정 (최고관리자) */
 function rateOrderForm(id){
-  if(currentUser.role!=='admin'){ toast('정산율 변경은 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('정산율 변경은 최고관리자만 가능합니다'); return; }
   const o=orders.find(x=>x.id===id); if(!o) return;
   const u=userOf(o.userId);
   const custom=(o.settleRate!==null&&o.settleRate!==undefined);
@@ -2684,7 +2970,7 @@ async function togglePaid(id, checked){
   toast(checked?'입금 완료로 표시했습니다':'입금 표시를 해제했습니다');
 }
 function rateForm(userId){
-  if(currentUser.role!=='admin'){ toast('정산율 변경은 슈퍼어드민만 가능합니다'); return; }
+  if(currentUser.role!=='admin'){ toast('정산율 변경은 최고관리자만 가능합니다'); return; }
   const u=userOf(userId);
   openModal(`
   <div class="modal-h"><h3>정산율 설정 · ${esc(u.name)}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
@@ -2721,9 +3007,9 @@ function excelForm(){
         <select id="xl_status"><option value="">전체 주문</option><option value="완료">완료 주문만</option><option value="진행중">진행중만</option></select>
       </div>
       <div class="field"><label>직원</label>
-        <select id="xl_staff" ${currentUser.role!=='admin'?'disabled':''}>
-          ${currentUser.role==='admin'
-            ? `<option value="">전체 직원</option>${users.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}`
+        <select id="xl_staff" ${isMgr()?'':'disabled'}>
+          ${isMgr()
+            ? `<option value="">전체 직원</option>${scopeUsers().map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}`
             : `<option value="${currentUser.id}">${esc(currentUser.name)} (본인)</option>`}
         </select>
       </div>
@@ -2738,13 +3024,14 @@ function exportExcel(){
   const from=document.getElementById('xl_from').value;
   const to=document.getElementById('xl_to').value;
   const st=document.getElementById('xl_status').value;
-  const staffId=currentUser.role==='admin' ? (parseInt(document.getElementById('xl_staff').value)||0) : currentUser.id;
+  const staffId=isMgr() ? (parseInt(document.getElementById('xl_staff').value)||0) : currentUser.id;
   if(!from||!to){ toast('기간을 선택하세요'); return; }
   if(to<from){ toast('종료일은 시작일 이후여야 합니다'); return; }
   if(typeof XLSX==='undefined'){ toast('엑셀 기능을 불러오지 못했습니다. 인터넷 연결을 확인하세요'); return; }
   const xb=document.getElementById('xl_basis').value||'date';
   let list=myOrders().filter(o=>(o[xb]||o.date)>=from&&(o[xb]||o.date)<=to);
   if(st) list=list.filter(o=>o.status===st);
+  const listAll=list; // 관리자 수당 계산용 (직원 필터 적용 전)
   if(staffId) list=list.filter(o=>o.userId===staffId);
   if(!list.length){ toast('해당 기간에 주문이 없습니다'); return; }
   list=[...list].sort((a,b)=>a.date.localeCompare(b.date));
@@ -2784,13 +3071,28 @@ function exportExcel(){
       mineX.filter(isCash).length, mineX.reduce((sum,o)=>sum+orderCash(o),0), cd?-cd:0, mineX.reduce((sum,o)=>sum+orderNet(o),0), paidSettle]);
   });
 
+  const hideCost=!canSeeCost(); // 원가 열은 본부관리자 이상에게만 포함
+  const cut=(rows,idx)=>hideCost?rows.map(r=>r.filter((_,i)=>i!==idx)):rows;
   const wb=XLSX.utils.book_new();
-  const ws1=XLSX.utils.aoa_to_sheet(rows1);
-  ws1['!cols']=[{wch:11},{wch:16},{wch:9},{wch:38},{wch:11},{wch:11},{wch:13},{wch:12},{wch:12},{wch:14},{wch:10},{wch:7},{wch:13},{wch:12},{wch:12},{wch:13},{wch:11}];
-  const ws2=XLSX.utils.aoa_to_sheet(rows2);
-  ws2['!cols']=[{wch:10},{wch:10},{wch:10},{wch:13},{wch:12},{wch:13},{wch:9},{wch:12},{wch:12},{wch:13},{wch:15}];
+  const ws1=XLSX.utils.aoa_to_sheet(cut(rows1,7));
+  ws1['!cols']=[{wch:11},{wch:16},{wch:9},{wch:38},{wch:11},{wch:11},{wch:13},{wch:12},{wch:12},{wch:14},{wch:10},{wch:7},{wch:13},{wch:12},{wch:12},{wch:13},{wch:11}].filter((_,i)=>!(hideCost&&i===7));
+  const ws2=XLSX.utils.aoa_to_sheet(cut(rows2,4));
+  ws2['!cols']=[{wch:10},{wch:10},{wch:10},{wch:13},{wch:12},{wch:13},{wch:9},{wch:12},{wch:12},{wch:13},{wch:15}].filter((_,i)=>!(hideCost&&i===4));
   XLSX.utils.book_append_sheet(wb, ws1, '주문내역');
   XLSX.utils.book_append_sheet(wb, ws2, '직원별정산');
+  /* 시트3: 관리자 수당 (관리자별 개별 설정 기준) */
+  const ovM = ovReady() ? ovManagers().filter(m=>!staffId||m.id===staffId) : [];
+  if(ovM.length){
+    const rows3=[['관리자','직급','소속','수당 기준','수당율(%)','대상 주문 건수','기준 금액','관리자 수당','본인 정산 실지급액','합계']];
+    ovM.forEach(m=>{
+      const c=ovCalc(m,listAll);
+      const own=listAll.filter(o=>o.userId===m.id).reduce((sum,o)=>sum+orderNet(o),0);
+      rows3.push([m.name, roleName(m.role), orgLabel(m), c.rate>0?OV_BASIS[c.basis]+(m.ovSelf?' (본인 주문 포함)':''):'미설정', c.rate, c.count, c.base, c.amount, own, c.amount+own]);
+    });
+    const ws3=XLSX.utils.aoa_to_sheet(cut(rows3,6));
+    ws3['!cols']=[{wch:10},{wch:11},{wch:18},{wch:22},{wch:10},{wch:13},{wch:13},{wch:13},{wch:17},{wch:13}].filter((_,i)=>!(hideCost&&i===6));
+    XLSX.utils.book_append_sheet(wb, ws3, '관리자수당');
+  }
   const staffTag = staffId ? `_${userOf(staffId)?.name||''}` : '';
   XLSX.writeFile(wb, `루폰스_매출정산${staffTag}_${from.replace(/-/g,'')}-${to.replace(/-/g,'')}.xlsx`);
   closeModal(); toast('엑셀 파일을 다운로드했습니다');
@@ -2816,34 +3118,706 @@ function erpDetail(cid){
 }
 
 /* ============================================================
-   계정 관리 (슈퍼어드민)
+   출퇴근 (근태) — 기준 근무시간 10:00 ~ 19:00
+   - 출근·퇴근 시각은 서버 시각으로 기록 (기기 시계를 바꿔도 영향 없음)
+   - 관리자: 내 조회 범위 직원의 일별 현황 · 월별 근태표 · 기록 수정
 ============================================================ */
+const WORK_START='10:00', WORK_END='19:00';
+const ATT_TYPES=['외근','반차','휴가','병가'];   // 지각·조퇴 판정에서 제외하는 구분
+let attRows=[], attReady=true, attMonth=null, attDay=null, attSelUser=null, attBusy=false;
+const p2 = n => String(n).padStart(2,'0');
+/* 한국 시각 기준 날짜·시각 (기기 시간대와 무관) */
+function kst(iso){
+  if(!iso) return null;
+  const d=new Date(new Date(iso).getTime()+9*3600000);
+  return {date:d.getUTCFullYear()+'-'+p2(d.getUTCMonth()+1)+'-'+p2(d.getUTCDate()), hm:p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())};
+}
+const attToday = () => kst(new Date().toISOString()).date;
+const attNowHM = () => kst(new Date().toISOString()).hm;
+const DOW=['일','월','화','수','목','금','토'];
+const dowOf = ds => new Date(ds+'T00:00:00Z').getUTCDay();
+const isWeekend = ds => { const w=dowOf(ds); return w===0||w===6; };
+const dayLabel = ds => `${parseInt(ds.slice(5,7))}/${parseInt(ds.slice(8))}(${DOW[dowOf(ds)]})`;
+const workMin = r => (r&&r.inAt&&r.outAt) ? Math.max(0, Math.round((new Date(r.outAt)-new Date(r.inAt))/60000)) : 0;
+const minLabel = m => m ? `${Math.floor(m/60)}시간 ${p2(m%60)}분` : '-';
+const attRow = (uid, ds) => attRows.find(r=>r.userId===uid && r.date===ds);
+/* 회사에서 한 명이라도 출퇴근 기록이 있는 날 = 근무일로 봄 (도입 전 날짜·공휴일은 '기록 없음'으로 세지 않기 위함) */
+let attActive=new Set();
+function attTouch(){ attActive=new Set(attRows.filter(r=>r.inAt||r.type).map(r=>r.date)); }
+function attMerge(rows){
+  (rows||[]).forEach(r=>{ const i=attRows.findIndex(x=>x.id===r.id); if(i>=0) attRows[i]=r; else attRows.push(r); });
+  attTouch();
+}
+function monthDays(mo){ // 'YYYY-MM' → 그 달의 날짜 목록
+  const n=new Date(Date.UTC(parseInt(mo.slice(0,4)), parseInt(mo.slice(5,7)), 0)).getUTCDate();
+  return Array.from({length:n},(_,i)=>mo+'-'+p2(i+1));
+}
+
+/* 하루 기록의 상태 판정 */
+function attStatus(r, ds){
+  const today=attToday();
+  const typed = !!(r && ATT_TYPES.includes(r.type));
+  const noJudge = typed || isWeekend(ds);           // 외근·반차·휴가·병가·주말은 지각/조퇴로 보지 않음
+  if(!r || !r.inAt){
+    if(typed) return {code:'off', label:r.type, cls:'dchip d-ok', mark:r.type.slice(0,1), mcls:'off'};
+    if(ds>today || isWeekend(ds)) return {code:'none', label:'', cls:'', mark:'', mcls:''};
+    if(ds===today) return attNowHM()<=WORK_START
+      ? {code:'wait', label:'출근 전', cls:'dchip d-ok', mark:'', mcls:''}
+      : {code:'absent', label:'미출근', cls:'dchip d-over', mark:'✕', mcls:'bad'};
+    if(!attActive.has(ds)) return {code:'none', label:'', cls:'', mark:'', mcls:''}; // 아무도 기록이 없는 날 (공휴일·도입 전)
+    return {code:'absent', label:'기록 없음', cls:'dchip d-over', mark:'✕', mcls:'bad'};
+  }
+  const i=kst(r.inAt), late=!noJudge && i.hm>WORK_START;
+  if(!r.outAt){
+    if(ds===today) return {code:'working', late, label:(typed?r.type+' · ':late?'지각 · ':'')+'근무중', cls:late?'dchip d-soon':'status-pill st-ing', mark:late?'△':'○', mcls:late?'warn':'ok'};
+    return {code:'noout', late, label:(late?'지각 · ':'')+'퇴근 미기록', cls:'dchip d-over', mark:'?', mcls:'bad'};
+  }
+  const o=kst(r.outAt), early=!noJudge && o.date===i.date && o.hm<WORK_END;
+  if(typed) return {code:'ok', label:r.type, cls:'dchip d-ok', mark:r.type.slice(0,1), mcls:'off'};
+  if(isWeekend(ds)) return {code:'ok', label:'주말 근무', cls:'status-pill st-ing', mark:'○', mcls:'ok'};
+  if(late&&early) return {code:'bad', late, early, label:'지각 · 조퇴', cls:'dchip d-soon', mark:'△', mcls:'warn'};
+  if(late)  return {code:'bad', late, label:'지각', cls:'dchip d-soon', mark:'△', mcls:'warn'};
+  if(early) return {code:'bad', early, label:'조퇴', cls:'dchip d-soon', mark:'▽', mcls:'warn'};
+  return {code:'ok', label:'정상', cls:'dchip d-done', mark:'○', mcls:'ok'};
+}
+const attPill = st => st.label ? `<span class="${st.cls}">${st.label}</span>` : '';
+
+/* ---- 불러오기 (1,000건이 넘어도 전부 가져오도록 나눠서 조회) ---- */
+async function attQuery(build){
+  let out=[], total=null;
+  while(true){
+    const {data,error,count}=await build().range(out.length, out.length+999);
+    if(error) return {error};
+    out=out.concat(data||[]);
+    if(typeof count==='number') total=count;
+    if(!data||!data.length||(total!==null&&out.length>=total)||(total===null&&data.length<1000)) break;
+  }
+  return {data:out};
+}
+async function attLoad(from, to){
+  let res;
+  try{ res=await attQuery(()=>sb.from('attendance').select('*',{count:'exact'}).gte('date',from).lte('date',to).order('id')); }
+  catch(e){ toast('출퇴근 기록을 불러오지 못했습니다. 인터넷 연결을 확인하세요'); return false; }
+  if(res.error){
+    if(SCHEMA_ERR.test((res.error.message||'')+' '+(res.error.code||''))) attReady=false;
+    else toast('출퇴근 기록을 불러오지 못했습니다');
+    return false;
+  }
+  attReady=true;
+  attRows=attRows.filter(r=>r.date<from||r.date>to); // 해당 기간은 서버 값으로 교체 (삭제된 기록 반영)
+  attMerge(res.data);
+  return true;
+}
+const attSetupNote = () => `<div class="org-note" style="margin:0">출퇴근 기능을 쓰려면 Supabase에서 <b>supabase_수당_출퇴근_추가.sql</b>을 먼저 실행해주세요.</div>`;
+
+/* ---- 내 출퇴근 (출근하기 / 퇴근하기) ---- */
+function attMyHtml(withLink){
+  const today=attToday(), r=attRow(currentUser.id,today), st=attStatus(r,today);
+  const i=r&&r.inAt?kst(r.inAt):null, o=r&&r.outAt?kst(r.outAt):null;
+  const btn = !i ? `<button class="btn btn-primary att-btn" onclick="attCheckIn()">출근하기</button>`
+    : !o ? `<button class="btn att-btn att-out" onclick="attCheckOut()">퇴근하기</button>`
+    : `<button class="btn btn-ghost" onclick="attCheckOut()">퇴근 시각 다시 기록</button>`;
+  return `<div class="att-my">
+    <div>
+      <div class="att-date">${dayLabel(today)} 내 출퇴근<span>기준 근무시간 ${WORK_START} ~ ${WORK_END}</span></div>
+      <div class="att-times">
+        <span>출근<b>${i?i.hm:'--:--'}</b></span><span>퇴근<b>${o?o.hm:'--:--'}</b></span><span>근무<b>${o?minLabel(workMin(r)):'-'}</b></span>${attPill(st)}
+      </div>
+      ${attIpHint()}
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      ${withLink?`<button class="link" onclick="go('attendance')">출퇴근 현황 보기</button>`:''}
+      ${btn}
+    </div>
+  </div>`;
+}
+/* 대시보드 상단 위젯 */
+function drawAttWidget(){
+  const card=document.getElementById('attWidgetCard'), box=document.getElementById('attWidget');
+  if(!card||!box) return;
+  if(!attReady){ card.style.display=amAdmin()?'':'none'; box.innerHTML=attSetupNote(); return; }
+  card.style.display=''; box.innerHTML=attMyHtml(true);
+}
+async function attFetchMine(){
+  const t=attToday();
+  try{
+    const {data,error}=await sb.from('attendance').select('*').eq('userId',currentUser.id).eq('date',t);
+    if(error){ if(SCHEMA_ERR.test((error.message||'')+' '+(error.code||''))) attReady=false; return; }
+    attReady=true;
+    attRows=attRows.filter(r=>!(r.userId===currentUser.id&&r.date===t));
+    attMerge(data);
+    await attLoadIpInfo();
+  }catch(e){}
+}
+function attRefreshViews(){
+  if(currentPage==='attendance') drawAttendance();
+  else if(currentPage==='dashboard') drawAttWidget();
+}
+async function attCheckIn(){
+  if(attBusy) return; attBusy=true;
+  try{
+    const {data,error}=await sb.rpc('att_check_in',{p_user:currentUser.id});
+    if(error){ if(attIsBlocked(error)) attBlocked('출근', error); else toast('출근 처리 실패: '+dbErrMsg(error), 6000); return; }
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row||!row.id){ toast('출근 처리에 실패했습니다. 다시 시도해주세요'); return; }
+    attMerge([row]);
+    const k=kst(row.inAt);
+    toast(`출근 처리되었습니다 (${k.hm}${k.hm>WORK_START&&!isWeekend(row.date)?' · 지각':''})`, 3500);
+  }catch(e){ toast('출근 처리 실패: 인터넷 연결을 확인하세요'); }
+  finally{ attBusy=false; attRefreshViews(); }
+}
+async function attCheckOut(force){
+  const r=attRow(currentUser.id, attToday());
+  const typed = !!(r && ATT_TYPES.includes(r.type));
+  if(!force && !typed && !isWeekend(attToday()) && attNowHM()<WORK_END){ // 퇴근 시간 전: 한 번 더 확인
+    openModal(`
+    <div class="modal-h"><h3>퇴근 처리</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+    <div class="modal-b">
+      <div style="background:var(--amber-soft);color:var(--amber);font-weight:700;padding:12px 14px;border-radius:8px">아직 퇴근 시간(${WORK_END}) 전입니다. 지금 퇴근 처리하면 조퇴로 기록됩니다.</div>
+    </div>
+    <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="closeModal();attCheckOut(true)">퇴근 처리</button></div>`);
+    return;
+  }
+  if(attBusy) return; attBusy=true;
+  try{
+    const {data,error}=await sb.rpc('att_check_out',{p_user:currentUser.id});
+    if(error){ if(attIsBlocked(error)) attBlocked('퇴근', error); else toast('퇴근 처리 실패: '+dbErrMsg(error), 6000); return; }
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row||!row.id){ toast('오늘 출근 기록이 없습니다. 먼저 출근 처리를 해주세요', 3500); return; }
+    attMerge([row]);
+    toast(`퇴근 처리되었습니다 (${kst(row.outAt).hm})`, 3500);
+  }catch(e){ toast('퇴근 처리 실패: 인터넷 연결을 확인하세요'); }
+  finally{ attBusy=false; attRefreshViews(); }
+}
+
+/* ---- 출퇴근 화면 ---- */
+/* 근태 목록에 넣을 직원: 내 조회 범위 (최고관리자 계정은 기록이 있을 때만) */
+function attStaff(from, to){
+  return scopeUsers().filter(u=>u.role!=='admin' || attRows.some(r=>r.userId===u.id&&r.date>=from&&r.date<=to))
+    .sort((a,b)=>orgLabel(a).localeCompare(orgLabel(b),'ko') || roleLv(b.role)-roleLv(a.role) || a.id-b.id);
+}
+/* 기록을 수정할 수 있는 대상: 최고관리자는 전원, 관리자는 범위 안의 아래 직급 */
+function canEditAtt(u){
+  if(!u) return false;
+  if(amAdmin()) return true;
+  return isMgr() && u.id!==currentUser.id && roleLv(u.role)<roleLv(currentUser.role) && inScope(u.id);
+}
+async function renderAttendance(){
+  const today=attToday();
+  if(!attMonth) attMonth=today.slice(0,7);
+  if(!attDay) attDay=today;
+  if(!isMgr()) attSelUser=currentUser.id;
+  const el=document.getElementById('content');
+  el.innerHTML='<div class="card"><div class="empty">출퇴근 기록을 불러오는 중...</div></div>';
+  const mFrom=attMonth+'-01', mTo=attMonth+'-31';
+  let ok=await attLoad(mFrom, mTo);
+  if(ok && (attDay<mFrom||attDay>mTo)) ok=await attLoad(attDay, attDay);
+  if(ok && (today<mFrom||today>mTo) && today!==attDay) await attFetchMine();
+  else if(ok) await attLoadIpInfo();
+  if(currentPage!=='attendance') return;
+  if(!attReady){ el.innerHTML=`<div class="card"><div class="card-b">${attSetupNote()}</div></div>`; return; }
+  drawAttendance();
+}
+function attSetDay(v){ if(!v) return; attDay=v>attToday()?attToday():v; renderAttendance(); }
+function attSetMonth(v){ if(!v) return; attMonth=v; renderAttendance(); }
+function attSelect(uid){ attSelUser=uid; drawAttDetail(); document.getElementById('attDetailCard')?.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+function drawAttendance(){
+  const el=document.getElementById('content');
+  if(!el||currentPage!=='attendance') return;
+  const mgr=isMgr();
+  el.innerHTML=`
+  <div class="card" style="margin-bottom:16px"><div class="card-b" style="padding:16px 20px">${attMyHtml(false)}</div></div>
+  ${attCfgBar()}
+  ${mgr?`<div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h3>📋 일별 출퇴근 현황</h3>
+      <div class="att-ctl"><span>${esc(scopeLabel())} 기준</span><input type="date" id="attDayInp" value="${attDay}" max="${attToday()}" onchange="attSetDay(this.value)"></div>
+    </div>
+    <div id="attDayBox"></div>
+  </div>`:''}
+  <div class="card">
+    <div class="card-h"><h3>🗓 월별 근태표</h3>
+      <div class="att-ctl"><span>○ 정상 · △ 지각 · ▽ 조퇴 · ? 퇴근 미기록 · ✕ 기록 없음 (다른 직원은 출근한 날)</span><input type="month" id="attMonthInp" value="${attMonth}" onchange="attSetMonth(this.value)"></div>
+    </div>
+    <div id="attMonthBox"></div>
+  </div>
+  <div class="card" style="margin-top:16px" id="attDetailCard">
+    <div class="card-h"><h3 id="attDetailTitle">개인별 상세</h3></div>
+    <div class="card-b flush" id="attDetailBox"></div>
+  </div>`;
+  if(mgr) drawAttDay();
+  drawAttMonth(); drawAttDetail();
+}
+/* 일별 현황 (관리자) */
+function drawAttDay(){
+  const box=document.getElementById('attDayBox'); if(!box) return;
+  const ds=attDay, staff=attStaff(ds,ds);
+  const rows=staff.map(u=>{ const r=attRow(u.id,ds); return {u, r, st:attStatus(r,ds)}; });
+  const cnt=f=>rows.filter(f).length;
+  const inN=cnt(x=>x.r&&x.r.inAt), lateN=cnt(x=>x.st.late), absN=cnt(x=>x.st.code==='absent'), outN=cnt(x=>x.r&&x.r.outAt), offN=cnt(x=>x.r&&ATT_TYPES.includes(x.r.type));
+  box.innerHTML=`
+  <div class="att-stats">
+    <div><span>대상</span><b>${rows.length}</b>명</div>
+    <div><span>출근</span><b>${inN}</b>명</div>
+    <div class="${lateN?'warn':''}"><span>지각</span><b>${lateN}</b>명</div>
+    <div class="${absN?'bad':''}"><span>${ds===attToday()?'미출근':'기록 없음'}</span><b>${absN}</b>명</div>
+    <div><span>퇴근 완료</span><b>${outN}</b>명</div>
+    <div><span>휴가·외근 등</span><b>${offN}</b>명</div>
+  </div>
+  <div style="overflow-x:auto">
+  ${rows.length?`<table><thead><tr><th>이름</th><th>소속</th><th>출근</th><th>퇴근</th><th>근무시간</th><th>상태</th><th>메모</th><th style="width:70px"></th></tr></thead><tbody>
+  ${rows.map(({u,r,st})=>`<tr style="cursor:pointer" onclick="attSelect(${u.id})">
+    <td><b>${esc(u.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(u.role)}</span></td>
+    <td>${esc(orgLabel(u))||'<span style="color:var(--muted)">미배정</span>'}</td>
+    <td class="att-t">${r&&r.inAt?kst(r.inAt).hm:'<span style="color:var(--muted)">--:--</span>'}</td>
+    <td class="att-t">${r&&r.outAt?kst(r.outAt).hm:'<span style="color:var(--muted)">--:--</span>'}</td>
+    <td>${minLabel(workMin(r))}</td>
+    <td>${attPill(st)||'<span style="color:var(--muted)">-</span>'}</td>
+    <td style="color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis" title="${esc(r?.memo||'')}">${esc(r?.memo||'')}${r&&r.editedBy?` <span style="font-size:11px">(수정: ${esc(r.editedBy)})</span>`:''}</td>
+    <td style="text-align:right" onclick="event.stopPropagation()">${canEditAtt(u)?`<button class="mini-btn" onclick="attEdit(${u.id},'${ds}')">수정</button>`:''}</td>
+  </tr>`).join('')}
+  </tbody></table>`:'<div class="empty">표시할 직원이 없습니다.</div>'}
+  </div>`;
+}
+/* 월별 집계 */
+function attSummary(u, days){
+  const today=attToday();
+  const s={work:0, late:0, early:0, noout:0, off:0, none:0, min:0};
+  days.forEach(ds=>{
+    if(ds>today) return;
+    const r=attRow(u.id,ds), st=attStatus(r,ds);
+    if(r&&r.inAt) s.work++;
+    if(st.late) s.late++;
+    if(st.early) s.early++;
+    if(st.code==='noout') s.noout++;
+    if(r&&ATT_TYPES.includes(r.type)) s.off++;
+    if(st.code==='absent') s.none++;
+    s.min+=workMin(r);
+  });
+  return s;
+}
+function drawAttMonth(){
+  const box=document.getElementById('attMonthBox'); if(!box) return;
+  const days=monthDays(attMonth), today=attToday();
+  const staff=attStaff(days[0], days[days.length-1]);
+  if(!staff.length){ box.innerHTML='<div class="empty">표시할 직원이 없습니다.</div>'; return; }
+  box.innerHTML=`
+  <div style="overflow-x:auto">
+  <table class="att-grid"><thead><tr><th>직원</th>
+    ${days.map(ds=>`<th class="${isWeekend(ds)?'we':''} ${ds===today?'td-today':''}">${parseInt(ds.slice(8))}<br><span>${DOW[dowOf(ds)]}</span></th>`).join('')}
+  </tr></thead><tbody>
+  ${staff.map(u=>`<tr>
+    <td onclick="attSelect(${u.id})" style="cursor:pointer"><b>${esc(u.name)}</b></td>
+    ${days.map(ds=>{
+      const r=attRow(u.id,ds), st=attStatus(r,ds);
+      const tip=`${dayLabel(ds)} ${st.label||''}${r&&r.inAt?' · 출근 '+kst(r.inAt).hm:''}${r&&r.outAt?' · 퇴근 '+kst(r.outAt).hm:''}`;
+      const edit=canEditAtt(u)&&ds<=today;
+      return `<td class="${isWeekend(ds)?'we':''} ${ds===today?'td-today':''}" title="${esc(tip)}" ${edit?`style="cursor:pointer" onclick="attEdit(${u.id},'${ds}')"`:''}><span class="att-m ${st.mcls}">${st.mark}</span></td>`;
+    }).join('')}
+  </tr>`).join('')}
+  </tbody></table></div>
+  <div style="overflow-x:auto;border-top:1px solid var(--line)">
+  <table><thead><tr><th>직원</th><th>소속</th><th class="num">출근일</th><th class="num">지각</th><th class="num">조퇴</th><th class="num">퇴근 미기록</th><th class="num">휴가·외근 등</th><th class="num">평일 기록 없음</th><th class="num">총 근무시간</th></tr></thead><tbody>
+  ${staff.map(u=>{
+    const s=attSummary(u,days);
+    const red=v=>v?`<b style="color:var(--stamp)">${v}</b>`:'0', amb=v=>v?`<b style="color:var(--amber)">${v}</b>`:'0';
+    return `<tr style="cursor:pointer" onclick="attSelect(${u.id})">
+      <td><b>${esc(u.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(u.role)}</span></td>
+      <td>${esc(orgLabel(u))||'<span style="color:var(--muted)">미배정</span>'}</td>
+      <td class="num"><b>${s.work}</b>일</td><td class="num">${amb(s.late)}</td><td class="num">${amb(s.early)}</td>
+      <td class="num">${red(s.noout)}</td><td class="num">${s.off}</td><td class="num">${red(s.none)}</td>
+      <td class="num">${minLabel(s.min)}</td>
+    </tr>`;}).join('')}
+  </tbody></table></div>`;
+}
+/* 개인별 상세 (일자별) */
+function drawAttDetail(){
+  const box=document.getElementById('attDetailBox'), title=document.getElementById('attDetailTitle');
+  if(!box) return;
+  const u=attSelUser&&inScope(attSelUser)?userOf(attSelUser):null;
+  if(!u){ title.textContent='개인별 상세'; box.innerHTML='<div class="empty">위 표에서 직원을 선택하면 일자별 출퇴근 기록이 표시됩니다.</div>'; return; }
+  const today=attToday();
+  const days=monthDays(attMonth).filter(ds=>ds<=today && (attRow(u.id,ds) || (!isWeekend(ds) && (ds===today||attActive.has(ds))))).reverse(); // 기록이 있거나, 다른 직원이 출근한 평일만
+  title.textContent=`개인별 상세 · ${u.name} (${parseInt(attMonth.slice(5))}월)`;
+  const edit=canEditAtt(u);
+  box.innerHTML = days.length ? `
+  <table><thead><tr><th>날짜</th><th>출근</th><th>퇴근</th><th>근무시간</th><th>상태</th><th>메모</th>${edit?'<th style="width:70px"></th>':''}</tr></thead><tbody>
+  ${days.map(ds=>{
+    const r=attRow(u.id,ds), st=attStatus(r,ds);
+    return `<tr>
+      <td><b>${dayLabel(ds)}</b></td>
+      <td class="att-t">${r&&r.inAt?kst(r.inAt).hm:'<span style="color:var(--muted)">--:--</span>'}</td>
+      <td class="att-t">${r&&r.outAt?kst(r.outAt).hm:'<span style="color:var(--muted)">--:--</span>'}</td>
+      <td>${minLabel(workMin(r))}</td>
+      <td>${attPill(st)||'<span style="color:var(--muted)">-</span>'}</td>
+      <td style="color:var(--muted)">${esc(r?.memo||'')}${r&&r.editedBy?` <span style="font-size:11px">(수정: ${esc(r.editedBy)})</span>`:''}</td>
+      ${edit?`<td style="text-align:right"><button class="mini-btn" onclick="attEdit(${u.id},'${ds}')">수정</button></td>`:''}
+    </tr>`;}).join('')}
+  </tbody></table>` : '<div class="empty">이 달의 기록이 없습니다.</div>';
+}
+
+/* ------------------------------------------------------------
+   사무실 IP 제한 — 팀원만 적용
+   - 최고관리자가 사무실 인터넷의 IP를 등록하면, 팀원은 그 인터넷에서만 출근(·퇴근)을 기록할 수 있음
+   - 팀관리자 이상은 어디서나(모바일 포함) 가능
+   - 확인은 서버(att_check_in / att_check_out)에서 하고, 화면은 안내만 함
+------------------------------------------------------------ */
+let attCfg=null;   // {ips, lockOut} — null: 설정 테이블 없음(SQL 미실행)
+let attNet=null;   // {ip, entry, allowed} — 지금 접속한 인터넷 정보
+const attIpList = () => (attCfg&&attCfg.ips ? String(attCfg.ips).split(/[\s,]+/).filter(Boolean) : []);
+const attIpOn = () => attIpList().length>0;
+async function attLoadCfg(){
+  try{
+    const {data,error}=await sb.from('att_config').select('*').eq('id',1).maybeSingle();
+    attCfg = error ? null : (data || {ips:'', lockOut:true});
+  }catch(e){}
+}
+async function attLoadNet(){
+  try{ const {data,error}=await sb.rpc('att_my_ip'); attNet = error ? null : (Array.isArray(data)?data[0]:data); }
+  catch(e){ attNet=null; }
+}
+/* 설정 + (팀원이고 제한이 켜져 있으면) 지금 사무실 인터넷인지 확인 */
+async function attLoadIpInfo(){
+  await attLoadCfg();
+  if(currentUser && currentUser.role==='member' && attIpOn()) await attLoadNet();
+}
+function attIpHint(){
+  if(currentUser.role!=='member' || !attIpOn()) return '';
+  const what = attCfg.lockOut===false ? '출근을' : '출근·퇴근을';
+  const where = !attNet ? '' : attNet.allowed
+    ? ' · <b style="color:var(--green)">지금 사무실 인터넷입니다</b>'
+    : ' · <b style="color:var(--stamp)">지금은 사무실 인터넷이 아닙니다</b>';
+  return `<div class="att-hint">🔒 사무실 인터넷에서만 ${what} 기록할 수 있습니다${where}</div>`;
+}
+const attIsBlocked = error => /ATT_IP_BLOCKED/.test((error&&error.message)||'');
+function attBlocked(kind, error){
+  const ip=(error&&error.hint)||'';
+  openModal(`
+  <div class="modal-h"><h3>${kind} 처리 불가</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div style="background:var(--stamp-soft);color:var(--stamp);font-weight:700;padding:12px 14px;border-radius:8px;margin-bottom:14px">사무실 인터넷에서만 ${kind}을 기록할 수 있습니다.</div>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13px;margin-bottom:12px">
+      <b style="color:var(--muted)">현재 접속 IP</b><span>${ip?esc(ip):'확인 불가'}</span>
+    </div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:normal;word-break:keep-all">사무실 와이파이나 유선 인터넷에 연결한 뒤 다시 눌러주세요.<br>외근 등으로 사무실 밖이라면 팀관리자에게 출퇴근 기록 등록을 요청하세요.</div>
+  </div>
+  <div class="modal-f"><button class="btn btn-primary" onclick="closeModal()">확인</button></div>`);
+}
+/* 최고관리자: 출퇴근 화면의 설정 줄 */
+function attCfgBar(){
+  if(!amAdmin()) return '';
+  if(!attCfg) return `<div class="org-note">사무실 IP 제한을 쓰려면 Supabase에서 <b>supabase_수당_출퇴근_추가.sql</b>을 다시 실행해주세요.</div>`;
+  const n=attIpList().length;
+  return `<div class="att-cfgbar">
+    <span>🔒 사무실 IP 제한 <b style="color:${n?'var(--primary)':'var(--muted)'}">${n?'사용 중':'꺼짐'}</b>${n
+      ? ` · 등록 IP ${n}개 · 팀원만 적용 (팀관리자 이상은 어디서나 가능) · ${attCfg.lockOut===false?'출근만 제한':'출근·퇴근 제한'}`
+      : ' · 사무실 IP를 등록하면 팀원은 사무실 인터넷에서만 출근할 수 있습니다'}</span>
+    <button class="mini-btn blue" onclick="attCfgForm()">설정</button>
+  </div>`;
+}
+async function attCfgForm(){
+  if(!amAdmin()){ toast('출퇴근 설정은 최고관리자만 가능합니다'); return; }
+  await Promise.all([attLoadCfg(), attLoadNet()]);
+  if(!attCfg){ toast('DB 업데이트가 필요합니다 — Supabase에서 최신 SQL을 먼저 실행해주세요', 6000); return; }
+  const mine=attNet&&attNet.ip?attNet.ip:'';
+  openModal(`
+  <div class="modal-h"><h3>출퇴근 설정 · 사무실 IP 제한</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div style="background:var(--primary-soft);color:var(--primary);font-size:12.5px;font-weight:600;padding:10px 12px;border-radius:8px;margin-bottom:14px;white-space:normal;word-break:keep-all;line-height:1.7">
+      팀원은 아래에 등록한 사무실 인터넷에서만 출근을 기록할 수 있습니다. 팀관리자 이상은 어디서나(모바일 포함) 가능합니다.
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:14px;flex-wrap:wrap">
+      <b style="color:var(--muted)">지금 접속한 IP</b><b id="attMyIp">${mine?esc(mine):'확인 불가'}</b>
+      ${attNet&&attNet.allowed?'<span class="dchip d-done">등록된 사무실 IP</span>':''}
+      ${mine?`<button class="mini-btn blue" onclick="attCfgAddMine()">이 IP를 사무실로 등록</button>`:''}
+    </div>
+    <div class="field"><label>사무실 IP 목록</label>
+      <textarea id="f_attips" rows="3" placeholder="예: 211.234.56.78  (여러 개는 줄바꿈 또는 쉼표로 구분)">${esc(attIpList().join('\n'))}</textarea>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">비워 두면 제한 없이 누구나 어디서든 출근할 수 있습니다.</div>
+    </div>
+    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer">
+      <input type="checkbox" id="f_attout" ${attCfg.lockOut===false?'':'checked'} style="width:16px;height:16px"> 퇴근도 사무실 인터넷에서만 기록 (팀원)
+    </label>
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="attCfgSave()">저장</button></div>`);
+}
+function attCfgAddMine(){
+  const e=attNet&&attNet.entry;
+  if(!e){ toast('지금 접속한 IP를 확인하지 못했습니다'); return; }
+  const ta=document.getElementById('f_attips');
+  const list=ta.value.split(/[\s,]+/).filter(Boolean);
+  if(list.includes(e)){ toast('이미 목록에 있는 IP입니다'); return; }
+  list.push(e); ta.value=list.join('\n');
+}
+async function attCfgSave(){
+  if(!amAdmin()) return;
+  const list=[...new Set(document.getElementById('f_attips').value.split(/[\s,]+/).filter(Boolean))];
+  const bad=list.find(x=>!/^(\d{1,3}(\.\d{1,3}){3}|[0-9a-fA-F:]*:[0-9a-fA-F:]*)(\/\d{1,3})?$/.test(x));
+  if(bad){ toast('IP 형식이 올바르지 않습니다: '+bad, 4000); return; }
+  const patch={ips:list.join(','), lockOut:document.getElementById('f_attout').checked};
+  try{
+    if(attCfg&&attCfg.id) await dbUpd('att_config',1,patch);
+    else await dbIns('att_config',{id:1, ...patch});
+  }catch(e){ return; }
+  attCfg={...(attCfg||{}), id:1, ...patch};
+  closeModal(); attRefreshViews();
+  const mine=attNet&&attNet.entry;
+  toast(!list.length ? '사무실 IP 제한을 껐습니다'
+    : (mine&&!list.includes(mine) ? '저장했습니다. 지금 접속한 IP는 목록에 없으니 사무실 IP가 맞는지 확인하세요' : '사무실 IP 제한을 저장했습니다'), 4500);
+}
+
+/* ---- 기록 수정 (관리자) ---- */
+const kstIso = (ds, hm) => new Date(`${ds}T${hm}:00+09:00`).toISOString();
+function attEdit(uid, ds){
+  const u=userOf(uid);
+  if(!canEditAtt(u)){ toast('이 직원의 출퇴근 기록을 수정할 권한이 없습니다'); return; }
+  if(ds>attToday()){ toast('미래 날짜는 수정할 수 없습니다'); return; }
+  const r=attRow(uid,ds);
+  const i=r&&r.inAt?kst(r.inAt):null, o=r&&r.outAt?kst(r.outAt):null;
+  openModal(`
+  <div class="modal-h"><h3>출퇴근 기록 수정 · ${esc(u.name)} ${dayLabel(ds)}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div class="field"><label>구분</label>
+      <select id="f_atype"><option value="">일반 근무</option>${ATT_TYPES.map(t=>`<option value="${t}" ${r&&r.type===t?'selected':''}>${t}</option>`).join('')}</select>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>출근 시각</label><input type="time" id="f_ain" value="${i?i.hm:''}"></div>
+      <div class="field"><label>퇴근 시각</label><input type="time" id="f_aout" value="${o?o.hm:''}"></div>
+    </div>
+    <div class="field"><label>메모</label><input id="f_amemo" value="${esc(r?.memo||'')}" placeholder="예: 거래처 미팅 후 직퇴, 오전 병원"></div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:normal;word-break:keep-all">외근·반차·휴가·병가로 지정한 날은 지각·조퇴로 집계하지 않습니다.<br>수정한 기록에는 수정한 사람의 이름이 남습니다.</div>
+  </div>
+  <div class="modal-f">
+    ${r?`<button class="btn btn-ghost" style="margin-right:auto;color:var(--stamp)" onclick="attDel(${r.id})">기록 삭제</button>`:''}
+    <button class="btn btn-ghost" onclick="closeModal()">취소</button>
+    <button class="btn btn-primary" onclick="attSave(${uid},'${ds}')">저장</button>
+  </div>`);
+}
+async function attSave(uid, ds){
+  const u=userOf(uid);
+  if(!canEditAtt(u)) return;
+  const r=attRow(uid,ds);
+  const type=document.getElementById('f_atype').value;
+  const inHM=document.getElementById('f_ain').value, outHM=document.getElementById('f_aout').value;
+  const memo=document.getElementById('f_amemo').value.trim();
+  if(outHM && !inHM){ toast('퇴근 시각만 입력할 수 없습니다. 출근 시각을 입력하세요'); return; }
+  if(!type && !inHM && !memo){ toast(r?'내용을 모두 지우려면 [기록 삭제]를 눌러주세요':'구분이나 시각을 입력하세요'); return; }
+  const oi=r&&r.inAt?kst(r.inAt):null, oo=r&&r.outAt?kst(r.outAt):null;
+  /* 시각을 바꾸지 않았으면 원래 기록(초 단위)을 그대로 유지 */
+  const inAt = !inHM ? null : (oi&&oi.hm===inHM ? r.inAt : kstIso(ds,inHM));
+  let outAt = null;
+  if(outHM){
+    if(oo&&oo.hm===outHM) outAt=r.outAt;
+    else{ outAt=kstIso(ds,outHM); if(outHM<inHM) outAt=new Date(new Date(outAt).getTime()+86400000).toISOString(); } // 자정 넘긴 퇴근
+  }
+  const data={type, memo, inAt, outAt, editedBy:currentUser.name};
+  try{
+    if(r){ await dbUpd('attendance',r.id,data); Object.assign(r,data); attTouch(); }
+    else{ const row=await dbIns('attendance',{userId:uid, date:ds, ...data}); attMerge([row]); }
+  }catch(e){ return; }
+  closeModal(); toast('출퇴근 기록을 저장했습니다'); attRefreshViews();
+}
+async function attDel(id){
+  const r=attRows.find(x=>x.id===id); if(!r) return;
+  if(!canEditAtt(userOf(r.userId))) return;
+  if(!confirm('이 날의 출퇴근 기록을 삭제할까요?')) return;
+  try{ await dbDel('attendance',id); }catch(e){ return; }
+  attRows=attRows.filter(x=>x.id!==id); attTouch();
+  closeModal(); toast('기록을 삭제했습니다'); attRefreshViews();
+}
+
+/* ============================================================
+   계정 · 조직 관리 (팀관리자 이상)
+   - 최고관리자: 본부·팀 생성, 모든 계정 관리, 정산율 지정
+   - 본부관리자: 소속 본부의 팀 생성, 팀관리자·팀원 계정 관리
+   - 팀관리자: 소속 팀의 팀원 계정 관리
+============================================================ */
+/* 내가 수정·삭제할 수 있는 계정인가 (자기보다 아래 직급 + 조회 범위 안) */
+function canManageUser(t){
+  if(!t||!currentUser) return false;
+  if(amAdmin()) return true;
+  return t.id!==currentUser.id && roleLv(t.role)<roleLv(currentUser.role) && inScope(t.id);
+}
+/* 내가 만들 수 있는 직급 */
+function creatableRoles(){
+  if(amAdmin()) return orgReady ? ['member','lead','hq','admin'] : ['member','admin'];
+  if(!orgReady) return [];
+  if(currentUser.role==='hq') return ['member','lead'];
+  if(currentUser.role==='lead') return ['member'];
+  return [];
+}
+/* 본부를 관리(팀 추가·수정)할 수 있는가 */
+function canManageDiv(divId){ return amAdmin() || (currentUser.role==='hq' && userDivId(currentUser)===divId); }
+/* 직급별로 내가 지정할 수 있는 소속 — 값: 'd:본부id'(본부 직속) / 't:팀id' */
+function orgChoices(role){
+  if(role==='admin'||!orgReady) return [];
+  const me=currentUser, out=[];
+  if(me.role==='lead'){
+    const t=teamOf(me.teamId);
+    if(t && role==='member') out.push({v:'t:'+t.id, label:[divOf(t.divisionId)?.name,t.name].filter(Boolean).join(' · ')});
+    return out;
+  }
+  const divs=amAdmin() ? divisions : divisions.filter(d=>d.id===userDivId(me));
+  if(role==='hq'){ divs.forEach(d=>out.push({v:'d:'+d.id, label:d.name})); return out; }
+  divs.forEach(d=>{
+    teams.filter(t=>t.divisionId===d.id).forEach(t=>out.push({v:'t:'+t.id, label:d.name+' · '+t.name}));
+    if(role==='member') out.push({v:'d:'+d.id, label:d.name+' · 본부 직속 (팀 없음)'});
+  });
+  return out;
+}
+const rolePill = r => `<span class="status-pill ${{admin:'st-done',hq:'st-ing',lead:'st-ing',member:'st-wait'}[r]||'st-wait'}">${roleName(r)}</span>`;
+
 function renderUsers(){
-  if(currentUser.role!=='admin'){ document.getElementById('content').innerHTML='<div class="card"><div class="empty">슈퍼어드민만 접근할 수 있습니다.</div></div>'; return; }
+  if(!canManageUsers()){ document.getElementById('content').innerHTML='<div class="card"><div class="empty">팀관리자 이상만 접근할 수 있습니다.</div></div>'; return; }
+  const me=currentUser;
+  const noOrg = orgReady && ((me.role==='hq'&&!userDivId(me))||(me.role==='lead'&&!me.teamId));
+  const canCreate = creatableRoles().length>0 && !noOrg;
+  const list=[...scopeUsers()].sort((a,b)=>roleLv(b.role)-roleLv(a.role) || orgLabel(a).localeCompare(orgLabel(b),'ko') || a.id-b.id);
+  const desc = amAdmin() ? '본부·팀을 만들고 직급별 계정을 관리합니다. 정산율은 최고관리자만 지정할 수 있습니다.'
+    : me.role==='hq' ? '소속 본부의 팀과 팀관리자·팀원 계정을 관리합니다.'
+    : '소속 팀의 팀원 계정을 관리합니다.';
   document.getElementById('content').innerHTML=`
   <div class="toolbar">
-    <div style="color:var(--muted);font-size:13px">팀원 계정을 생성하고 관리합니다. 팀원은 본인이 등록한 주문만 볼 수 있습니다.</div>
-    <button class="btn btn-primary" onclick="userForm()">+ 계정 생성</button>
+    <div style="color:var(--muted);font-size:13px">${desc}</div>
+    ${canCreate?'<button class="btn btn-primary" onclick="userForm()">+ 계정 생성</button>':''}
   </div>
-  <div class="card"><div class="card-b flush">
-  <table><thead><tr><th>이름</th><th>아이디</th><th>권한</th><th>연락처</th><th>kakao</th><th class="num">정산율</th><th class="num">등록 주문</th><th style="width:190px"></th></tr></thead><tbody>
-  ${users.map(u=>`<tr>
-    <td><b>${esc(u.name)}</b></td><td>${esc(u.username)}</td>
-    <td><span class="status-pill ${u.role==='admin'?'st-done':'st-ing'}">${u.role==='admin'?'슈퍼어드민':'팀원'}</span></td>
-    <td>${u.phone?esc(u.phone):'<span style="color:var(--muted)">미등록</span>'}</td>
-    <td>${u.kakao?esc(u.kakao):'<span style="color:var(--muted)">미등록</span>'}</td>
-    <td class="num"><b>${u.rate||0}%</b></td>
-    <td class="num">${orders.filter(o=>o.userId===u.id).length}건</td>
-    <td style="text-align:right;white-space:nowrap">
-      <button class="mini-btn blue" onclick="userForm(${u.id})">정보수정</button>
-      <button class="mini-btn" onclick="rateForm(${u.id})">정산율</button>
-      ${u.role!=='admin'?`<button class="mini-btn red" onclick="delUser(${u.id})">삭제</button>`:''}
-    </td>
-  </tr>`).join('')}
-  </tbody></table></div></div>`;
+  ${!orgReady?`<div class="org-note">조직 구조(본부·팀)를 쓰려면 Supabase에서 <b>supabase_조직구조_추가.sql</b>을 먼저 실행해주세요. 실행 전에는 기존처럼 최고관리자·팀원 계정만 사용할 수 있습니다.</div>`:''}
+  ${orgReady&&amAdmin()&&users.length&&!ovReady()?`<div class="org-note">관리자 수당·출퇴근 기능을 쓰려면 Supabase에서 <b>supabase_수당_출퇴근_추가.sql</b>을 먼저 실행해주세요.</div>`:''}
+  ${noOrg?`<div class="org-note">아직 소속 ${me.role==='hq'?'본부':'팀'}가 지정되지 않아 계정을 만들 수 없습니다. 최고관리자에게 소속 지정을 요청하세요.</div>`:''}
+  ${orgReady&&roleLv(me.role)>=3 ? orgCardHtml() : ''}
+  <div class="card">
+    <div class="card-h"><h3>계정 목록</h3><span style="font-size:12px;color:var(--muted)">${esc(scopeLabel())} · ${list.length}명</span></div>
+    <div class="card-b flush">
+    <table><thead><tr><th>이름</th><th>아이디</th><th>권한</th><th>소속</th><th>연락처</th><th>kakao</th><th class="num">정산율</th><th>관리자 수당</th><th class="num">등록 주문</th><th style="width:230px"></th></tr></thead><tbody>
+    ${list.map(u=>`<tr>
+      <td><b>${esc(u.name)}</b></td><td>${esc(u.username)}</td>
+      <td>${rolePill(u.role)}</td>
+      <td>${u.role==='admin'?'<span style="color:var(--muted)">전사</span>':(orgLabel(u)?esc(orgLabel(u)):'<span style="color:var(--amber);font-weight:600">미배정</span>')}</td>
+      <td>${u.phone?esc(u.phone):'<span style="color:var(--muted)">미등록</span>'}</td>
+      <td>${u.kakao?esc(u.kakao):'<span style="color:var(--muted)">미등록</span>'}</td>
+      <td class="num"><b>${u.rate||0}%</b></td>
+      <td>${isOvRole(u)&&ovReady() ? (ovRateOf(u)>0?esc(ovLabel(u)):'<span style="color:var(--amber);font-weight:600">미설정</span>') : '<span style="color:var(--muted)">-</span>'}</td>
+      <td class="num">${orders.filter(o=>o.userId===u.id).length}건</td>
+      <td style="text-align:right;white-space:nowrap">
+        ${canManageUser(u)?`<button class="mini-btn blue" onclick="userForm(${u.id})">정보수정</button>`:'<span style="font-size:12px;color:var(--muted)">'+(u.id===me.id?'본인':'')+'</span>'}
+        ${amAdmin()?`<button class="mini-btn" onclick="rateForm(${u.id})">정산율</button>`:''}
+        ${amAdmin()&&isOvRole(u)&&ovReady()?`<button class="mini-btn" onclick="ovForm(${u.id})">수당</button>`:''}
+        ${canManageUser(u)&&u.role!=='admin'&&u.id!==me.id?`<button class="mini-btn red" onclick="delUser(${u.id})">삭제</button>`:''}
+      </td>
+    </tr>`).join('')}
+    </tbody></table></div>
+  </div>`;
 }
+
+/* ---- 조직 관리 카드 (본부 → 팀) ---- */
+function orgCardHtml(){
+  const me=currentUser, admin=amAdmin();
+  const divs=admin ? divisions : divisions.filter(d=>d.id===userDivId(me));
+  const unassigned=admin ? users.filter(u=>u.role!=='admin'&&!userDivId(u)) : [];
+  const names=arr=>arr.length?arr.map(x=>esc(x.name)).join(', '):'<span style="color:var(--amber)">미지정</span>';
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h3>🏢 조직 관리</h3>${admin?'<button class="mini-btn blue" onclick="divForm()">+ 본부 추가</button>':''}</div>
+    <div class="card-b" style="padding:14px 18px">
+      ${divs.length ? divs.map(d=>{
+        const ts=teams.filter(t=>t.divisionId===d.id);
+        const heads=users.filter(u=>u.role==='hq'&&userDivId(u)===d.id);
+        const cnt=users.filter(u=>u.role!=='admin'&&userDivId(u)===d.id).length;
+        const direct=users.filter(u=>u.role!=='admin'&&u.role!=='hq'&&!u.teamId&&u.divisionId===d.id);
+        return `<div class="org-div">
+          <div class="org-div-h">
+            <span class="org-name"><b>${esc(d.name)}</b><span class="acc-count">본부관리자 ${names(heads)} · 팀 ${ts.length}개 · 총 ${cnt}명</span></span>
+            <span class="org-act">
+              <button class="mini-btn blue" onclick="teamForm(${d.id})">+ 팀</button>
+              ${admin?`<button class="mini-btn" onclick="divForm(${d.id})">이름 수정</button>
+              <button class="mini-btn red" onclick="delDiv(${d.id})">삭제</button>`:''}
+            </span>
+          </div>
+          ${ts.length ? ts.map(t=>{
+            const leads=users.filter(u=>u.role==='lead'&&u.teamId===t.id);
+            const mem=users.filter(u=>u.role==='member'&&u.teamId===t.id).length;
+            return `<div class="org-team">
+              <span class="org-name">└ <b>${esc(t.name)}</b><span class="acc-count">팀관리자 ${names(leads)} · 팀원 ${mem}명</span></span>
+              <span class="org-act">
+                <button class="mini-btn" onclick="teamForm(${d.id},${t.id})">이름 수정</button>
+                <button class="mini-btn red" onclick="delTeam(${t.id})">삭제</button>
+              </span>
+            </div>`;
+          }).join('') : '<div class="org-team" style="color:var(--muted)">등록된 팀이 없습니다. [+ 팀] 버튼으로 추가하세요.</div>'}
+          ${direct.length?`<div class="org-team" style="color:var(--muted)"><span class="org-name">└ 본부 직속 (팀 없음)<span class="acc-count">${direct.map(x=>esc(x.name)).join(', ')}</span></span></div>`:''}
+        </div>`;
+      }).join('') : `<div class="empty" style="padding:24px">${admin?'[+ 본부 추가]로 본부를 먼저 만들고, 본부 안에 팀을 추가하세요.':'소속 본부가 지정되지 않았습니다.'}</div>`}
+      ${unassigned.length?`<div class="org-note" style="margin:10px 0 0">소속 미배정 ${unassigned.length}명: ${unassigned.map(x=>esc(x.name)).join(', ')} — 아래 계정 목록의 [정보수정]에서 소속을 지정하세요. 미배정 계정의 주문은 최고관리자에게만 보입니다.</div>`:''}
+    </div>
+  </div>`;
+}
+function divForm(id){
+  if(!amAdmin()){ toast('본부 추가·수정은 최고관리자만 가능합니다'); return; }
+  const d=id?divOf(id):{name:''};
+  openModal(`
+  <div class="modal-h"><h3>${id?'본부 이름 수정':'본부 추가'}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b"><div class="field"><label>본부명 <span class="req">*</span></label><input id="f_divname" value="${esc(d.name)}" placeholder="예: 영업1본부"></div></div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="saveDiv(${id||0})">저장</button></div>`);
+  setTimeout(()=>document.getElementById('f_divname')?.focus(),50);
+}
+async function saveDiv(id){
+  if(!amAdmin()) return;
+  const name=document.getElementById('f_divname').value.trim();
+  if(!name){ toast('본부명을 입력하세요'); return; }
+  if(divisions.some(d=>d.name===name&&d.id!==id)){ toast('같은 이름의 본부가 이미 있습니다'); return; }
+  try{
+    if(id){ await dbUpd('divisions',id,{name}); Object.assign(divOf(id),{name}); toast('본부 이름을 수정했습니다'); }
+    else{ const row=await dbIns('divisions',{name}); divisions.push(row); toast('본부를 추가했습니다'); }
+  }catch(e){ return; }
+  closeModal(); renderUsers(); applyRoleUI();
+}
+async function delDiv(id){
+  if(!amAdmin()){ toast('본부 삭제는 최고관리자만 가능합니다'); return; }
+  if(teams.some(t=>t.divisionId===id)){ toast('팀이 있는 본부는 삭제할 수 없습니다. 팀을 먼저 삭제하세요'); return; }
+  if(users.some(u=>userDivId(u)===id)){ toast('소속 직원이 있는 본부는 삭제할 수 없습니다'); return; }
+  if(!confirm('이 본부를 삭제할까요?')) return;
+  try{ await dbDel('divisions',id); }catch(e){ return; }
+  divisions=divisions.filter(d=>d.id!==id); renderUsers(); toast('삭제했습니다');
+}
+function teamForm(divId, id){
+  if(!canManageDiv(divId)){ toast('소속 본부의 팀만 관리할 수 있습니다'); return; }
+  const t=id?teamOf(id):{name:''};
+  openModal(`
+  <div class="modal-h"><h3>${id?'팀 이름 수정':'팀 추가'} · ${esc(divOf(divId)?.name||'')}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b"><div class="field"><label>팀명 <span class="req">*</span></label><input id="f_teamname" value="${esc(t.name)}" placeholder="예: 1팀"></div></div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="saveTeam(${divId},${id||0})">저장</button></div>`);
+  setTimeout(()=>document.getElementById('f_teamname')?.focus(),50);
+}
+async function saveTeam(divId, id){
+  if(!canManageDiv(divId)) return;
+  const name=document.getElementById('f_teamname').value.trim();
+  if(!name){ toast('팀명을 입력하세요'); return; }
+  if(teams.some(t=>t.divisionId===divId&&t.name===name&&t.id!==id)){ toast('이 본부에 같은 이름의 팀이 이미 있습니다'); return; }
+  try{
+    if(id){ await dbUpd('teams',id,{name}); Object.assign(teamOf(id),{name}); toast('팀 이름을 수정했습니다'); }
+    else{ const row=await dbIns('teams',{divisionId:divId, name}); teams.push(row); toast('팀을 추가했습니다'); }
+  }catch(e){ return; }
+  closeModal(); renderUsers(); applyRoleUI();
+}
+async function delTeam(id){
+  const t=teamOf(id); if(!t) return;
+  if(!canManageDiv(t.divisionId)){ toast('소속 본부의 팀만 관리할 수 있습니다'); return; }
+  if(users.some(u=>u.teamId===id)){ toast('소속 직원이 있는 팀은 삭제할 수 없습니다. 직원 소속을 먼저 변경하세요'); return; }
+  if(!confirm('이 팀을 삭제할까요?')) return;
+  try{ await dbDel('teams',id); }catch(e){ return; }
+  teams=teams.filter(x=>x.id!==id); renderUsers(); toast('삭제했습니다');
+}
+
+/* ---- 계정 생성 · 수정 ---- */
+let userFormOrg='';
 function userForm(uid){
-  const u=uid?userOf(uid):{name:'',username:'',phone:'',kakao:'',role:'member',rate:30};
+  if(!canManageUsers()){ toast('계정 관리는 팀관리자 이상만 가능합니다'); return; }
+  const u=uid?userOf(uid):{name:'',username:'',phone:'',kakao:'',role:'member',rate:amAdmin()?30:0,divisionId:null,teamId:null};
+  if(uid && !canManageUser(u)){ toast('이 계정을 수정할 권한이 없습니다'); return; }
+  const roles=creatableRoles();
+  if(!uid && !roles.length){ toast('계정을 만들 권한이 없습니다'); return; }
+  const isSelf = !!uid && uid===currentUser.id;
+  const roleOpts = roles.includes(u.role) ? roles : [u.role, ...roles];
+  userFormOrg = u.teamId ? 't:'+u.teamId : (u.divisionId ? 'd:'+u.divisionId : '');
   openModal(`
   <div class="modal-h"><h3>${uid?'계정 정보 수정':'계정 생성'}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b">
@@ -2857,40 +3831,93 @@ function userForm(uid){
       <div class="field"><label>kakao</label><input id="f_ukakao" value="${esc(u.kakao||'')}" placeholder="카카오톡 ID"></div>
     </div>
     <div class="field-row">
-      <div class="field"><label>권한</label><select id="f_urole"><option value="member" ${u.role==='member'?'selected':''}>팀원</option><option value="admin" ${u.role==='admin'?'selected':''}>슈퍼어드민</option></select></div>
-      <div class="field"><label>정산율 (%)</label><input id="f_urate" type="number" min="0" max="100" value="${u.rate||0}"></div>
+      <div class="field"><label>권한 (직급)</label><select id="f_urole" onchange="renderOrgSel()" ${isSelf?'disabled':''}>
+        ${roleOpts.map(r=>`<option value="${r}" ${u.role===r?'selected':''}>${roleName(r)}</option>`).join('')}
+      </select></div>
+      <div class="field"><label>소속</label><select id="f_uorg"></select></div>
     </div>
-    <div style="font-size:12px;color:var(--muted)">연락처와 kakao는 이 담당자가 등록한 주문의 견적서에 표시됩니다. 비워두면 견적서에도 공란으로 나갑니다.</div>
+    <div class="field"><label>정산율 (%)</label>
+      <input id="f_urate" type="number" min="0" max="100" value="${u.rate||0}" ${amAdmin()?'':'disabled'}>
+      ${amAdmin()?'':'<div style="font-size:11px;color:var(--muted);margin-top:4px">정산율은 최고관리자만 지정할 수 있습니다. 새 계정은 0%로 만들어집니다.</div>'}
+    </div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:normal;word-break:keep-all">조회 범위 — 본부관리자: 소속 본부 / 팀관리자: 소속 팀 / 팀원: 본인<br>원가·마진은 본부관리자 이상만 볼 수 있습니다.<br>연락처·kakao는 이 담당자의 견적서에 표시됩니다.</div>
   </div>
   <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="saveUser(${uid||0})">${uid?'저장':'생성'}</button></div>`);
+  renderOrgSel();
+}
+/* 권한(직급)에 맞는 소속 선택지 표시 */
+function renderOrgSel(){
+  const sel=document.getElementById('f_uorg'); if(!sel) return;
+  const role=document.getElementById('f_urole').value;
+  const opts=orgChoices(role);
+  const cur=sel.value||userFormOrg;
+  const allowEmpty = role==='admin' || !orgReady || (amAdmin() && role==='member');
+  const has=v=>opts.some(o=>o.v===v);
+  /* 직급을 바꿔 기존 선택이 맞지 않으면, 같은 본부 안에서 대응되는 값을 찾음 */
+  let pick = has(cur) ? cur : '';
+  if(!pick && cur){
+    const divId = cur.startsWith('t:') ? teamOf(parseInt(cur.slice(2)))?.divisionId : parseInt(cur.slice(2));
+    if(divId && has('d:'+divId)) pick='d:'+divId;
+  }
+  if(!pick && !allowEmpty && opts.length===1) pick=opts[0].v; // 선택지가 하나뿐이면 자동 선택
+  const needPick = !allowEmpty && !pick; // 여러 개 중 직접 골라야 함
+  sel.innerHTML=(allowEmpty?`<option value="">${role==='admin'?'전사 (소속 없음)':!orgReady?'조직 미설정':'미배정'}</option>`:'')
+    + (needPick?`<option value="">${!opts.length?(role==='hq'?'본부를 먼저 만드세요':'팀을 먼저 만드세요'):'소속 선택'}</option>`:'')
+    + opts.map(o=>`<option value="${o.v}">${esc(o.label)}</option>`).join('');
+  sel.value=pick;
+  sel.disabled = role==='admin' || !orgReady;
 }
 async function saveUser(uid){
+  if(!canManageUsers()) return;
+  const target=uid?userOf(uid):null;
+  if(uid && !canManageUser(target)){ toast('이 계정을 수정할 권한이 없습니다'); return; }
   const name=document.getElementById('f_uname').value.trim();
   const id2=document.getElementById('f_uid').value.trim();
   const pw=document.getElementById('f_upw').value;
-  const role=document.getElementById('f_urole').value;
   const phone=document.getElementById('f_uphone').value.trim();
   const kakao=document.getElementById('f_ukakao').value.trim();
-  const rate=Math.min(100,Math.max(0,parseInt(document.getElementById('f_urate').value)||0));
+  let role=document.getElementById('f_urole').value;
+  if(uid && uid===currentUser.id) role=currentUser.role; // 본인 권한은 스스로 바꿀 수 없음
+  if(!(target && target.role===role) && !creatableRoles().includes(role)){ toast('해당 권한의 계정은 만들 수 없습니다'); return; }
   if(!name){ toast('이름을 입력하세요'); return; }
+
+  /* 소속 */
+  let divisionId=null, teamId=null;
+  if(orgReady && role!=='admin'){
+    const ov=document.getElementById('f_uorg').value;
+    if(ov.startsWith('t:')){ teamId=parseInt(ov.slice(2)); divisionId=teamOf(teamId)?.divisionId||null; }
+    else if(ov.startsWith('d:')){ divisionId=parseInt(ov.slice(2)); }
+    if(role==='hq'){ teamId=null; if(!divisionId){ toast('본부관리자는 소속 본부를 선택하세요'); return; } }
+    if(role==='lead' && !teamId){ toast('팀관리자는 소속 팀을 선택하세요'); return; }
+    if(role==='member' && !amAdmin() && !divisionId){ toast('소속을 선택하세요'); return; }
+    if(!amAdmin()){
+      if(divisionId!==userDivId(currentUser)){ toast('소속 본부 안에서만 지정할 수 있습니다'); return; }
+      if(currentUser.role==='lead' && teamId!==currentUser.teamId){ toast('소속 팀 안에서만 지정할 수 있습니다'); return; }
+    }
+  }
+  const data={name, role, phone, kakao};
+  if(amAdmin()) data.rate=Math.min(100,Math.max(0,parseInt(document.getElementById('f_urate').value)||0)); // 정산율은 최고관리자만
+  if(orgReady){ data.divisionId=divisionId; data.teamId=teamId; }
   try{
     if(uid){
-      const patch={name, role, rate, phone, kakao};
+      const patch={...data};
       if(pw) patch.pw=pw;
       await dbUpd('users',uid,patch);
-      Object.assign(userOf(uid),patch);
+      Object.assign(target,patch);
       toast('계정 정보를 수정했습니다');
     }else{
       if(!id2||!pw){ toast('아이디와 비밀번호를 입력하세요'); return; }
       if(users.some(u=>u.username===id2)){ toast('이미 사용 중인 아이디입니다'); return; }
-      const row=await dbIns('users',{username:id2, pw, name, role, rate, phone, kakao});
+      const row=await dbIns('users',{username:id2, pw, rate:0, ...data});
       users.push(row);
       toast('계정을 생성했습니다');
     }
   }catch(e){ return; }
-  closeModal(); renderUsers();
+  closeModal(); applyRoleUI(); renderUsers();
 }
 async function delUser(id){
+  const t=userOf(id);
+  if(!t||id===currentUser.id||!canManageUser(t)){ toast('이 계정을 삭제할 권한이 없습니다'); return; }
   if(orders.some(o=>o.userId===id)){ toast('주문 이력이 있는 계정은 삭제할 수 없습니다'); return; }
   if(!confirm('이 계정을 삭제할까요?')) return;
   try{ await dbDel('users',id); }catch(e){ return; }
