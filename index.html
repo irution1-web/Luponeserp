@@ -420,7 +420,8 @@ async function loadAll(){
 }
 async function refreshData(){
   toast('데이터를 새로고침하는 중...');
-  if(await loadAll()){ go(currentPage); toast('최신 데이터로 갱신했습니다'); }
+  if(await loadAllRetry(3)){ go(currentPage); toast('최신 데이터로 갱신했습니다'); }
+  else toast('서버 연결에 실패했습니다. 잠시 후 다시 시도하세요');
 }
 
 let supplier = {name:'주식회사 루폰스', bizNo:'569-88-02994', ceo:'유재덕', addr:'경기도 파주시 중앙로 291, 4층', phone:'', email:'',
@@ -491,8 +492,8 @@ async function doLogin(){
     if(error){ err.textContent='서버 연결에 실패했습니다. 잠시 후 다시 시도하세요.'; err.style.display='block'; return; }
     if(!u){ err.textContent='아이디 또는 비밀번호가 올바르지 않습니다.'; err.style.display='block'; return; }
     currentUser=u;
-    if(!await loadAll()){ currentUser=null; err.textContent='데이터를 불러오지 못했습니다.'; err.style.display='block'; return; }
-    saveSession(u.id);
+    if(!await loadAll()){ currentUser=null; err.textContent='데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.'; err.style.display='block'; return; }
+    saveSession(u);
   } finally { btn.disabled=false; btn.textContent='로그인'; }
   enterApp();
   showFeedbackPopup();
@@ -577,22 +578,76 @@ function enterApp(){
 }
 
 /* 새로고침해도 로그인 유지 */
-function saveSession(id){ try{ localStorage.setItem('lufons_uid', String(id)); }catch(e){} }
-function clearSession(){ try{ localStorage.removeItem('lufons_uid'); }catch(e){} }
-async function restoreSession(){
-  let uid=null;
-  try{ uid=localStorage.getItem('lufons_uid'); }catch(e){}
-  if(!uid||!sb) return;
+/* 세션: 로그아웃 버튼을 누르기 전까지 유지. 서버 연결 실패는 세션을 지우지 않고 재시도. */
+function saveSession(u){
   try{
-    const {data:u,error}=await sb.from('users').select('*').eq('id',uid).maybeSingle();
-    if(error||!u){ clearSession(); return; }
-    currentUser=u;
-    if(!await loadAll()){ currentUser=null; return; }
-    enterApp();
-    showFeedbackPopup();
-    startDeadlineReminder();
-  }catch(e){ clearSession(); }
+    localStorage.setItem('lufons_session', JSON.stringify({id:u.id, user:u, at:Date.now()}));
+    localStorage.setItem('lufons_uid', String(u.id)); // 구버전 호환
+  }catch(e){}
 }
+function clearSession(){ try{ localStorage.removeItem('lufons_session'); localStorage.removeItem('lufons_uid'); }catch(e){} }
+function readSession(){
+  try{
+    const raw=localStorage.getItem('lufons_session');
+    if(raw){ const o=JSON.parse(raw); if(o&&o.id) return o; }
+    const uid=localStorage.getItem('lufons_uid');
+    if(uid) return {id:parseInt(uid), user:null};
+  }catch(e){}
+  return null;
+}
+function connBanner(show, msg){
+  let el=document.getElementById('connBanner');
+  if(!el){
+    el=document.createElement('div'); el.id='connBanner';
+    el.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999;background:var(--amber);color:#fff;font-weight:700;font-size:13px;text-align:center;padding:8px 12px;display:none';
+    document.body.appendChild(el);
+  }
+  el.textContent=msg||''; el.style.display=show?'block':'none';
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* 데이터 로딩: 실패해도 세션을 유지하고 재시도 */
+async function loadAllRetry(maxTries){
+  let tries=0;
+  while(true){
+    tries++;
+    try{ if(await loadAll()){ connBanner(false); return true; } }catch(e){ console.warn('loadAll',e); }
+    if(maxTries && tries>=maxTries) return false;
+    connBanner(true, `서버 연결 중... (${tries}회 재시도) 인터넷 연결을 확인해주세요`);
+    await sleep(Math.min(3000*tries, 15000));
+  }
+}
+async function restoreSession(){
+  const sess=readSession();
+  if(!sess||!sb) return;
+  // 1) 저장된 스냅샷으로 즉시 화면 진입 (서버 응답 기다리지 않음)
+  if(sess.user){ currentUser=sess.user; enterApp(); }
+  // 2) 서버에서 계정 확인 — 네트워크 오류는 세션을 지우지 않음
+  let u=null, confirmed=false;
+  for(let i=0;i<5 && !confirmed;i++){
+    try{
+      const {data,error}=await sb.from('users').select('*').eq('id',sess.id).maybeSingle();
+      if(!error){ confirmed=true; u=data; }
+      else { connBanner(true,'서버 연결 중... 잠시만 기다려주세요'); await sleep(2000*(i+1)); }
+    }catch(e){ await sleep(2000*(i+1)); }
+  }
+  if(confirmed && !u){ // 계정이 실제로 삭제된 경우에만 로그아웃
+    clearSession(); currentUser=null; connBanner(false);
+    document.getElementById('appView').style.display='none';
+    document.getElementById('loginView').style.display='flex';
+    toast('계정을 찾을 수 없어 로그아웃되었습니다'); return;
+  }
+  if(u){ currentUser=u; saveSession(u); }
+  if(!currentUser){ connBanner(true,'서버에 연결할 수 없습니다. 연결되면 자동으로 이어집니다'); await sleep(5000); return restoreSession(); }
+  // 3) 데이터 로딩 (성공할 때까지 재시도)
+  const ok=await loadAllRetry(0);
+  if(!sess.user) enterApp(); else go(currentPage||'dashboard', null, true);
+  renderBell();
+  showFeedbackPopup();
+  startDeadlineReminder();
+}
+/* 탭을 다시 열거나 네트워크가 돌아오면 데이터 조용히 갱신 */
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&currentUser&&sb) loadAll().then(ok=>{ if(ok){ connBanner(false); renderBell(); } }).catch(()=>{}); });
+window.addEventListener('online',()=>{ if(currentUser&&sb) loadAllRetry(3).then(ok=>{ if(ok){ go(currentPage||'dashboard',null,true); } }); });
 window.addEventListener('DOMContentLoaded',restoreSession);
 
 /* 관리자 피드백 요청 알림 */
@@ -637,7 +692,9 @@ async function readPings(){
   await sb.from('notifications').update({read:true}).eq('toUserId',currentUser.id);
 }
 function logout(){
+  if(!confirm('로그아웃 할까요?')) return;
   if(reminderTimer){ clearInterval(reminderTimer); reminderTimer=null; }
+  connBanner(false);
   currentUser=null; clearSession();
   document.getElementById('appView').style.display='none';
   document.getElementById('loginView').style.display='flex';
