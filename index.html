@@ -255,6 +255,38 @@ tr.selected{background:var(--primary-soft)!important}
 .rep-week th,.rep-week td{padding:8px 12px;font-size:13px}
 .rep-week .we{background:#F6F6F2}
 .rep-hint{border-top:1px dashed var(--line);padding-top:10px;margin-top:12px;display:flex;align-items:center;gap:8px}
+.rep-goal{margin-left:8px;padding-left:12px;border-left:1px solid var(--line)}
+.rep-goal b{color:var(--text)}
+.rep-goalnote{font-weight:500;color:var(--muted);font-size:12.5px}
+.goal-box{background:var(--primary-soft);border-radius:10px;padding:11px 16px;margin:-2px 0 16px}
+.goal-top{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:var(--primary);font-weight:600;white-space:nowrap;margin-bottom:8px}
+.goal-top b{font-weight:800}
+.goal-bar{height:8px;background:#fff;border-radius:99px;overflow:hidden}
+.goal-bar div{height:100%;background:var(--primary);border-radius:99px;transition:width .2s}
+.goal-bar div.done{background:var(--green)}
+.lds{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.ld-filter{display:flex;align-items:center;gap:8px;padding:14px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.ld-filter select{width:auto;min-width:130px;max-width:260px}
+.ld-filter input{width:280px}
+.ld-bulk{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--primary-soft);font-size:13px;color:var(--primary)}
+.ld-cmt{max-width:300px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+.ld-cmt.wide{max-width:520px}
+.ld-pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+.ld-info{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px;margin-bottom:6px}
+.ld-info>b{color:var(--muted);font-size:13px;white-space:nowrap}
+.ld-tel{font-size:20px;font-weight:800;color:var(--primary);text-decoration:none;font-variant-numeric:tabular-nums}
+.ld-res{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.ld-res button{padding:9px 18px;border:1px solid var(--line);border-radius:99px;font-weight:700;font-size:14px;background:#fff;color:var(--text)}
+.ld-res button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.ld-hist{border:1px solid var(--line);border-radius:10px;max-height:220px;overflow-y:auto}
+.ld-hist>div{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap}
+.ld-hist>div:last-child{border-bottom:0}
+.ld-hc{white-space:normal;color:var(--text);flex:1;min-width:0;word-break:break-word}
+.ld-opt{display:flex;align-items:center;gap:8px;font-size:13.5px;cursor:pointer;padding:8px 12px;border-radius:8px;margin-bottom:6px;font-weight:600;white-space:nowrap}
+.ld-opt input,.ld-staff input{width:16px;height:16px;flex-shrink:0}
+.ld-staff{display:flex;flex-wrap:wrap;gap:8px 18px}
+.ld-staff label{display:flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.ld-staff label span{font-size:11px;color:var(--muted)}
 .org-div{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
 .org-div-h,.org-team{display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:nowrap}
 .org-div-h{padding:12px 14px;background:#FBFBF9;font-size:14px}
@@ -386,6 +418,7 @@ tr.selected{background:var(--primary-soft)!important}
       <button data-page="dashboard" onclick="go('dashboard')"><span class="ico">▦</span><span class="txt">대시보드</span></button>
       <button data-page="attendance" onclick="go('attendance')"><span class="ico">◷</span><span class="txt">출퇴근</span></button>
       <button data-page="reports" onclick="go('reports')"><span class="ico">✎</span><span class="txt">업무 보고</span></button>
+      <button data-page="leads" onclick="go('leads')"><span class="ico">☎</span><span class="txt">콜 DB</span></button>
       <div class="nav-label">주문</div>
       <button data-page="orderNew" onclick="go('orderNew')"><span class="ico">＋</span><span class="txt">주문 등록</span></button>
       <button data-page="orders" onclick="go('orders')"><span class="ico">☰</span><span class="txt">주문 목록</span></button>
@@ -831,20 +864,21 @@ function logout(){
   connBanner(false);
   currentUser=null; clearSession();
   attRows=[]; attTouch(); attSelUser=null; attMonth=null; attDay=null; attCfg=null; attNet=null;
-  repRows=[]; repTab='daily'; repDay=null; repWeek=null; repMineDay=null;
+  repRows=[]; repTab='daily'; repDay=null; repWeek=null; repMineDay=null; repLogged=null;
+  ldTab='list'; ldStatus=null; ldUser='all'; ldBatch=''; ldQ=''; ldPage=0; ldSel=new Set(); ldData={counts:{},total:0,rows:[]}; ldBatches=[]; ldFeedDay=null; ldFeedUser='all'; ldCur=null; ldDraft=null;
   document.getElementById('appView').style.display='none';
   document.getElementById('loginView').style.display='flex';
   document.getElementById('loginId').value=''; document.getElementById('loginPw').value='';
   document.getElementById('loginErr').style.display='none';
 }
-const titles={dashboard:'대시보드',attendance:'출퇴근',reports:'업무 보고',orderNew:'주문 등록',orderEdit:'주문 수정',orderRenew:'주문 연장',orders:'주문 목록',quote:'견적서',clients:'거래처 관리',suppliers:'공급사 관리',products:'상품 관리',forms:'견적서 양식',erp:'매출 ERP',users:'계정 관리'};
+const titles={dashboard:'대시보드',attendance:'출퇴근',reports:'업무 보고',leads:'콜 DB',orderNew:'주문 등록',orderEdit:'주문 수정',orderRenew:'주문 연장',orders:'주문 목록',quote:'견적서',clients:'거래처 관리',suppliers:'공급사 관리',products:'상품 관리',forms:'견적서 양식',erp:'매출 ERP',users:'계정 관리'};
 function go(page, param, skipHistory){
   currentPage=page;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===((page==='orderEdit'||page==='orderRenew')?'orders':page)));
   document.getElementById('pageTitle').textContent=titles[page];
   document.getElementById('bellPanel').classList.remove('open');
   renderBell();
-  const fn=({dashboard:renderDashboard,attendance:renderAttendance,reports:renderReports,orderNew:()=>renderOrderNew(),orderEdit:()=>renderOrderNew(param),orderRenew:()=>renderOrderNew(param,'renew'),orders:renderOrders,quote:()=>renderQuote(param),clients:renderClients,suppliers:renderSuppliers,products:renderProducts,forms:renderForms,erp:renderErp,users:renderUsers})[page];
+  const fn=({dashboard:renderDashboard,attendance:renderAttendance,reports:renderReports,leads:renderLeads,orderNew:()=>renderOrderNew(),orderEdit:()=>renderOrderNew(param),orderRenew:()=>renderOrderNew(param,'renew'),orders:renderOrders,quote:()=>renderQuote(param),clients:renderClients,suppliers:renderSuppliers,products:renderProducts,forms:renderForms,erp:renderErp,users:renderUsers})[page];
   try{ const r=fn&&fn(); if(r&&r.catch) r.catch(e=>console.error(page,e)); }catch(e){ console.error(page,e); }
   document.querySelector('.main').scrollTop=0; window.scrollTo(0,0);
   if(!skipHistory){
@@ -3656,6 +3690,61 @@ const repOf = (uid, type, date) => repRows.find(r=>r.userId===uid && r.type===ty
 function repMerge(rows){
   (rows||[]).forEach(r=>{ const i=repRows.findIndex(x=>x.id===r.id); if(i>=0) repRows[i]=r; else repRows.push(r); });
 }
+/* ---- 콜 목표 (하루 기준) — 관리자가 직원별로 지정, 직원 화면에 표시 ---- */
+const goalReady = () => users.some(u=>Object.prototype.hasOwnProperty.call(u,'callGoal')); // DB에 목표 항목이 있는지 (SQL 적용 여부)
+const goalOfUser = u => Math.max(0, parseInt(u?.callGoal)||0);
+/* 그 날짜에 적용되는 목표: 이미 제출된 보고는 제출 당시 목표, 아니면 현재 목표 */
+function goalFor(uid, ds){
+  if(!goalReady()) return 0;
+  const r=repOf(uid,'daily',ds);
+  if(r && r.callGoal!=null) return Math.max(0, parseInt(r.callGoal)||0);
+  return goalOfUser(userOf(uid) || (currentUser&&currentUser.id===uid?currentUser:null));
+}
+const canSetGoal = u => !!u && u.role!=='admin' && u.id!==currentUser.id && canEditAtt(u); // 내 범위의 아래 직급
+/* 콜 수 칸: 목표가 있으면 '38 / 40' (달성 여부 색) */
+function callsCell(r, goal){
+  if(!r) return goal ? `<span style="color:var(--muted)">- / ${wonS(goal)}</span>` : '-';
+  const c=r.calls||0;
+  if(!goal) return wonS(c);
+  return `<b style="color:${c>=goal?'var(--green)':'var(--stamp)'}">${wonS(c)}</b><span style="color:var(--muted)"> / ${wonS(goal)}</span>`;
+}
+const goalPct = (calls, goal) => goal ? Math.round(calls/goal*100) : 0;
+/* 내 목표를 서버 값으로 최신화 (관리자가 방금 바꾼 목표가 바로 보이도록) */
+async function repMyGoalRefresh(){
+  if(!currentUser || currentUser.role==='admin' || !goalReady()) return;
+  try{
+    const {data,error}=await sb.from('users').select('callGoal').eq('id',currentUser.id).maybeSingle();
+    if(error||!data) return;
+    currentUser.callGoal=data.callGoal;
+    const u=userOf(currentUser.id); if(u) u.callGoal=data.callGoal;
+  }catch(e){}
+}
+function goalBoxHtml(goal, calls, isToday){
+  if(!goal) return '';
+  const pct=goalPct(calls,goal);
+  return `<div class="goal-box" id="goalBox" data-goal="${goal}">
+    <div class="goal-top"><span>🎯 ${isToday?'오늘 ':''}콜 목표 <b>${wonS(goal)}건</b></span><span id="goalNow">${wonS(calls)}건 · ${pct}%${calls>=goal?' 달성':''}</span></div>
+    <div class="goal-bar"><div id="goalFill" class="${calls>=goal?'done':''}" style="width:${Math.min(100,pct)}%"></div></div>
+  </div>`;
+}
+/* 콜 수를 입력하는 동안 달성률 바로 표시 */
+function repGoalLive(){
+  const box=document.getElementById('goalBox'); if(!box) return;
+  const goal=parseInt(box.dataset.goal)||0, calls=num0(document.getElementById('r_calls').value), pct=goalPct(calls,goal);
+  document.getElementById('goalNow').textContent=`${wonS(calls)}건 · ${pct}%${calls>=goal?' 달성':''}`;
+  const f=document.getElementById('goalFill'); f.style.width=Math.min(100,pct)+'%'; f.className=calls>=goal?'done':'';
+}
+/* 콜 DB에 기록한 그날의 콜 건수 (일간 보고의 콜 수에 미리 채워 줌) */
+let repLogged=null, repLoggedOff=false;
+async function repLoadLogged(){
+  repLogged=null;
+  if(repLoggedOff || !currentUser || currentUser.role==='admin' || repTab!=='daily') return;
+  try{
+    const {count,error}=await sb.from('lead_calls').select('id',{count:'exact',head:true}).eq('userId',currentUser.id).eq('date',repDay);
+    if(error){ if(SCHEMA_ERR.test((error.message||'')+' '+(error.code||''))) repLoggedOff=true; return; } // 콜 DB SQL 미실행: 이후 조회 생략
+    if(typeof count==='number') repLogged=count;
+  }catch(e){}
+}
 const repSetupNote = () => `<div class="org-note" style="margin:0">업무 보고 기능을 쓰려면 Supabase에서 <b>supabase_업무보고_추가.sql</b>을 먼저 실행해주세요.</div>`;
 
 /* ---- 불러오기 ---- */
@@ -3683,12 +3772,15 @@ async function repFetchMine(){
     repReady=true;
     repRows=repRows.filter(r=>!(r.userId===currentUser.id&&r.type==='daily'&&r.date===t));
     repMerge(data); repMineDay=t;
+    await repMyGoalRefresh();
   }catch(e){}
 }
 function repHintHtml(){
   if(!repReady || !currentUser || currentUser.role==='admin' || repMineDay!==attToday()) return '';
   const r=repOf(currentUser.id,'daily',attToday());
-  return `<div class="att-hint rep-hint">📝 오늘 일간 보고 ${r?'<b style="color:var(--green)">제출 완료</b>':'<b style="color:var(--amber)">미제출</b>'}<button class="link" onclick="repGoToday()">${r?'보기':'작성하기'}</button></div>`;
+  const g=goalFor(currentUser.id, attToday());
+  const gtxt = !g ? '' : `<span class="rep-goal">🎯 오늘 콜 목표 <b>${wonS(g)}건</b>${r?` · ${wonS(r.calls||0)}건 (${goalPct(r.calls||0,g)}%)`:''}</span>`;
+  return `<div class="att-hint rep-hint">📝 오늘 일간 보고 ${r?'<b style="color:var(--green)">제출 완료</b>':'<b style="color:var(--amber)">미제출</b>'}<button class="link" onclick="repGoToday()">${r?'보기':'작성하기'}</button>${gtxt}</div>`;
 }
 function repGoToday(){ repTab='daily'; repDay=attToday(); go('reports'); }
 
@@ -3702,7 +3794,10 @@ function repWeekStat(uid){
   const days=repWeekDays();
   const dl=days.map(ds=>repOf(uid,'daily',ds));
   const sum=k=>dl.reduce((s,r)=>s+(r?r[k]||0:0),0);
-  return {...repOrderStat(uid,days[0],days[6]), calls:sum('calls'), consults:sum('consults'), leads:sum('leads'), dailyCnt:dl.filter(Boolean).length};
+  const today=attToday();
+  const goalDays=days.filter(ds=>ds<=today&&!isWeekend(ds));
+  const goal=goalDays.reduce((s,ds)=>s+goalFor(uid,ds),0); // 오늘까지 지난 평일의 목표 합계
+  return {...repOrderStat(uid,days[0],days[6]), calls:sum('calls'), consults:sum('consults'), leads:sum('leads'), dailyCnt:dl.filter(Boolean).length, goal, goalDays:goalDays.length};
 }
 /* 다음 주에 마감되는 미완료 주문 = 연장 안내 대상 */
 function repNextDue(uid){
@@ -3747,6 +3842,7 @@ async function renderReports(){
   el.innerHTML='<div class="card"><div class="empty">업무 보고를 불러오는 중...</div></div>';
   if(repTab==='daily') await repLoad(repDay, repDay);
   else await repLoad(repWeek, addDays(repWeek,6));
+  await Promise.all([repMyGoalRefresh(), repLoadLogged()]);
   if(currentPage!=='reports') return;
   if(!repReady){ el.innerHTML=`<div class="card"><div class="card-b">${repSetupNote()}</div></div>`; return; }
   drawReports();
@@ -3785,16 +3881,19 @@ function drawReports(){
 function repDailyMine(){
   const me=currentUser; if(me.role==='admin') return '';
   const ds=repDay, r=repOf(me.id,'daily',ds), st=repOrderStat(me.id,ds,ds);
+  const logged=repLogged||0;                       // 콜 DB에 기록한 건수
+  const calls0 = r ? (r.calls||0) : logged;        // 아직 제출 전이면 기록 건수를 미리 채움
   return `
   <div class="card" style="margin-bottom:16px">
     <div class="card-h"><h3>📝 내 일간 보고 · ${dayLabel(ds)}</h3><span>${repChip(r,'daily',ds)}</span></div>
     <div class="card-b" style="padding:18px 20px">
       <div class="rep-auto"><span>자동 집계</span><b>주문 ${st.count}건</b><b>매출 ${won(st.sales)}</b><b>신규 ${st.count-st.renew}건 · 연장 ${st.renew}건</b></div>
       <div class="rep-nums">
-        <div class="field"><label>콜 수</label><input type="number" min="0" id="r_calls" value="${r?r.calls||0:''}" placeholder="0"></div>
+        <div class="field"><label>콜 수${logged?` <span style="font-weight:400;color:var(--muted)">(콜 DB 기록 ${wonS(logged)}건)</span>`:''}</label><input type="number" min="0" id="r_calls" value="${r?r.calls||0:(logged||'')}" placeholder="0" oninput="repGoalLive()"></div>
         <div class="field"><label>상담 수</label><input type="number" min="0" id="r_consults" value="${r?r.consults||0:''}" placeholder="0"></div>
         <div class="field"><label>가망 고객 수</label><input type="number" min="0" id="r_leads" value="${r?r.leads||0:''}" placeholder="0"></div>
       </div>
+      ${goalBoxHtml(goalFor(me.id,ds), calls0, ds===attToday())}
       <div class="field"><label>오늘 한 일 <span class="req">*</span></label><textarea id="r_done" rows="4" style="resize:vertical;line-height:1.7" placeholder="예: ○○식당 플레이스 상담, △△카페 연장 안내, 신규 콜 40건">${esc(r?.done||'')}</textarea></div>
       <div class="field"><label>내일 계획</label><textarea id="r_plan" rows="3" style="resize:vertical;line-height:1.7">${esc(r?.plan||'')}</textarea></div>
       <div class="field"><label>특이사항 · 요청</label><textarea id="r_issue" rows="2" style="resize:vertical;line-height:1.7">${esc(r?.issue||'')}</textarea></div>
@@ -3809,14 +3908,16 @@ function repDailyTeam(){
   const rows=repStaff().map(u=>({u, r:repOf(u.id,'daily',ds), st:repOrderStat(u.id,ds,ds)}));
   const sub=rows.filter(x=>x.r).length, miss=rows.length-sub;
   const sum=k=>rows.reduce((s,x)=>s+(x.r?x.r[k]||0:0),0);
+  const gOf=u=>isWeekend(ds)?0:goalFor(u.id,ds);
+  const gSum=rows.reduce((s,x)=>s+gOf(x.u),0);
   return `
   <div class="card">
-    <div class="card-h"><h3>👥 일간 보고 제출 현황 · ${dayLabel(ds)}</h3><span style="font-size:12px;color:var(--muted)">${esc(scopeLabel())} 기준 · 행을 누르면 내용과 피드백을 볼 수 있습니다</span></div>
+    <div class="card-h"><h3>👥 일간 보고 제출 현황 · ${dayLabel(ds)}</h3>${repTeamHead()}</div>
     <div class="att-stats">
       <div><span>대상</span><b>${rows.length}</b>명</div>
       <div><span>제출</span><b>${sub}</b>명</div>
       <div class="${miss&&ds<today&&!isWeekend(ds)?'bad':''}"><span>미제출</span><b>${miss}</b>명</div>
-      <div><span>콜</span><b>${wonS(sum('calls'))}</b>건</div>
+      <div><span>콜${gSum?` · 목표 ${wonS(gSum)}건`:''}</span><b>${wonS(sum('calls'))}</b>건</div>
       <div><span>상담</span><b>${wonS(sum('consults'))}</b>건</div>
       <div><span>가망 고객</span><b>${wonS(sum('leads'))}</b>명</div>
     </div>
@@ -3827,19 +3928,24 @@ function repDailyTeam(){
       <td>${esc(orgLabel(u))||'<span style="color:var(--muted)">미배정</span>'}</td>
       <td>${repChip(r,'daily',ds)}</td>
       <td class="num">${st.count}건</td><td class="num">${wonS(st.sales)}</td>
-      <td class="num">${r?r.calls||0:'-'}</td><td class="num">${r?r.consults||0:'-'}</td><td class="num">${r?r.leads||0:'-'}</td>
+      <td class="num">${callsCell(r,gOf(u))}</td><td class="num">${r?r.consults||0:'-'}</td><td class="num">${r?r.leads||0:'-'}</td>
       <td>${r&&r.comment?'<span class="dchip d-done">작성됨</span>':'<span style="color:var(--muted)">-</span>'}</td>
     </tr>`).join('')}
     </tbody></table>`:'<div class="empty">표시할 직원이 없습니다.</div>'}
     </div>
   </div>`;
 }
+/* 팀 현황 카드 머리말: 안내 + [콜 목표 설정] */
+function repTeamHead(){
+  const canSet = goalReady() && repStaff().some(canSetGoal);
+  return `<div style="display:flex;align-items:center;gap:10px"><span style="font-size:12px;color:var(--muted)">${esc(scopeLabel())} 기준 · 행을 누르면 내용과 피드백을 볼 수 있습니다</span>${canSet?'<button class="mini-btn blue" onclick="goalForm()">🎯 콜 목표 설정</button>':''}</div>`;
+}
 
 /* 주간: 내 보고 작성 */
 function repWeekAutoHtml(uid){
   const days=repWeekDays(), today=attToday(), w=repWeekStat(uid), due=repNextDue(uid);
   return `
-  <div class="rep-auto"><span>자동 집계</span><b>주문 ${w.count}건</b><b>매출 ${won(w.sales)}</b><b>콜 ${wonS(w.calls)}건</b><b>상담 ${wonS(w.consults)}건</b><b>가망 ${wonS(w.leads)}명</b><b>일간 보고 ${w.dailyCnt}일 제출</b></div>
+  <div class="rep-auto"><span>자동 집계</span><b>주문 ${w.count}건</b><b>매출 ${won(w.sales)}</b><b>콜 ${wonS(w.calls)}건${w.goal?` <span class="rep-goalnote">/ 목표 ${wonS(w.goal)}건 (${goalPct(w.calls,w.goal)}% · 평일 ${w.goalDays}일 기준)</span>`:''}</b><b>상담 ${wonS(w.consults)}건</b><b>가망 ${wonS(w.leads)}명</b><b>일간 보고 ${w.dailyCnt}일 제출</b></div>
   <div style="overflow-x:auto;margin-bottom:14px">
   <table class="rep-week"><thead><tr><th>날짜</th><th class="num">주문</th><th class="num">매출</th><th class="num">콜</th><th class="num">상담</th><th class="num">가망</th><th>일간 보고</th></tr></thead><tbody>
   ${days.map(ds=>{
@@ -3848,7 +3954,7 @@ function repWeekAutoHtml(uid){
     return `<tr class="${isWeekend(ds)?'we':''}">
       <td><b>${dayLabel(ds)}</b></td>
       <td class="num">${none?'-':st.count+'건'}</td><td class="num">${none?'-':wonS(st.sales)}</td>
-      <td class="num">${r?r.calls||0:'-'}</td><td class="num">${r?r.consults||0:'-'}</td><td class="num">${r?r.leads||0:'-'}</td>
+      <td class="num">${none?'-':callsCell(r, isWeekend(ds)?0:goalFor(uid,ds))}</td><td class="num">${r?r.consults||0:'-'}</td><td class="num">${r?r.leads||0:'-'}</td>
       <td>${none?'<span style="color:var(--muted)">-</span>':repChip(r,'daily',ds)}</td>
     </tr>`;}).join('')}
   </tbody></table></div>
@@ -3882,7 +3988,7 @@ function repWeeklyTeam(){
   const workdays=repWeekDays().filter(ds=>!isWeekend(ds)&&ds<=today).length;
   return `
   <div class="card">
-    <div class="card-h"><h3>👥 주간 현황 · ${weekLabel(ws)}</h3><span style="font-size:12px;color:var(--muted)">${esc(scopeLabel())} 기준 · 행을 누르면 내용과 피드백을 볼 수 있습니다</span></div>
+    <div class="card-h"><h3>👥 주간 현황 · ${weekLabel(ws)}</h3>${repTeamHead()}</div>
     <div class="att-stats">
       <div><span>대상</span><b>${rows.length}</b>명</div>
       <div><span>주간 보고 제출</span><b>${sub}</b>명</div>
@@ -3898,7 +4004,7 @@ function repWeeklyTeam(){
       <td>${esc(orgLabel(u))||'<span style="color:var(--muted)">미배정</span>'}</td>
       <td>${repChip(r,'weekly',ws)}</td>
       <td class="num">${w.count}건</td><td class="num">${wonS(w.sales)}</td>
-      <td class="num">${wonS(w.calls)}</td><td class="num">${wonS(w.consults)}</td><td class="num">${wonS(w.leads)}</td>
+      <td class="num">${w.goal?`<b style="color:${w.calls>=w.goal?'var(--green)':'var(--stamp)'}">${wonS(w.calls)}</b><span style="color:var(--muted)"> / ${wonS(w.goal)}</span>`:wonS(w.calls)}</td><td class="num">${wonS(w.consults)}</td><td class="num">${wonS(w.leads)}</td>
       <td class="num">${w.dailyCnt<workdays?`<b style="color:var(--stamp)">${w.dailyCnt}</b>`:w.dailyCnt} / ${workdays}일</td>
       <td>${r&&r.comment?'<span class="dchip d-done">작성됨</span>':'<span style="color:var(--muted)">-</span>'}</td>
     </tr>`).join('')}
@@ -3914,7 +4020,7 @@ function repView(uid, type, date){
   const r=repOf(uid,type,date), daily=type==='daily';
   const st=daily?repOrderStat(uid,date,date):null;
   const body = !r ? '<div class="empty" style="padding:24px">아직 제출하지 않았습니다.</div>' : `
-    ${daily?`<div class="rep-auto"><span>직접 입력</span><b>콜 ${wonS(r.calls||0)}건</b><b>상담 ${wonS(r.consults||0)}건</b><b>가망 고객 ${wonS(r.leads||0)}명</b></div>`:''}
+    ${daily?`<div class="rep-auto"><span>직접 입력</span><b>콜 ${wonS(r.calls||0)}건${goalFor(uid,date)?` <span class="rep-goalnote">/ 목표 ${wonS(goalFor(uid,date))}건 (${goalPct(r.calls||0,goalFor(uid,date))}%)</span>`:''}</b><b>상담 ${wonS(r.consults||0)}건</b><b>가망 고객 ${wonS(r.leads||0)}명</b></div>`:''}
     <div class="rep-sub">${daily?'오늘 한 일':'이번 주 성과 · 리뷰'}</div>${repText(r.done)}
     <div class="rep-sub">${daily?'내일 계획':'다음 주 계획'}</div>${repText(r.plan)}
     <div class="rep-sub">${daily?'특이사항 · 요청':'건의 · 요청'}</div>${repText(r.issue)}`;
@@ -3953,9 +4059,621 @@ async function repSave(type){
   const cur=repOf(me.id,type,date);
   try{
     if(cur){ await dbUpd('reports',cur.id,data); Object.assign(cur,data); toast('보고를 수정했습니다'); }
-    else{ const row=await dbIns('reports',{userId:me.id, type, date, ...data}); repMerge([row]); if(daily&&date===attToday()) repMineDay=date; toast(daily?'일간 보고를 제출했습니다':'주간 보고를 제출했습니다'); }
+    else{
+      const ins={userId:me.id, type, date, ...data};
+      if(daily && goalReady()) ins.callGoal=goalOfUser(userOf(me.id)||me);
+      const row=await dbIns('reports',ins); repMerge([row]); if(daily&&date===attToday()) repMineDay=date; toast(daily?'일간 보고를 제출했습니다':'주간 보고를 제출했습니다');
+    }
   }catch(e){ return; }
   drawReports();
+}
+
+/* ---- 콜 목표 설정 (관리자) ---- */
+function goalForm(){
+  if(!isMgr()){ toast('콜 목표는 관리자만 정할 수 있습니다'); return; }
+  if(!goalReady()){ toast('DB 업데이트가 필요합니다 — Supabase에서 최신 SQL을 먼저 실행해주세요', 6000); return; }
+  const list=repStaff().filter(canSetGoal);
+  if(!list.length){ toast('목표를 정할 수 있는 직원이 없습니다'); return; }
+  openModal(`
+  <div class="modal-h"><h3>🎯 콜 목표 설정 · 하루 기준</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
+      <input type="number" min="0" id="g_all" placeholder="예: 40" style="width:120px">
+      <button class="mini-btn blue" onclick="goalFillAll()">모두 같은 값으로 채우기</button>
+    </div>
+    <div style="overflow-x:auto">
+    <table class="rep-week"><thead><tr><th>직원</th><th>소속</th><th class="num" style="width:150px">하루 콜 목표 (건)</th></tr></thead><tbody>
+    ${list.map(u=>`<tr>
+      <td><b>${esc(u.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(u.role)}</span></td>
+      <td>${esc(orgLabel(u))||'<span style="color:var(--muted)">미배정</span>'}</td>
+      <td class="num"><input type="number" min="0" class="g_inp" data-uid="${u.id}" value="${goalOfUser(u)||''}" placeholder="0" style="width:110px;text-align:right"></td>
+    </tr>`).join('')}
+    </tbody></table></div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;margin-top:12px;white-space:normal;word-break:keep-all">0이나 빈칸은 목표 없음입니다. 저장하면 직원의 대시보드와 일간 보고 화면에 목표와 달성률이 표시됩니다.<br>이미 제출된 일간 보고는 제출 당시의 목표로 계산됩니다.</div>
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="goalSave()">저장</button></div>`, true);
+}
+function goalFillAll(){
+  const v=document.getElementById('g_all').value;
+  if(v===''){ toast('채울 값을 입력하세요'); return; }
+  document.querySelectorAll('.g_inp').forEach(i=>{ i.value=num0(v)||''; });
+}
+async function goalSave(){
+  if(!isMgr()) return;
+  let n=0;
+  try{
+    for(const inp of [...document.querySelectorAll('.g_inp')]){
+      const u=userOf(parseInt(inp.dataset.uid));
+      if(!canSetGoal(u)) continue;
+      const v=num0(inp.value);
+      if(v===goalOfUser(u)) continue;
+      await dbUpd('users',u.id,{callGoal:v});
+      u.callGoal=v; n++;
+    }
+  }catch(e){ if(n) drawReports(); return; }
+  closeModal(); drawReports();
+  toast(n?`${n}명의 콜 목표를 저장했습니다`:'변경된 내용이 없습니다');
+}
+
+/* ============================================================
+   콜 DB — 디비 등록 · 배정 · 콜 결과/코멘트 기록
+   - 관리자: 붙여넣기/파일로 디비 등록 → 직원에게 배정(균등 배분 · 개별 변경) → 콜 기록·코멘트 조회
+   - 팀원: 배정받은 디비에 통화 결과와 코멘트 기록
+   - 목록·건수는 서버에서 조건 검색 (디비가 수만 건이어도 한 페이지씩만 불러옴)
+============================================================ */
+const LD_STATUS=['대기','재통화','부재','가망','거절','계약','결번'];
+const LD_RESULT=['부재','재통화','가망','거절','계약','결번'];   // 통화 후 고르는 결과
+const LD_COLOR={대기:['#EEF0F4','#5B6478'], 재통화:['var(--primary-soft)','var(--primary)'], 부재:['var(--amber-soft)','var(--amber)'],
+  가망:['#E2F5EA','var(--green)'], 거절:['var(--stamp-soft)','var(--stamp)'], 계약:['var(--green)','#fff'], 결번:['#EEEEEA','#8A8A80']};
+const ldChip = s => { const c=LD_COLOR[s]||LD_COLOR['대기']; return `<span class="lds" style="background:${c[0]};color:${c[1]}">${esc(s||'대기')}</span>`; };
+const LD_PAGE=100;
+let ldReady=true, ldTab='list', ldStatus=null, ldUser='all', ldBatch='', ldQ='', ldPage=0;
+let ldData={counts:{},total:0,rows:[]}, ldBatches=[], ldSel=new Set(), ldDraft=null, ldCur=null;
+let ldFeedDay=null, ldFeedUser='all', ldFeed={total:0,byUser:[],rows:[]};
+const ldSetupNote = () => `<div class="org-note" style="margin:0">콜 DB 기능을 쓰려면 Supabase에서 <b>supabase_콜디비_추가.sql</b>을 먼저 실행해주세요.</div>`;
+const ldSchemaErr = error => SCHEMA_ERR.test(((error&&error.message)||'')+' '+((error&&error.code)||''));
+
+/* ---- 전화번호 정리 ---- */
+function phoneKey(v){ // 숫자만 + 엑셀에서 빠진 앞자리 0 복원
+  let d=String(v==null?'':v).replace(/\D/g,'');
+  if(d.startsWith('82') && d.length>=10) d='0'+d.slice(2); // +82 10-1234-5678
+  if(d && !d.startsWith('0')){
+    if( (d.length===10 && /^(1[016789]|70)/.test(d))
+     || ((d.length===9||d.length===10) && /^(2|3[1-3]|4[1-4]|5[1-5]|6[1-4])/.test(d))
+     || ((d.length===10||d.length===11) && /^50/.test(d)) ) d='0'+d;
+  }
+  return d;
+}
+const phoneOk = k => /^(0\d{8,11}|1\d{7})$/.test(k); // 일반·휴대폰·0507 안심번호·15xx 대표번호
+function fmtPhone(k){
+  if(!k) return '';
+  if(/^1\d{7}$/.test(k)) return k.slice(0,4)+'-'+k.slice(4);
+  const p = k.startsWith('02') ? 2 : /^050/.test(k) ? 4 : 3;
+  if(k.length-p<7) return k;
+  return k.slice(0,p)+'-'+k.slice(p,k.length-4)+'-'+k.slice(-4);
+}
+
+/* ---- 붙여넣은 글 / 파일 → 디비 목록 ---- */
+function csvLine(l){
+  const out=[]; let cur='', q=false;
+  for(let i=0;i<l.length;i++){
+    const ch=l[i];
+    if(q){ if(ch==='"'){ if(l[i+1]==='"'){ cur+='"'; i++; } else q=false; } else cur+=ch; }
+    else if(ch==='"') q=true;
+    else if(ch===','){ out.push(cur); cur=''; }
+    else cur+=ch;
+  }
+  out.push(cur); return out;
+}
+function ldSplit(text){ // 줄·칸으로 나누기 (엑셀 복사 = 탭, CSV = 쉼표)
+  const lines=String(text||'').replace(/^﻿/,'').replace(/\r\n?/g,'\n').split('\n').filter(l=>l.trim()!=='');
+  const tab=lines.some(l=>l.includes('\t'));
+  return lines.map(l=>(tab?l.split('\t'):csvLine(l)).map(c=>String(c==null?'':c).trim()));
+}
+const LD_HEAD={phone:/전화|연락처|번호|휴대폰|핸드폰|tel|phone|mobile/i, name:/상호|업체|가게|매장|회사|점포|이름|고객명|name/i,
+  category:/업종|업태|카테고리|분류|category/i, region:/지역|주소|소재지|위치|address|region/i};
+const isPhoneCell = c => /^[\d\s\-+().]{7,22}$/.test(c||'') && phoneOk(phoneKey(c)); // 번호만 적힌 칸
+const LD_PHONE_IN=/(?:\+?82[-\s]?)?0?\d{1,3}[-.\s)]{0,2}\d{3,4}[-.\s]?\d{4}/;
+function ldParse(grid){
+  const res={rows:[], noPhone:0, dupInFile:0, header:false};
+  grid=(grid||[]).filter(r=>r&&r.some(c=>c));
+  if(!grid.length) return res;
+  const first=grid[0];
+  let map=null, start=0;
+  if(first.some(c=>LD_HEAD.phone.test(c)||LD_HEAD.name.test(c)) && !first.some(isPhoneCell)){ // 첫 줄이 제목 줄
+    map={}; res.header=true; start=1;
+    first.forEach((h,i)=>{ for(const k of ['phone','name','category','region']){ if(map[k]===undefined && LD_HEAD[k].test(h)){ map[k]=i; return; } } });
+  }
+  const seen=new Set();
+  for(let n=start;n<grid.length;n++){
+    const r=grid[n], rest=r.slice(), used=new Set();
+    const pi = map&&map.phone!==undefined ? map.phone : r.findIndex(isPhoneCell);
+    let key='';
+    if(pi>=0 && isPhoneCell(r[pi])){ key=phoneKey(r[pi]); used.add(pi); }
+    else{ // 한 칸에 상호·메모와 번호가 같이 적힌 경우: 번호만 뽑아냄 (제목 줄의 전화 칸을 먼저 확인)
+      const order = pi>=0 ? [pi, ...r.map((_,i)=>i).filter(i=>i!==pi)] : r.map((_,i)=>i);
+      for(const i of order){
+        const m=(r[i]||'').match(LD_PHONE_IN);
+        if(m && phoneOk(phoneKey(m[0]))){ key=phoneKey(m[0]); rest[i]=r[i].replace(m[0],' ').replace(/\s+/g,' ').trim(); break; }
+      }
+    }
+    if(!phoneOk(key)){ res.noPhone++; continue; }
+    if(seen.has(key)){ res.dupInFile++; continue; }
+    seen.add(key);
+    const take=k=>{ if(map&&map[k]!==undefined&&!used.has(map[k])){ used.add(map[k]); return rest[map[k]]||''; } return ''; };
+    let name=take('name'); const category=take('category'), region=take('region');
+    if(!name && !(map&&map.name!==undefined)){ // 제목 줄이 없으면: 번호가 아닌 첫 칸을 상호로
+      const ni=rest.findIndex((c,i)=>!used.has(i)&&c);
+      if(ni>=0){ name=rest[ni]; used.add(ni); }
+    }
+    const extra=rest.map((c,i)=>({c,i})).filter(x=>!used.has(x.i)&&x.c).map(x=>(res.header&&first[x.i]?first[x.i]+': ':'')+x.c);
+    res.rows.push({name:name.slice(0,120), phone:fmtPhone(key), phoneKey:key, category:category.slice(0,60), region:region.slice(0,120), info:extra.join(' / ').slice(0,500)});
+  }
+  return res;
+}
+
+/* ---- 조회 범위 ---- */
+const ldStaff = () => scopeUsers().filter(u=>u.role!=='admin').sort((a,b)=>orgLabel(a).localeCompare(orgLabel(b),'ko') || roleLv(b.role)-roleLv(a.role) || a.id-b.id);
+function ldScope(){ // 내가 볼 수 있는 디비 → 서버 검색 조건
+  const me=currentUser;
+  if(!isMgr()) return {p_users:[me.id], p_pool:[], p_pool_all:false};
+  const ids=[...scopeIds()];
+  if(ldUser==='none') return {p_users:[], p_pool:ids, p_pool_all:amAdmin()};
+  if(ldUser!=='all'){ const uid=parseInt(ldUser); return {p_users:inScope(uid)?[uid]:[], p_pool:[], p_pool_all:false}; }
+  return {p_users:ids, p_pool:ids, p_pool_all:amAdmin()};
+}
+function ldCanSee(l){ // 이 디비를 볼 수 있는가
+  if(!l) return false;
+  if(amAdmin()) return true;
+  if(l.assigneeId) return inScope(l.assigneeId);
+  return isMgr() && inScope(l.createdBy);
+}
+async function ldLoad(){
+  let res;
+  try{ res=await sb.rpc('lead_search',{...ldScope(), p_batch:ldBatch?parseInt(ldBatch):null, p_status:ldStatus||'', p_q:ldQ||'', p_limit:LD_PAGE, p_offset:ldPage*LD_PAGE}); }
+  catch(e){ toast('콜 DB를 불러오지 못했습니다. 인터넷 연결을 확인하세요'); return false; }
+  if(res.error){ if(ldSchemaErr(res.error)) ldReady=false; else toast('콜 DB를 불러오지 못했습니다'); return false; }
+  ldReady=true;
+  const d=res.data||{};
+  ldData={counts:d.counts||{}, total:d.total||0, rows:d.rows||[]};
+  ldSel=new Set();
+  return true;
+}
+async function ldLoadBatches(){
+  if(!isMgr()) return;
+  try{
+    const {data,error}=await sb.from('lead_batches').select('*').order('id');
+    if(!error) ldBatches=(data||[]).filter(b=>amAdmin()||inScope(b.createdBy)).sort((a,b)=>b.id-a.id);
+  }catch(e){}
+}
+async function ldLoadFeed(){
+  const users = !isMgr() ? [currentUser.id] : (ldFeedUser==='all' ? [...scopeIds()] : (inScope(parseInt(ldFeedUser))?[parseInt(ldFeedUser)]:[]));
+  let res;
+  try{ res=await sb.rpc('lead_call_feed',{p_users:users, p_date:ldFeedDay, p_limit:300}); }
+  catch(e){ toast('콜 기록을 불러오지 못했습니다. 인터넷 연결을 확인하세요'); return false; }
+  if(res.error){ if(ldSchemaErr(res.error)) ldReady=false; else toast('콜 기록을 불러오지 못했습니다'); return false; }
+  ldReady=true;
+  const d=res.data||{};
+  ldFeed={total:d.total||0, byUser:d.byUser||[], rows:d.rows||[]};
+  return true;
+}
+
+/* ---- 화면 ---- */
+async function renderLeads(){
+  if(ldStatus===null) ldStatus = isMgr() ? '' : '대기';
+  if(!ldFeedDay) ldFeedDay=attToday();
+  const el=document.getElementById('content');
+  if(!document.getElementById('ldBody')) el.innerHTML='<div class="card"><div class="empty">콜 DB를 불러오는 중...</div></div>';
+  if(ldTab==='list') await Promise.all([ldLoad(), ldLoadBatches()]);
+  else await ldLoadFeed();
+  if(currentPage!=='leads') return;
+  if(!ldReady){ el.innerHTML=`<div class="card"><div class="card-b">${ldSetupNote()}</div></div>`; return; }
+  drawLeads();
+}
+function ldSetTab(t){ ldTab=t; renderLeads(); }
+function ldSetStatus(s){ ldStatus=s; ldPage=0; renderLeads(); }
+function ldSetUser(v){ ldUser=v; ldPage=0; renderLeads(); }
+function ldSetBatch(v){ ldBatch=v; ldPage=0; renderLeads(); }
+function ldSearch(){ ldQ=document.getElementById('ldQ').value.trim(); ldPage=0; renderLeads(); }
+function ldGoPage(n){ ldPage=Math.max(0,ldPage+n); renderLeads(); }
+function drawLeads(){
+  const el=document.getElementById('content');
+  if(!el||currentPage!=='leads') return;
+  const mgr=isMgr();
+  el.innerHTML=`
+  <div class="toolbar">
+    <div class="tabs" style="margin-bottom:0;border-bottom:0">
+      <button class="tab ${ldTab==='list'?'active':''}" onclick="ldSetTab('list')">디비 목록</button>
+      <button class="tab ${ldTab==='calls'?'active':''}" onclick="ldSetTab('calls')">콜 기록</button>
+    </div>
+    ${mgr&&ldTab==='list'?`<div style="display:flex;gap:8px">
+      <button class="btn btn-ghost" onclick="ldDistForm()">미배정 배분</button>
+      <button class="btn btn-primary" onclick="ldUploadForm()">+ 디비 등록</button>
+    </div>`:''}
+  </div>
+  <div id="ldBody">${ldTab==='list'?ldListHtml():ldCallsHtml()}</div>`;
+}
+/* 디비 목록 */
+function ldListHtml(){
+  const mgr=isMgr(), rows=ldData.rows, counts=ldData.counts;
+  const all=Object.values(counts).reduce((s,n)=>s+n,0);
+  const from=ldPage*LD_PAGE;
+  const batchName=id=>{ const b=ldBatches.find(x=>x.id===id); return b?b.name:''; };
+  return `
+  <div class="card">
+    <div class="ld-filter">
+      ${mgr?`<select id="ldUserSel" onchange="ldSetUser(this.value)">
+        <option value="all" ${ldUser==='all'?'selected':''}>담당자 전체</option>
+        <option value="none" ${ldUser==='none'?'selected':''}>미배정</option>
+        ${ldStaff().map(u=>`<option value="${u.id}" ${String(ldUser)===String(u.id)?'selected':''}>${esc(u.name)}</option>`).join('')}
+      </select>
+      <select id="ldBatchSel" onchange="ldSetBatch(this.value)">
+        <option value="">묶음 전체</option>
+        ${ldBatches.map(b=>`<option value="${b.id}" ${String(ldBatch)===String(b.id)?'selected':''}>${esc(b.name)} (${wonS(b.total||0)}건)</option>`).join('')}
+      </select>`:''}
+      <input id="ldQ" value="${esc(ldQ)}" placeholder="상호 · 전화번호 · 업종 · 지역 검색" onkeydown="if(event.key==='Enter') ldSearch()">
+      <button class="btn btn-ghost" onclick="ldSearch()">검색</button>
+      ${mgr&&ldBatch?`<button class="btn btn-ghost" style="color:var(--stamp);margin-left:auto" onclick="ldBatchDelete()">이 묶음의 미통화 건 삭제</button>`:''}
+    </div>
+    <div class="tabs" style="padding:0 12px;margin-bottom:0">
+      <button class="tab ${ldStatus===''?'active':''}" onclick="ldSetStatus('')">전체 <span class="cnt">${wonS(all)}</span></button>
+      ${LD_STATUS.map(s=>`<button class="tab ${ldStatus===s?'active':''}" onclick="ldSetStatus('${s}')">${s} <span class="cnt">${wonS(counts[s]||0)}</span></button>`).join('')}
+    </div>
+    ${mgr?`<div class="ld-bulk" id="ldBulk" style="display:none">
+      <b id="ldSelCnt">0건 선택</b>
+      <button class="btn btn-ghost" onclick="ldBulkAssign()">담당자 변경</button>
+      <button class="btn btn-ghost" style="color:var(--stamp)" onclick="ldBulkDelete()">삭제</button>
+    </div>`:''}
+    <div style="overflow-x:auto">
+    ${rows.length?`<table id="ldTable"><thead><tr>
+      ${mgr?'<th style="width:36px"><input type="checkbox" id="ldAll" onclick="ldToggleAll(this.checked)" style="width:16px;height:16px"></th>':''}
+      <th>상호</th><th>전화번호</th><th>상태</th>${mgr?'<th>담당자</th>':''}<th class="num">콜</th><th>최근 통화</th><th>최근 코멘트</th>
+    </tr></thead><tbody>
+    ${rows.map(l=>{
+      const k=l.lastCallAt?kst(l.lastCallAt):null;
+      return `<tr style="cursor:pointer" onclick="ldOpen(${l.id})">
+      ${mgr?`<td onclick="event.stopPropagation()"><input type="checkbox" class="ld-chk" value="${l.id}" onclick="ldToggle(${l.id},this.checked)" style="width:16px;height:16px"></td>`:''}
+      <td><b>${esc(l.name)||'<span style="color:var(--muted)">(상호 없음)</span>'}</b>${l.category||l.region?` <span style="font-size:11px;color:var(--muted)">${esc([l.category,l.region].filter(Boolean).join(' · '))}</span>`:''}</td>
+      <td class="att-t">${esc(l.phone)}</td>
+      <td>${ldChip(l.status)}${l.status==='재통화'&&l.recallDate?` <span style="font-size:11px;color:var(--primary);font-weight:700">${dayLabel(l.recallDate)}</span>`:''}</td>
+      ${mgr?`<td>${l.assigneeId?esc(userOf(l.assigneeId)?.name||'-'):'<span style="color:var(--amber);font-weight:600">미배정</span>'}</td>`:''}
+      <td class="num">${l.callCount||0}</td>
+      <td>${k?`${dayLabel(k.date)} ${k.hm}`:'<span style="color:var(--muted)">-</span>'}</td>
+      <td class="ld-cmt" title="${esc(l.lastComment||'')}">${esc(l.lastComment||'')}</td>
+    </tr>`;}).join('')}
+    </tbody></table>`:`<div class="empty">${ldQ||ldStatus||ldBatch||ldUser!=='all' ? '조건에 맞는 디비가 없습니다.' : (mgr?'등록된 디비가 없습니다. [+ 디비 등록]으로 추가하세요.':'배정받은 디비가 없습니다. 관리자가 배정하면 여기에 표시됩니다.')}</div>`}
+    </div>
+    ${ldData.total>LD_PAGE||ldPage>0?`<div class="ld-pager">
+      <span>${wonS(from+1)}–${wonS(Math.min(from+rows.length,ldData.total))} / ${wonS(ldData.total)}건</span>
+      <button class="mini-btn" onclick="ldGoPage(-1)" ${ldPage<=0?'disabled':''}>◀ 이전</button>
+      <button class="mini-btn" onclick="ldGoPage(1)" ${from+rows.length>=ldData.total?'disabled':''}>다음 ▶</button>
+    </div>`:''}
+  </div>`;
+}
+function ldToggle(id, on){ if(on) ldSel.add(id); else ldSel.delete(id); ldSelDraw(); }
+function ldToggleAll(on){ document.querySelectorAll('.ld-chk').forEach(c=>{ c.checked=on; const id=parseInt(c.value); if(on) ldSel.add(id); else ldSel.delete(id); }); ldSelDraw(); }
+function ldSelDraw(){
+  const bar=document.getElementById('ldBulk'); if(!bar) return;
+  bar.style.display=ldSel.size?'flex':'none';
+  document.getElementById('ldSelCnt').textContent=`${ldSel.size}건 선택`;
+}
+/* 콜 기록 */
+function ldSetFeedDay(v){ if(!v) return; const t=attToday(); ldFeedDay=v>t?t:v; renderLeads(); }
+function ldSetFeedUser(v){ ldFeedUser=v; renderLeads(); }
+function ldCallsHtml(){
+  const mgr=isMgr(), f=ldFeed, day=ldFeedDay;
+  const by=uid=>f.byUser.find(x=>x.userId===uid)||{total:0, st:{}};
+  const staff=mgr?ldStaff().filter(u=>ldFeedUser==='all'||String(u.id)===String(ldFeedUser)):[];
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h3>📞 ${dayLabel(day)} 콜 ${wonS(f.total)}건</h3>
+      <div class="att-ctl">
+        ${mgr?`<select id="ldFeedUserSel" onchange="ldSetFeedUser(this.value)" style="width:140px;padding:6px 10px;font-size:13px">
+          <option value="all">직원 전체</option>${ldStaff().map(u=>`<option value="${u.id}" ${String(ldFeedUser)===String(u.id)?'selected':''}>${esc(u.name)}</option>`).join('')}
+        </select>`:''}
+        <input type="date" id="ldFeedDayInp" value="${day}" max="${attToday()}" onchange="ldSetFeedDay(this.value)">
+      </div>
+    </div>
+    ${mgr?`<div style="overflow-x:auto"><table id="ldSumTable"><thead><tr><th>직원</th><th>소속</th><th class="num">콜</th>${LD_RESULT.map(s=>`<th class="num">${s}</th>`).join('')}</tr></thead><tbody>
+    ${staff.map(u=>{ const b=by(u.id), g=isWeekend(day)?0:goalFor(u.id,day);
+      return `<tr><td><b>${esc(u.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(u.role)}</span></td>
+      <td>${esc(orgLabel(u))||'<span style="color:var(--muted)">미배정</span>'}</td>
+      <td class="num">${g?`<b style="color:${b.total>=g?'var(--green)':'var(--stamp)'}">${wonS(b.total)}</b><span style="color:var(--muted)"> / ${wonS(g)}</span>`:`<b>${wonS(b.total)}</b>`}</td>
+      ${LD_RESULT.map(s=>`<td class="num">${b.st&&b.st[s]?wonS(b.st[s]):'<span style="color:var(--muted)">0</span>'}</td>`).join('')}</tr>`;}).join('')}
+    </tbody></table></div>`:''}
+  </div>
+  <div class="card">
+    <div class="card-h"><h3>콜별 결과 · 코멘트</h3><span style="font-size:12px;color:var(--muted)">${f.total>f.rows.length?`최근 ${wonS(f.rows.length)}건만 표시 · `:''}행을 누르면 디비와 통화 이력을 볼 수 있습니다</span></div>
+    <div style="overflow-x:auto">
+    ${f.rows.length?`<table id="ldFeedTable"><thead><tr><th>시각</th>${mgr?'<th>직원</th>':''}<th>상호</th><th>전화번호</th><th>결과</th><th>코멘트</th></tr></thead><tbody>
+    ${f.rows.map(c=>`<tr style="cursor:pointer" onclick="ldOpen(${c.leadId})">
+      <td class="att-t">${kst(c.calledAt).hm}</td>
+      ${mgr?`<td>${esc(userOf(c.userId)?.name||'-')}</td>`:''}
+      <td><b>${esc(c.name||'(삭제된 디비)')}</b>${c.category||c.region?` <span style="font-size:11px;color:var(--muted)">${esc([c.category,c.region].filter(Boolean).join(' · '))}</span>`:''}</td>
+      <td class="att-t">${esc(c.phone||'')}</td>
+      <td>${ldChip(c.status)}${c.status==='재통화'&&c.recallDate?` <span style="font-size:11px;color:var(--primary);font-weight:700">${dayLabel(c.recallDate)}</span>`:''}</td>
+      <td class="ld-cmt wide" title="${esc(c.comment||'')}">${esc(c.comment||'')}</td>
+    </tr>`).join('')}
+    </tbody></table>`:'<div class="empty">이 날짜의 콜 기록이 없습니다.</div>'}
+    </div>
+  </div>`;
+}
+
+/* ---- 디비 1건: 정보 · 통화 이력 · 콜 결과 기록 ---- */
+async function ldOpen(id){
+  let a, b;
+  try{ [a,b]=await Promise.all([sb.from('leads').select('*').eq('id',id).maybeSingle(), sb.from('lead_calls').select('*').eq('leadId',id).order('id')]); }
+  catch(e){ toast('디비를 불러오지 못했습니다. 인터넷 연결을 확인하세요'); return; }
+  if(a.error||!a.data){ toast('디비를 찾을 수 없습니다'); return; }
+  if(!ldCanSee(a.data)){ toast('조회 권한이 없습니다'); return; }
+  ldCur={lead:a.data, calls:(b.data||[]).slice().sort((x,y)=>y.id-x.id), pick:''};
+  ldDrawModal();
+}
+function ldDrawModal(){
+  const {lead:l, calls}=ldCur;
+  openModal(`
+  <div class="modal-h"><h3>${esc(l.name)||'(상호 없음)'} ${ldChip(l.status)}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div class="ld-info">
+      <b>전화번호</b><span><a class="ld-tel" href="tel:${esc(l.phoneKey||'')}">${esc(l.phone)}</a></span>
+      ${l.category?`<b>업종</b><span>${esc(l.category)}</span>`:''}
+      ${l.region?`<b>지역</b><span>${esc(l.region)}</span>`:''}
+      ${l.info?`<b>기타</b><span style="white-space:normal">${esc(l.info)}</span>`:''}
+      <b>담당자</b><span>${l.assigneeId?esc(userOf(l.assigneeId)?.name||'-'):'미배정'}</span>
+    </div>
+    <div class="rep-sub">통화 결과 기록</div>
+    <div class="ld-res" id="ldRes">${LD_RESULT.map(s=>`<button type="button" data-s="${s}" onclick="ldPick('${s}')">${s}</button>`).join('')}</div>
+    <div class="field" id="ldRecallBox" style="display:none"><label>재통화 예정일</label><input type="date" id="ld_recall" min="${attToday()}" style="width:180px"></div>
+    <div class="field" style="margin-bottom:0"><label>코멘트</label><textarea id="ld_comment" rows="3" style="resize:vertical;line-height:1.7" placeholder="예: 사장님 부재, 오후 3시 이후 다시 / 플레이스 광고 관심 있음, 견적 요청"></textarea></div>
+    <div class="rep-sub">통화 이력 <b>${calls.length}건</b></div>
+    ${calls.length?`<div class="ld-hist">${calls.map(c=>{ const k=kst(c.calledAt); return `<div>
+      <span class="att-t">${dayLabel(k.date)} ${k.hm}</span><span>${esc(userOf(c.userId)?.name||'-')}</span>${ldChip(c.status)}${c.status==='재통화'&&c.recallDate?`<span style="font-size:11px;color:var(--primary);font-weight:700">${dayLabel(c.recallDate)}</span>`:''}
+      <span class="ld-hc">${esc(c.comment||'')}</span></div>`;}).join('')}</div>`:'<div style="font-size:13px;color:var(--muted)">아직 통화 기록이 없습니다.</div>'}
+  </div>
+  <div class="modal-f">
+    <button class="btn btn-ghost" onclick="closeModal()">닫기</button>
+    <button class="btn btn-ghost" onclick="ldSaveCall(false)">저장</button>
+    <button class="btn btn-primary" onclick="ldSaveCall(true)">저장 후 다음</button>
+  </div>`, true);
+}
+function ldPick(s){
+  if(!ldCur) return;
+  ldCur.pick=s;
+  document.querySelectorAll('#ldRes button').forEach(b=>b.classList.toggle('on', b.dataset.s===s));
+  document.getElementById('ldRecallBox').style.display = s==='재통화' ? '' : 'none';
+}
+async function ldSaveCall(next){
+  if(!ldCur) return;
+  const l=ldCur.lead, s=ldCur.pick;
+  if(!s){ toast('통화 결과를 선택하세요'); return; }
+  const comment=document.getElementById('ld_comment').value.trim();
+  const recallDate = s==='재통화' ? (document.getElementById('ld_recall').value||'') : '';
+  try{ await dbIns('lead_calls',{leadId:l.id, userId:currentUser.id, status:s, comment, recallDate}); }
+  catch(e){ return; }
+  toast(`${l.name||l.phone} · ${s} 기록했습니다`);
+  const curId=l.id;
+  if(ldTab==='list') await ldLoad(); else await ldLoadFeed();
+  if(currentPage==='leads') drawLeads();
+  if(next && ldTab==='list'){
+    const rows=ldData.rows, nx=rows.find(r=>r.id>curId) || rows.find(r=>r.id!==curId);
+    if(nx){ await ldOpen(nx.id); return; }
+    toast('이 목록의 디비를 모두 처리했습니다', 3000);
+  }
+  closeModal();
+}
+
+/* ---- 디비 등록 (관리자) ---- */
+function ldUploadForm(){
+  if(!isMgr()){ toast('디비 등록은 관리자만 가능합니다'); return; }
+  ldDraft=null;
+  const t=attToday();
+  openModal(`
+  <div class="modal-h"><h3>디비 등록</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b" id="ldUpBody">
+    <div class="field"><label>묶음 이름 <span class="req">*</span></label><input id="ld_bname" value="${parseInt(t.slice(5,7))}/${parseInt(t.slice(8))} 등록 디비" placeholder="예: 12월 강남 음식점"></div>
+    <div class="field"><label>디비 붙여넣기 <span style="font-weight:400;color:var(--muted)">(엑셀에서 복사해 그대로 붙여넣으세요)</span></label>
+      <textarea id="ld_paste" rows="8" style="line-height:1.6;white-space:pre;overflow:auto" placeholder="상호명	전화번호	업종	지역
+가나식당	02-123-4567	음식점	강남구
+다라카페	010-1111-2222	카페	서초구"></textarea></div>
+    <div class="field" style="margin-bottom:6px"><label>또는 파일 선택 <span style="font-weight:400;color:var(--muted)">(.xlsx · .xls · .csv)</span></label><input type="file" id="ld_file" accept=".xlsx,.xls,.csv,.txt" onchange="ldReadFile(this)"></div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:normal;word-break:keep-all">첫 줄에 제목(상호·전화번호·업종·지역)이 있으면 그에 맞춰 넣고, 없으면 전화번호 칸을 자동으로 찾습니다. 그 밖의 칸은 "기타"에 함께 저장됩니다.</div>
+  </div>
+  <div class="modal-f" id="ldUpFoot"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="ldCheckPaste()">확인</button></div>`, true);
+}
+async function ldReadFile(inp){
+  const f=inp.files&&inp.files[0]; if(!f) return;
+  try{
+    let grid;
+    if(/\.(xlsx|xls)$/i.test(f.name)){
+      if(typeof XLSX==='undefined'||!XLSX.read){ toast('엑셀 파일을 읽을 수 없습니다. 엑셀에서 복사해 붙여넣어 주세요', 4000); return; }
+      const wb=XLSX.read(await f.arrayBuffer(), {type:'array'});
+      grid=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {header:1, raw:false, defval:''}).map(r=>r.map(c=>String(c==null?'':c).trim()));
+    }else{
+      const buf=await f.arrayBuffer(); let text;
+      try{ text=new TextDecoder('utf-8',{fatal:true}).decode(buf); }
+      catch(e){ text=new TextDecoder('euc-kr').decode(buf); } // 엑셀에서 저장한 CSV(한글 깨짐 방지)
+      grid=ldSplit(text);
+    }
+    await ldCheck(grid);
+  }catch(e){ console.warn('lead file', e); toast('파일을 읽지 못했습니다. 엑셀에서 복사해 붙여넣어 주세요', 4000); }
+}
+function ldCheckPaste(){
+  const text=document.getElementById('ld_paste').value;
+  if(!text.trim()){ toast('디비를 붙여넣거나 파일을 선택하세요'); return; }
+  ldCheck(ldSplit(text));
+}
+/* 인식 결과 확인 → 기존 디비와 중복 확인 → 배정 방법 선택 */
+async function ldCheck(grid){
+  const name=document.getElementById('ld_bname').value.trim();
+  if(!name){ toast('묶음 이름을 입력하세요'); return; }
+  const p=ldParse(grid);
+  if(!p.rows.length){ toast(p.noPhone?`전화번호를 찾지 못했습니다 (${p.noPhone}줄)`:'등록할 내용이 없습니다', 3500); return; }
+  const dup=new Set();
+  try{
+    const keys=p.rows.map(r=>r.phoneKey);
+    for(let i=0;i<keys.length;i+=2000){
+      const {data,error}=await sb.rpc('lead_dup',{p_keys:keys.slice(i,i+2000)});
+      if(error){ toast('중복 확인 실패: '+dbErrMsg(error), 6000); return; }
+      (data||[]).forEach(k=>dup.add(k));
+    }
+  }catch(e){ toast('중복 확인 실패: 인터넷 연결을 확인하세요'); return; }
+  ldDraft={name, ...p, dup};
+  const fresh=p.rows.filter(r=>!dup.has(r.phoneKey)).length;
+  const staff=ldStaff();
+  document.getElementById('ldUpBody').innerHTML=`
+    <div class="rep-auto" style="margin-bottom:12px"><span>인식 결과</span><b>${wonS(p.rows.length)}건</b>${p.noPhone?`<b style="color:var(--muted);font-weight:500">전화번호 없음 ${wonS(p.noPhone)}줄 제외</b>`:''}${p.dupInFile?`<b style="color:var(--muted);font-weight:500">목록 안 중복 ${wonS(p.dupInFile)}건 제외</b>`:''}</div>
+    ${dup.size?`<label class="ld-opt" style="background:var(--amber-soft);color:var(--amber)"><input type="checkbox" id="ld_skipdup" checked onchange="ldDraftCount()"> 이미 등록된 번호 ${wonS(dup.size)}건은 빼고 등록</label>`:''}
+    <div style="overflow-x:auto;margin-bottom:14px"><table class="rep-week" id="ldPrev"><thead><tr><th>상호</th><th>전화번호</th><th>업종</th><th>지역</th><th>기타</th></tr></thead><tbody>
+    ${p.rows.slice(0,5).map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="att-t">${esc(r.phone)}${dup.has(r.phoneKey)?' <span class="dchip d-soon">중복</span>':''}</td><td>${esc(r.category)}</td><td>${esc(r.region)}</td><td class="ld-cmt">${esc(r.info)}</td></tr>`).join('')}
+    </tbody></table>${p.rows.length>5?`<div style="font-size:12px;color:var(--muted);padding:6px 12px">… 외 ${wonS(p.rows.length-5)}건</div>`:''}</div>
+    <div class="rep-sub" style="margin-top:0">배정</div>
+    <label class="ld-opt"><input type="radio" name="ld_mode" value="none" checked onchange="ldModeDraw()"> 나중에 배정 (미배정으로 등록)</label>
+    <label class="ld-opt"><input type="radio" name="ld_mode" value="dist" onchange="ldModeDraw()"> 지금 선택한 직원에게 균등 배분</label>
+    <div id="ldDistBox" style="display:none;padding:4px 0 0 26px">
+      <div class="ld-staff">${staff.map(u=>`<label><input type="checkbox" class="ld_du" value="${u.id}" onchange="ldDraftCount()"> ${esc(u.name)} <span>${roleName(u.role)}</span></label>`).join('')||'<span style="color:var(--muted);font-size:13px">배정할 수 있는 직원이 없습니다.</span>'}</div>
+      <div id="ldDistNote" style="font-size:12px;color:var(--muted);margin-top:8px"></div>
+    </div>`;
+  document.getElementById('ldUpFoot').innerHTML=`<button class="btn btn-ghost" onclick="ldUploadForm()">다시 입력</button><button class="btn btn-primary" id="ldRegBtn" onclick="ldRegister()">${wonS(fresh)}건 등록</button>`;
+  ldDraftCount();
+}
+function ldDraftRows(){
+  const skip=document.getElementById('ld_skipdup');
+  return (skip&&!skip.checked) ? ldDraft.rows : ldDraft.rows.filter(r=>!ldDraft.dup.has(r.phoneKey));
+}
+function ldModeDraw(){ document.getElementById('ldDistBox').style.display = document.querySelector('input[name="ld_mode"]:checked').value==='dist' ? '' : 'none'; ldDraftCount(); }
+function ldDraftCount(){
+  if(!ldDraft) return;
+  const n=ldDraftRows().length;
+  const btn=document.getElementById('ldRegBtn'); if(btn) btn.textContent=`${wonS(n)}건 등록`;
+  const k=document.querySelectorAll('.ld_du:checked').length, note=document.getElementById('ldDistNote');
+  if(note) note.textContent = k ? `${k}명에게 1인당 약 ${wonS(Math.ceil(n/k))}건씩 배분됩니다.` : '배분할 직원을 선택하세요.';
+}
+async function ldRegister(){
+  if(!isMgr()||!ldDraft) return;
+  const rows=ldDraftRows(), me=currentUser;
+  if(!rows.length){ toast('등록할 디비가 없습니다 (모두 이미 등록된 번호)', 3500); return; }
+  const dist=document.querySelector('input[name="ld_mode"]:checked').value==='dist';
+  const users=dist?[...document.querySelectorAll('.ld_du:checked')].map(c=>parseInt(c.value)).filter(id=>inScope(id)):[];
+  if(dist && !users.length){ toast('배분할 직원을 선택하세요'); return; }
+  const btn=document.getElementById('ldRegBtn'); btn.disabled=true;
+  let batch, done=0;
+  try{ batch=await dbIns('lead_batches',{name:ldDraft.name, createdBy:me.id, total:rows.length}); }
+  catch(e){ btn.disabled=false; return; }
+  try{
+    for(let i=0;i<rows.length;i+=500){
+      btn.textContent=`등록 중… ${wonS(done)} / ${wonS(rows.length)}`;
+      const {error}=await sb.from('leads').insert(rows.slice(i,i+500).map(r=>({...r, batchId:batch.id, createdBy:me.id})));
+      if(error) throw error;
+      done+=Math.min(500, rows.length-i);
+    }
+  }catch(e){
+    toast(`등록이 중간에 멈췄습니다 (${wonS(done)}건 등록됨): `+dbErrMsg(e), 7000);
+    if(done) try{ await dbUpd('lead_batches',batch.id,{total:done}); }catch(_){}
+    else try{ await dbDel('lead_batches',batch.id); }catch(_){}
+    closeModal(); ldDraft=null; renderLeads(); return;
+  }
+  let assigned=0;
+  if(dist){
+    const {data,error}=await sb.rpc('lead_distribute',{p_users:users, p_pool:[me.id], p_pool_all:false, p_batch:batch.id, p_count:rows.length});
+    if(error) toast('등록은 됐지만 배분에 실패했습니다: '+dbErrMsg(error), 7000); else assigned=data||0;
+  }
+  closeModal(); ldDraft=null;
+  ldBatch=''; ldPage=0; if(ldUser!=='all') ldUser='all';
+  toast(`디비 ${wonS(done)}건을 등록했습니다${assigned?` · ${users.length}명에게 배분 완료`:''}`, 3500);
+  renderLeads();
+}
+
+/* ---- 미배정 디비 배분 (관리자) ---- */
+async function ldPoolCount(batch){
+  const ids=[...scopeIds()];
+  const {data,error}=await sb.rpc('lead_search',{p_users:[], p_pool:ids, p_pool_all:amAdmin(), p_batch:batch?parseInt(batch):null, p_status:'', p_q:'', p_limit:1, p_offset:0});
+  return error ? null : ((data&&data.total)||0);
+}
+async function ldDistForm(){
+  if(!isMgr()){ toast('디비 배분은 관리자만 가능합니다'); return; }
+  const staff=ldStaff();
+  openModal(`
+  <div class="modal-h"><h3>미배정 디비 배분</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div class="field-row">
+      <div class="field"><label>묶음</label><select id="ld_dbatch" onchange="ldDistCount()"><option value="">묶음 전체</option>${ldBatches.map(b=>`<option value="${b.id}" ${String(ldBatch)===String(b.id)?'selected':''}>${esc(b.name)}</option>`).join('')}</select></div>
+      <div class="field"><label>배분할 건수 <span id="ld_dpool" style="font-weight:400;color:var(--muted)"></span></label><input type="number" min="1" id="ld_dcount" oninput="ldDistNote()"></div>
+    </div>
+    <div class="rep-sub" style="margin-top:4px">배분할 직원 <span style="font-weight:500">(등록 순서대로 한 건씩 돌아가며 나눕니다)</span></div>
+    <div class="ld-staff">${staff.map(u=>`<label><input type="checkbox" class="ld_du" value="${u.id}" onchange="ldDistNote()"> ${esc(u.name)} <span>${roleName(u.role)}</span></label>`).join('')||'<span style="color:var(--muted);font-size:13px">배분할 수 있는 직원이 없습니다.</span>'}</div>
+    <div id="ldDistNote" style="font-size:12px;color:var(--muted);margin-top:10px"></div>
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="ldDistribute()">배분</button></div>`);
+  ldDistCount();
+}
+async function ldDistCount(){
+  const sel=document.getElementById('ld_dbatch'); if(!sel) return;
+  const n=await ldPoolCount(sel.value);
+  const lab=document.getElementById('ld_dpool'), inp=document.getElementById('ld_dcount');
+  if(!lab||!inp) return;
+  lab.textContent = n===null ? '' : `(미배정 ${wonS(n)}건)`;
+  inp.max=n||0; inp.value=n||''; inp.dataset.pool=n||0;
+  ldDistNote();
+}
+function ldDistNote(){
+  const note=document.getElementById('ldDistNote'); if(!note) return;
+  const n=num0(document.getElementById('ld_dcount').value), k=document.querySelectorAll('.ld_du:checked').length;
+  note.textContent = !k ? '배분할 직원을 선택하세요.' : !n ? '배분할 건수를 입력하세요.' : `${k}명에게 1인당 약 ${wonS(Math.ceil(n/k))}건씩 배분됩니다.`;
+}
+async function ldDistribute(){
+  if(!isMgr()) return;
+  const batch=document.getElementById('ld_dbatch').value;
+  const pool=parseInt(document.getElementById('ld_dcount').dataset.pool)||0;
+  const n=Math.min(num0(document.getElementById('ld_dcount').value), pool);
+  const users=[...document.querySelectorAll('.ld_du:checked')].map(c=>parseInt(c.value)).filter(id=>inScope(id));
+  if(!pool){ toast('미배정 디비가 없습니다'); return; }
+  if(!users.length){ toast('배분할 직원을 선택하세요'); return; }
+  if(!n){ toast('배분할 건수를 입력하세요'); return; }
+  const {data,error}=await sb.rpc('lead_distribute',{p_users:users, p_pool:[...scopeIds()], p_pool_all:amAdmin(), p_batch:batch?parseInt(batch):null, p_count:n});
+  if(error){ toast('배분 실패: '+dbErrMsg(error), 6000); return; }
+  closeModal(); toast(`${wonS(data||0)}건을 ${users.length}명에게 배분했습니다`, 3500); renderLeads();
+}
+
+/* ---- 선택한 디비: 담당자 변경 · 삭제 (관리자) ---- */
+function ldBulkAssign(){
+  if(!isMgr()||!ldSel.size) return;
+  openModal(`
+  <div class="modal-h"><h3>담당자 변경 · ${ldSel.size}건</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div class="field"><label>새 담당자</label><select id="ld_newowner"><option value="">미배정으로 되돌리기</option>${ldStaff().map(u=>`<option value="${u.id}">${esc(u.name)} (${roleName(u.role)})</option>`).join('')}</select></div>
+    <div style="font-size:12px;color:var(--muted)">통화 이력과 상태는 그대로 유지됩니다.</div>
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="ldBulkAssignSave()">변경</button></div>`);
+}
+async function ldBulkAssignSave(){
+  if(!isMgr()||!ldSel.size) return;
+  const v=document.getElementById('ld_newowner').value, uid=v?parseInt(v):null;
+  if(uid && !inScope(uid)){ toast('내 조회 범위의 직원만 지정할 수 있습니다'); return; }
+  const ids=[...ldSel];
+  const {error}=await sb.from('leads').update({assigneeId:uid, assignedAt:uid?new Date().toISOString():null}).in('id', ids);
+  if(error){ toast('변경 실패: '+dbErrMsg(error), 6000); return; }
+  closeModal(); toast(`${ids.length}건의 담당자를 변경했습니다`); renderLeads();
+}
+async function ldBulkDelete(){
+  if(!isMgr()||!ldSel.size) return;
+  const ids=ldData.rows.filter(l=>ldSel.has(l.id)&&!(l.callCount>0)).map(l=>l.id), skip=ldSel.size-ids.length;
+  if(!ids.length){ toast('통화 기록이 있는 디비는 삭제할 수 없습니다'); return; }
+  if(!confirm(`선택한 디비 ${ids.length}건을 삭제할까요?${skip?`\n(통화 기록이 있는 ${skip}건은 삭제하지 않습니다)`:''}`)) return;
+  const {error}=await sb.from('leads').delete().in('id', ids).eq('callCount',0);
+  if(error){ toast('삭제 실패: '+dbErrMsg(error), 6000); return; }
+  toast(`${ids.length}건을 삭제했습니다${skip?` (통화 기록 있는 ${skip}건 제외)`:''}`, 3500); renderLeads();
+}
+async function ldBatchDelete(){
+  if(!isMgr()||!ldBatch) return;
+  const b=ldBatches.find(x=>String(x.id)===String(ldBatch)); if(!b) return;
+  if(!confirm(`"${b.name}" 묶음에서 아직 통화하지 않은 디비를 모두 삭제할까요?\n통화 기록이 있는 디비는 남습니다.`)) return;
+  const {error}=await sb.from('leads').delete().eq('batchId',b.id).eq('callCount',0);
+  if(error){ toast('삭제 실패: '+dbErrMsg(error), 6000); return; }
+  let left=null;
+  try{ const r=await sb.from('leads').select('id',{count:'exact',head:true}).eq('batchId',b.id); if(!r.error) left=r.count; }catch(e){}
+  if(left===0){ try{ await dbDel('lead_batches',b.id); }catch(e){} ldBatch=''; }
+  else if(typeof left==='number'){ try{ await dbUpd('lead_batches',b.id,{total:left}); }catch(e){} }
+  ldPage=0; toast(left?`미통화 건을 삭제했습니다 (통화 기록 있는 ${wonS(left)}건은 남김)`:'묶음을 삭제했습니다', 3500); renderLeads();
 }
 
 /* ============================================================
