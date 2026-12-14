@@ -293,6 +293,74 @@ tr.selected{background:var(--primary-soft)!important}
 .ld-prog-bar div{height:100%;background:var(--primary);border-radius:99px;transition:width .25s}
 .ld-prog-bar div.done{background:var(--green)}
 .ld-rct{font-size:11px;color:var(--primary);font-weight:700;white-space:nowrap}
+.bd-card .card-h{gap:12px}
+.bd-upd{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);white-space:nowrap}
+.bd-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line)}
+.bd-tile{padding:14px 18px;border-right:1px solid var(--line);white-space:nowrap;min-width:0}
+.bd-tile:last-child{border-right:0}
+.bd-tile span{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-bottom:2px}
+.bd-tile b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}
+.bd-tile b small{font-size:13px;font-weight:600;color:var(--muted)}
+.bd-tile em{display:block;font-style:normal;font-size:12px;font-weight:600;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis}
+.bd-tile.good b{color:var(--green)}
+.bd-tile.bad em{color:var(--stamp);font-weight:700}
+.bd-tile .goal-bar,.bd-m .goal-bar{height:6px;background:#E9ECF2;margin-top:6px}
+.bd-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr);gap:20px;padding:18px 20px}
+.bd-sec{min-width:0}
+.bd-sec h4{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--muted);margin-bottom:8px;white-space:nowrap}
+.bd-sec h4 span:last-child{font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.bd-res{display:flex;height:10px;border-radius:99px;overflow:hidden;background:#EEF0F4}
+.bd-res div{height:100%}
+.bd-leg{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--muted)}
+.bd-leg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.bd-leg b{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.bd-hours{display:flex;align-items:flex-end;gap:4px;height:70px}
+.bd-hours>div{flex:1;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;height:100%;gap:3px;min-width:0}
+.bd-hours>div i{display:block;background:var(--primary);border-radius:3px 3px 0 0;opacity:.85}
+.bd-hours>div i.z{background:#E3E6EC}
+.bd-hours>div span{font-size:10px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.bd-hours.sm{height:26px;gap:2px;margin-top:10px}
+.bd-list{border:1px solid var(--line);border-radius:10px;max-height:236px;overflow-y:auto}
+.bd-list>div{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap;cursor:pointer;min-width:0}
+.bd-list>div:hover{background:#FAFBF8}
+.bd-list>div:last-child{border-bottom:0}
+.bd-list b{overflow:hidden;text-overflow:ellipsis;max-width:46%;flex-shrink:1}
+.bd-list .lds{flex-shrink:0}
+.bd-list .t{flex-shrink:0;font-variant-numeric:tabular-nums;font-weight:700;color:var(--primary);font-size:12px}
+.bd-list .t.late{color:var(--stamp)}
+.bd-list .c{color:var(--muted);overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0;font-size:12px}
+.bd-empty{font-size:13px;color:var(--muted);padding:16px 12px;border:1px dashed var(--line);border-radius:10px;text-align:center;white-space:normal}
+.bd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:12px;padding:16px 20px}
+.bd-m{border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;background:#fff;min-width:0;transition:border-color .15s,box-shadow .15s}
+.bd-m:hover{border-color:var(--primary);box-shadow:0 4px 14px rgba(23,34,59,.08)}
+.bd-m.idle{border-color:#F1CF8E;background:#FFFDF8}
+.bd-m-h{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;min-width:0}
+.bd-m-h>b{font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bd-m-h .dchip,.bd-m-h .status-pill{font-size:11px;padding:2px 8px;flex-shrink:0}
+.bd-role{color:var(--muted);flex-shrink:0}
+.bd-rep{margin-left:auto;font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--amber-soft);color:var(--amber);flex-shrink:0}
+.bd-rep.ok{background:var(--green-soft);color:var(--green)}
+.bd-m-calls{display:flex;align-items:baseline;gap:6px;margin-top:10px;white-space:nowrap}
+.bd-m-calls b{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.bd-m-calls span{font-size:13px;color:var(--muted);font-weight:600}
+.bd-m-calls em{margin-left:auto;font-style:normal;font-weight:800;font-size:14px;color:var(--primary)}
+.bd-m-calls em.done{color:var(--green)}
+.bd-m-st{display:flex;gap:4px 12px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+.bd-m-st b{color:var(--text);font-weight:800;font-variant-numeric:tabular-nums}
+.bd-m-st i{font-style:normal;color:var(--stamp);font-weight:700}
+.bd-m-f{display:flex;gap:4px 10px;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.bd-m-f i{font-style:normal;color:var(--amber);font-weight:700;margin-left:auto}
+.bd-fill{font-size:12px;margin-left:8px}
+.rep-nums .field label{white-space:normal}
+@media(max-width:640px){.rep-nums{grid-template-columns:1fr;gap:0}#content .card-h{flex-wrap:wrap;row-gap:8px}#content .card-h>div{flex-wrap:wrap;white-space:normal}}
+.rep-auto.bd-rv{background:var(--primary-soft)}
+.rep-auto.bd-rv span{color:var(--primary)}
+#rvBoard{margin-bottom:16px}
+#rvBoard .rep-auto{margin-bottom:10px}
+#rvBoard:empty{display:none}
+@media(max-width:1100px){.bd-body{grid-template-columns:1fr}}
+@media(max-width:900px){.bd-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.bd-tile:nth-child(3){border-right:0}.bd-tile:nth-child(-n+3){border-bottom:1px solid var(--line)}.bd-card .card-h{flex-wrap:wrap}}
+@media(max-width:640px){.bd-upd{flex-wrap:wrap;white-space:normal}.bd-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.bd-tile{border-bottom:1px solid var(--line)}.bd-tile:nth-child(3){border-right:1px solid var(--line)}.bd-tile:nth-child(2n){border-right:0}.bd-tile:nth-last-child(-n+2){border-bottom:0}.bd-tile{padding:12px 14px}.bd-grid{padding:12px}.bd-body{padding:14px}}
 .ld-rct.late{color:var(--stamp)}
 .ld-ngt{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:6px;white-space:nowrap}
 .ld-ngt.wait{background:var(--amber-soft);color:var(--amber)}
@@ -926,7 +994,7 @@ function logout(){
   currentUser=null; clearSession();
   attRows=[]; attTouch(); attSelUser=null; attMonth=null; attDay=null; attCfg=null; attNet=null;
   repRows=[]; repTab='daily'; repDay=null; repWeek=null; repMineDay=null; repLogged=null;
-  ldTab='list'; ldStatus=null; ldUser='all'; ldBatch=''; ldQ=''; ldPage=0; ldSel=new Set(); ldData={counts:{},total:0,rows:[]}; ldBatches=[]; ldFeedDay=null; ldFeedUser='all'; ldCur=null; ldDraft=null; ldProg={}; ldRcStop(); ldFillReset();
+  ldTab='list'; ldStatus=null; ldUser='all'; ldBatch=''; ldQ=''; ldPage=0; ldSel=new Set(); ldData={counts:{},total:0,rows:[]}; ldBatches=[]; ldFeedDay=null; ldFeedUser='all'; ldCur=null; ldDraft=null; ldProg={}; ldRcStop(); ldFillReset(); bdReset();
   document.getElementById('appView').style.display='none';
   document.getElementById('loginView').style.display='flex';
   document.getElementById('loginId').value=''; document.getElementById('loginPw').value='';
@@ -3903,7 +3971,7 @@ async function renderReports(){
   el.innerHTML='<div class="card"><div class="empty">업무 보고를 불러오는 중...</div></div>';
   if(repTab==='daily') await repLoad(repDay, repDay);
   else await repLoad(repWeek, addDays(repWeek,6));
-  await Promise.all([repMyGoalRefresh(), repLoadLogged()]);
+  await Promise.all([repMyGoalRefresh(), repLoadLogged(), bdLoadForReports()]);
   if(currentPage!=='reports') return;
   if(!repReady){ el.innerHTML=`<div class="card"><div class="card-b">${repSetupNote()}</div></div>`; return; }
   drawReports();
@@ -3935,28 +4003,30 @@ function drawReports(){
       <button class="mini-btn blue" onclick="repThisWeek()">이번 주</button>
     </div>`}
   </div>
-  ${repTab==='daily' ? repDailyMine()+(isMgr()?repDailyTeam():'') : repWeeklyMine()+(isMgr()?repWeeklyTeam():'')}`;
+  ${repTab==='daily' ? (isMgr()?bdTeamHtml():'')+bdMineHtml()+repDailyMine()+(isMgr()?repDailyTeam():'') : repWeeklyMine()+(isMgr()?repWeeklyTeam():'')}`;
 }
 
 /* 일간: 내 보고 작성 */
 function repDailyMine(){
   const me=currentUser; if(me.role==='admin') return '';
   const ds=repDay, r=repOf(me.id,'daily',ds), st=repOrderStat(me.id,ds,ds);
-  const logged=repLogged||0;                       // 콜 DB에 기록한 건수
+  const pf=bdPrefill(ds);                           // 콜 DB 기록 (현황판): 콜 · 통화 연결 · 가망
+  const logged=pf?pf.calls:(repLogged||0);         // 콜 DB에 기록한 건수
   const calls0 = r ? (r.calls||0) : logged;        // 아직 제출 전이면 기록 건수를 미리 채움
+  const hint = t => `<span style="font-weight:400;color:var(--muted)">(${t})</span>`;
   return `
   <div class="card" style="margin-bottom:16px">
     <div class="card-h"><h3>📝 내 일간 보고 · ${dayLabel(ds)}</h3><span>${repChip(r,'daily',ds)}</span></div>
     <div class="card-b" style="padding:18px 20px">
       <div class="rep-auto"><span>자동 집계</span><b>주문 ${st.count}건</b><b>매출 ${won(st.sales)}</b><b>신규 ${st.count-st.renew}건 · 연장 ${st.renew}건</b></div>
       <div class="rep-nums">
-        <div class="field"><label>콜 수${logged?` <span style="font-weight:400;color:var(--muted)">(콜 DB 기록 ${wonS(logged)}건)</span>`:''}</label><input type="number" min="0" id="r_calls" value="${r?r.calls||0:(logged||'')}" placeholder="0" oninput="repGoalLive()"></div>
-        <div class="field"><label>상담 수</label><input type="number" min="0" id="r_consults" value="${r?r.consults||0:''}" placeholder="0"></div>
-        <div class="field"><label>가망 고객 수</label><input type="number" min="0" id="r_leads" value="${r?r.leads||0:''}" placeholder="0"></div>
+        <div class="field"><label>콜 수${logged?' '+hint(`콜 DB 기록 ${wonS(logged)}건`):''}</label><input type="number" min="0" id="r_calls" value="${r?r.calls||0:(logged||'')}" placeholder="0" oninput="repGoalLive()"></div>
+        <div class="field"><label>상담 수${pf&&pf.consults?' '+hint(`콜 DB 통화 연결 ${wonS(pf.consults)}건`):''}</label><input type="number" min="0" id="r_consults" value="${r?r.consults||0:(pf&&pf.consults||'')}" placeholder="0"></div>
+        <div class="field"><label>가망 고객 수${pf&&pf.leads?' '+hint(`콜 DB 가망 ${wonS(pf.leads)}곳`):''}</label><input type="number" min="0" id="r_leads" value="${r?r.leads||0:(pf&&pf.leads||'')}" placeholder="0"></div>
       </div>
       ${goalBoxHtml(goalFor(me.id,ds), calls0, ds===attToday())}
-      <div class="field"><label>오늘 한 일 <span class="req">*</span></label><textarea id="r_done" rows="4" style="resize:vertical;line-height:1.7" placeholder="예: ○○식당 플레이스 상담, △△카페 연장 안내, 신규 콜 40건">${esc(r?.done||'')}</textarea></div>
-      <div class="field"><label>내일 계획</label><textarea id="r_plan" rows="3" style="resize:vertical;line-height:1.7">${esc(r?.plan||'')}</textarea></div>
+      <div class="field"><label>오늘 한 일 <span class="req">*</span>${bdFillBtn('done')}</label><textarea id="r_done" rows="4" style="resize:vertical;line-height:1.7" placeholder="예: ○○식당 플레이스 상담, △△카페 연장 안내, 신규 콜 40건">${esc(r?.done||'')}</textarea></div>
+      <div class="field"><label>내일 계획${ds===attToday()?bdFillBtn('plan'):''}</label><textarea id="r_plan" rows="3" style="resize:vertical;line-height:1.7">${esc(r?.plan||'')}</textarea></div>
       <div class="field"><label>특이사항 · 요청</label><textarea id="r_issue" rows="2" style="resize:vertical;line-height:1.7">${esc(r?.issue||'')}</textarea></div>
       ${repCommentHtml(r)}
       <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary" onclick="repSave('daily')">${r?'수정 저장':'제출'}</button></div>
@@ -4031,6 +4101,7 @@ function repWeeklyMine(){
   <div class="card" style="margin-bottom:16px">
     <div class="card-h"><h3>📅 내 주간 보고 · ${weekLabel(repWeek)}</h3><span>${repChip(r,'weekly',repWeek)}</span></div>
     <div class="card-b" style="padding:18px 20px">
+      ${bdWeekLine(me.id)}
       ${repWeekAutoHtml(me.id)}
       <div class="field"><label>이번 주 성과 · 리뷰 <span class="req">*</span></label><textarea id="r_done" rows="4" style="resize:vertical;line-height:1.7" placeholder="예: 신규 계약 3건(○○식당 외), 연장 5건 중 4건 완료, 미연장 1건 사유">${esc(r?.done||'')}</textarea></div>
       <div class="field"><label>다음 주 계획</label><textarea id="r_plan" rows="3" style="resize:vertical;line-height:1.7">${esc(r?.plan||'')}</textarea></div>
@@ -4092,10 +4163,12 @@ function repView(uid, type, date){
   <div class="modal-h"><h3>${daily?'일간 보고':'주간 보고'} · ${esc(u.name)} · ${daily?dayLabel(date):weekLabel(date)}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:var(--muted)"><span>${roleName(u.role)}${orgLabel(u)?' · '+esc(orgLabel(u)):''}</span>${repChip(r,type,date)}</div>
+    ${bd.off?'':'<div id="rvBoard"></div>'}
     ${daily?`<div class="rep-auto"><span>자동 집계</span><b>주문 ${st.count}건</b><b>매출 ${won(st.sales)}</b><b>신규 ${st.count-st.renew}건 · 연장 ${st.renew}건</b></div>`:repWeekAutoHtml(uid)}
     ${body}${fb}
   </div>
   <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">닫기</button>${r&&canComment(u)?`<button class="btn btn-primary" onclick="repSaveComment(${r.id})">피드백 저장</button>`:''}</div>`, true);
+  bdRvLoad(uid, type, date);
 }
 async function repSaveComment(id){
   const r=repRows.find(x=>x.id===id); if(!r) return;
@@ -4615,6 +4688,7 @@ async function ldSaveCall(next){
   else toast(`${l.name||l.phone} · ${s}${recallTime?' '+dayLabel(recallDate)+' '+recallTime:''} 기록했습니다`, recallTime?3000:0);
   ldRcLoad();
   ldNgDone(l.id);
+  if(currentPage==='reports') bdRefresh();   // 업무 보고 화면에서 열었으면 현황판 갱신
   const curId=l.id;
   if(ldTab==='list') await ldLoad(); else await ldLoadFeed();
   if(currentPage==='leads') drawLeads();
@@ -4716,6 +4790,7 @@ function ldRcTick(noLoad){
   const day=attToday();
   if(ldFill.day && ldFill.day!==day) ldFillMeAndShow();
   if(!ldNg.off && Math.abs(Date.now()-ldNg.at)>=60000) ldNgLoad();   // 관리자 재알림: 1분마다 확인
+  try{ bdTick(); }catch(e){}                                          // 업무현황판: 1분마다 갱신
   if(!noLoad && !ldRc.off && (ldRc.day!==day || Date.now()-ldRc.loadedAt>180000)){ ldRcLoad(); return; }
   if(ldRc.day===day) ldRc.rows.forEach(r=>{
     const st=rcStage(r);
@@ -5246,6 +5321,285 @@ async function ldBatchDelete(){
   ldPage=0; toast(left?`미통화 건을 삭제했습니다 (통화 기록 있는 ${wonS(left)}건은 남김)`:'묶음을 삭제했습니다', 3500); renderLeads();
 }
 
+/* ============================================================
+   업무현황판 — 업무 보고 ↔ 콜 DB 연동
+   · 팀원: 일간 보고 위에 "내 콜 현황" (콜 DB 기록 기준) + 보고 칸 자동 채움 + [콜 기록으로 채우기]
+   · 관리자: 일간 보고 탭 맨 위에 "팀 업무현황판" (직원별 근태 · 콜 · 결과 · 재통화 · 남은 디비 · 보고 제출)
+   · 주간 보고: 그 주 콜 DB 기록 합계
+   · 오늘 날짜를 보고 있으면 1분마다 자동 갱신 (작성 중인 보고 칸은 건드리지 않음)
+============================================================ */
+const BD_IDLE=30;   // 근무 시간에 이 분 이상 콜이 없으면 표시
+const BD_COLOR={부재:'#E9A23B', 재통화:'#2D5BE3', 가망:'#4CB782', 거절:'#D9534A', 계약:'#126B45', 결번:'#A9AAA2'};   // 통화 결과 막대 색
+let bd={off:false, key:'', at:0, busy:false, stats:{}, att:{}, attOk:false, rows:[], recalls:[], wkKey:'', week:{}};
+function bdReset(){ bd={off:false, key:'', at:0, busy:false, stats:{}, att:{}, attOk:false, rows:[], recalls:[], wkKey:'', week:{}}; }
+const bdSt = (s,k) => (s && s.st && +s.st[k]) || 0;
+const bdConn = s => s ? Math.max(0, (s.total||0) - bdSt(s,'부재') - bdSt(s,'결번')) : 0;   // 통화 연결 = 부재·결번 제외
+const bdMine = () => !!currentUser && currentUser.role!=='admin';
+const bdOn = ds => !bd.off && bd.key===ds;
+
+/* ---- 불러오기 ---- */
+async function bdFetch(uids, from, to){
+  if(!uids.length) return {};
+  const {data,error}=await sb.rpc('lead_board',{p_users:uids, p_from:from, p_to:to});
+  if(error){ if(ldSchemaErr(error)) bd.off=true; return null; }
+  const m={}; (data||[]).forEach(x=>{ m[x.userId]=x; });
+  return m;
+}
+const bdUids = () => { const me=currentUser, ids=isMgr()?repStaff().map(u=>u.id):[]; if(bdMine()) ids.push(me.id); return [...new Set(ids)]; };
+async function bdLoadDay(ds){
+  if(bd.off || !sb || !currentUser || bd.busy) return;
+  bd.busy=true;
+  const me=currentUser;
+  try{
+    const jobs=[bdFetch(bdUids(), ds, ds)];
+    if(bdMine()){
+      jobs.push(sb.rpc('lead_call_feed',{p_users:[me.id], p_date:ds, p_limit:3000}));
+      jobs.push(sb.from('leads').select('id,name,phone,status,recallDate,recallTime,lastComment,assigneeId').eq('assigneeId',me.id).eq('status','재통화'));
+    } else jobs.push(null, null);
+    jobs.push(isMgr() ? sb.from('attendance').select('*').eq('date',ds) : null);
+    const [stats, feed, rc, att]=await Promise.all(jobs);
+    if(currentUser!==me || !stats) return;
+    bd.stats=stats; bd.key=ds; bd.at=Date.now();
+    bd.rows = feed && !feed.error ? ((feed.data&&feed.data.rows)||[]) : [];
+    bd.recalls = rc && !rc.error ? (rc.data||[]) : [];
+    bd.att={}; bd.attOk=!!att && !att.error;
+    if(bd.attOk) (att.data||[]).forEach(r=>{ if(r.date===ds) bd.att[r.userId]=r; });
+  }catch(e){}
+  finally{ bd.busy=false; }
+}
+async function bdLoadWeek(ws){
+  if(bd.off || !sb || !currentUser) return;
+  try{
+    const m=await bdFetch(bdUids(), ws, addDays(ws,6));
+    if(m){ bd.week=m; bd.wkKey=ws; }
+  }catch(e){}
+}
+async function bdLoadForReports(){ if(repTab==='daily') await bdLoadDay(repDay); else await bdLoadWeek(repWeek); }
+/* 화면을 다시 그리지 않고 현황판만 갱신 (작성 중인 내용 보존) */
+async function bdRefresh(manual){
+  if(currentPage!=='reports' || repTab!=='daily') return;
+  const ds=repDay;
+  await bdLoadDay(ds);
+  if(currentPage!=='reports' || repTab!=='daily' || repDay!==ds) return;
+  const a=document.getElementById('bdMine'), b=document.getElementById('bdTeam');
+  if(a) a.outerHTML=bdMineHtml();
+  if(b) b.outerHTML=bdTeamHtml();
+  if(manual) toast('현황판을 새로 고쳤습니다');
+}
+function bdTick(){ // 1분마다 (재통화 알림 타이머에서 호출)
+  if(bd.off || currentPage!=='reports' || repTab!=='daily' || repDay!==attToday()) return;
+  if(Math.abs(Date.now()-bd.at)>=60000) bdRefresh();
+}
+
+/* ---- 계산 ---- */
+function bdLatest(){ // 그날 디비별 마지막 통화 결과
+  const seen=new Set(), out=[];
+  bd.rows.slice().sort((a,b)=>b.id-a.id).forEach(c=>{ if(!seen.has(c.leadId)){ seen.add(c.leadId); out.push(c); } });
+  return out;
+}
+const bdProspects = () => bdLatest().filter(c=>c.status==='가망');
+function bdRecallSplit(){
+  const today=attToday(), now=attNowHM(), out={late:[], today:[], later:[], none:[]};
+  bd.recalls.forEach(l=>{
+    if(!l.recallDate) out.none.push(l);
+    else if(l.recallDate<today || (l.recallDate===today && l.recallTime && l.recallTime<=now)) out.late.push(l);
+    else if(l.recallDate===today) out.today.push(l);
+    else out.later.push(l);
+  });
+  const key=l=>(l.recallDate||'9')+' '+(l.recallTime||'99:99');
+  Object.values(out).forEach(a=>a.sort((x,y)=>key(x).localeCompare(key(y))||x.id-y.id));
+  return out;
+}
+function bdLateOf(s){ // 오늘 기준: 지난 재통화 수 (이전 날짜 + 오늘 시각 지난 것)
+  const now=attNowHM();
+  return (s.recallOld||0) + (s.recallTimes||[]).filter(t=>t<=now).length;
+}
+function bdAgo(iso){
+  const m=Math.floor((Date.now()-new Date(iso).getTime())/60000);
+  if(m<1) return '방금';
+  if(m<60) return m+'분 전';
+  return Math.floor(m/60)+'시간'+(m%60?' '+(m%60)+'분':'')+' 전';
+}
+function bdIdle(s, a, isToday){ // 근무 중인데 콜이 끊긴 경우
+  if(!isToday || isWeekend(attToday())) return '';
+  const now=attNowHM();
+  if(now<WORK_START || now>=WORK_END) return '';
+  if(a && a.code!=='working') return '';
+  if(!s.total) return a && a.code==='working' && now>='10:30' ? '아직 콜 없음' : '';
+  const m=Math.floor((Date.now()-new Date(s.last).getTime())/60000);
+  if(m<BD_IDLE) return '';
+  return (m>=60 ? `${Math.floor(m/60)}시간${m%60?' '+(m%60)+'분':''}` : `${m}분`)+'째 콜 없음';
+}
+
+/* ---- 그리기 조각 ---- */
+function bdResultBar(s){
+  const total=s.total||0;
+  if(!total) return '<div class="bd-res"></div><div class="bd-leg"><span>아직 통화 기록이 없습니다</span></div>';
+  return `<div class="bd-res">${LD_RESULT.filter(k=>bdSt(s,k)).map(k=>`<div style="width:${bdSt(s,k)/total*100}%;background:${BD_COLOR[k]||'#A9AAA2'}" title="${k} ${wonS(bdSt(s,k))}건"></div>`).join('')}</div>
+    <div class="bd-leg">${LD_RESULT.map(k=>`<span><i style="background:${BD_COLOR[k]||'#A9AAA2'}"></i>${k} <b>${wonS(bdSt(s,k))}</b></span>`).join('')}</div>`;
+}
+function bdHoursHtml(s, small){
+  const h=s.hours||{}, keys=Object.keys(h).map(Number);
+  const lo=Math.min(9, ...keys), hi=Math.max(20, ...keys), max=Math.max(1, ...Object.values(h).map(Number));
+  const list=[]; for(let i=lo;i<=hi;i++) list.push(i);
+  return `<div class="bd-hours${small?' sm':''}">${list.map(i=>{ const n=+h[i]||0; return `<div title="${i}시 ${wonS(n)}건"><i class="${n?'':'z'}" style="height:${n?Math.max(8,Math.round(n/max*100)):4}%"></i>${small?'':`<span>${i}</span>`}</div>`; }).join('')}</div>`;
+}
+const bdTile = (label, val, sub, cls, extra) => `<div class="bd-tile ${cls||''}"><span>${label}</span><b>${val}</b>${sub?`<em>${sub}</em>`:''}${extra||''}</div>`;
+function bdListRow(onclick, t, tcls, name, cmt, chip){
+  return `<div onclick="${onclick}">${t?`<span class="t ${tcls||''}">${t}</span>`:''}${chip||''}<b>${esc(name)||'(상호 없음)'}</b><span class="c" title="${esc(cmt||'')}">${esc(cmt||'')}</span></div>`;
+}
+
+/* ---- 팀원: 내 콜 현황 ---- */
+function bdMineShow(ds){
+  if(!bdMine() || !bdOn(ds)) return false;
+  const s=bd.stats[currentUser.id]; if(!s) return false;
+  return currentUser.role==='member' || s.total>0 || s.waiting>0 || s.recallAll>0 || goalOfUser(userOf(currentUser.id)||currentUser)>0;
+}
+function bdMineHtml(){
+  const me=currentUser, ds=repDay;
+  if(!bdMineShow(ds)) return '<div id="bdMine"></div>';
+  const today=attToday(), isToday=ds===today, s=bd.stats[me.id];
+  const goal=isWeekend(ds)?0:goalFor(me.id,ds), total=s.total||0, conn=bdConn(s), pct=goalPct(total,goal);
+  const rc=bdRecallSplit(), latest=bdLatest(), won_=latest.filter(c=>c.status==='계약'), pro=latest.filter(c=>c.status==='가망');
+  const k=kst(new Date(bd.at).toISOString());
+  const tiles=[
+    bdTile('콜', `${wonS(total)}${goal?`<small> / ${wonS(goal)}</small>`:''}`, goal?`${pct}%${total>=goal?' 달성':''}`:'', goal&&total>=goal?'good':'',
+      goal?`<div class="goal-bar"><div class="${total>=goal?'done':''}" style="width:${Math.min(100,pct)}%"></div></div>`:''),
+    bdTile('통화 연결', wonS(conn), total?`${Math.round(conn/total*100)}% · 부재·결번 제외`:'부재·결번 제외'),
+    bdTile('가망', wonS(bdSt(s,'가망')), pro.length?`디비 ${wonS(pro.length)}곳`:'', bdSt(s,'가망')?'good':''),
+    bdTile('계약', wonS(bdSt(s,'계약')), '', bdSt(s,'계약')?'good':''),
+  ];
+  if(isToday){
+    tiles.push(bdTile('재통화 예약', wonS(rc.late.length+rc.today.length), rc.late.length?`지남 ${wonS(rc.late.length)}건`:(rc.later.length?`이후 ${wonS(rc.later.length)}건`:'오늘'), rc.late.length?'bad':''));
+    tiles.push(bdTile('남은 대기 디비', wonS(s.waiting||0), s.refill?`오늘 이월 ${wonS(s.refill.carried)} + 신규 ${wonS(s.refill.added)}`:''));
+  } else {
+    tiles.push(bdTile('재통화로 잡은 건', wonS(bdSt(s,'재통화'))));
+    tiles.push(bdTile('통화한 디비', wonS(s.leads||0), '같은 디비 여러 번은 1곳'));
+  }
+  const recallList=[...rc.late, ...rc.today];
+  return `<div class="card bd-card" id="bdMine" style="margin-bottom:16px">
+    <div class="card-h"><h3>📊 내 콜 현황 · ${dayLabel(ds)}</h3><span class="bd-upd">콜 DB 기준 · ${k?k.hm:''} 갱신<button class="mini-btn" onclick="bdRefresh(true)">새로고침</button><button class="mini-btn blue" onclick="go('leads')">콜 DB 열기</button></span></div>
+    <div class="bd-tiles">${tiles.join('')}</div>
+    <div class="bd-body">
+      <div class="bd-sec"><h4><span>통화 결과</span><span>${s.first?`첫 콜 ${kst(s.first).hm} · 마지막 콜 ${kst(s.last).hm}${isToday?` (${bdAgo(s.last)})`:''}`:''}</span></h4>
+        ${bdResultBar(s)}
+        <h4 style="margin-top:16px"><span>시간대별 콜</span></h4>${bdHoursHtml(s)}
+      </div>
+      <div class="bd-sec"><h4><span>${isToday?'오늘':dayLabel(ds)} 가망 · 계약</span><span>${wonS(won_.length+pro.length)}곳</span></h4>
+        ${won_.length+pro.length?`<div class="bd-list" id="bdProList">${won_.concat(pro).map(c=>bdListRow(`ldOpen(${c.leadId})`, kst(c.calledAt).hm, '', c.name, c.comment, ldChip(c.status))).join('')}</div>`:'<div class="bd-empty">가망 · 계약으로 기록한 디비가 없습니다</div>'}
+      </div>
+      <div class="bd-sec"><h4><span>${isToday?'오늘 할 재통화':'재통화 예약 (현재)'}</span><span>${wonS(recallList.length)}건</span></h4>
+        ${recallList.length?`<div class="bd-list" id="bdRecallList">${recallList.map(l=>{ const late=rc.late.includes(l); return bdListRow(`ldOpen(${l.id})`, (l.recallDate!==today?dayLabel(l.recallDate)+' ':'')+(l.recallTime||'시간 미정'), late?'late':'', l.name, l.lastComment); }).join('')}</div>`:`<div class="bd-empty">${rc.later.length?`오늘 할 재통화는 없습니다 · 이후 예약 ${wonS(rc.later.length)}건`:'재통화 예약이 없습니다'}</div>`}
+      </div>
+    </div>
+  </div>`;
+}
+/* 일간 보고 칸 미리 채움 값 (제출 전에만 사용) */
+function bdPrefill(ds){
+  if(!bdOn(ds) || !bdMine()) return null;
+  const s=bd.stats[currentUser.id]; if(!s) return null;
+  return {calls:s.total||0, consults:bdConn(s), leads:bdProspects().length || bdSt(s,'가망')};
+}
+/* [콜 기록으로 채우기] */
+function bdDoneText(){
+  const me=currentUser, ds=repDay, s=bd.stats[me.id]||{}, goal=isWeekend(ds)?0:goalFor(me.id,ds), total=s.total||0;
+  const lines=[`[콜 DB] 콜 ${wonS(total)}건${goal?` / 목표 ${wonS(goal)}건 (${goalPct(total,goal)}%)`:''} · 통화 연결 ${wonS(bdConn(s))}건`];
+  const res=LD_RESULT.filter(k=>bdSt(s,k)).map(k=>`${k} ${wonS(bdSt(s,k))}`);
+  if(res.length) lines.push('결과: '+res.join(' · '));
+  const latest=bdLatest(), fmt=list=>list.slice(0,10).map(c=>`${c.name||'(상호 없음)'}${c.comment?`(${c.comment.slice(0,30)})`:''}`).join(', ')+(list.length>10?` 외 ${list.length-10}곳`:'');
+  const con=latest.filter(c=>c.status==='계약'), pro=latest.filter(c=>c.status==='가망');
+  if(con.length) lines.push(`계약 ${con.length}곳: ${fmt(con)}`);
+  if(pro.length) lines.push(`가망 ${pro.length}곳: ${fmt(pro)}`);
+  return lines.join('\n');
+}
+function bdPlanText(){
+  const s=bd.stats[currentUser.id]||{}, rc=bdRecallSplit(), all=[...rc.late, ...rc.today, ...rc.later];
+  const lines=[];
+  if(all.length) lines.push(`[콜 DB] 재통화 ${all.length}건: `+all.slice(0,10).map(l=>`${l.name||'(상호 없음)'} ${dayLabel(l.recallDate)}${l.recallTime?' '+l.recallTime:''}`).join(', ')+(all.length>10?` 외 ${all.length-10}건`:''));
+  if(rc.none.length) lines.push(`재통화 (날짜 미정) ${rc.none.length}건`);
+  lines.push(`남은 대기 디비 ${wonS(s.waiting||0)}건`);
+  return lines.join('\n');
+}
+function bdFillText(kind){
+  const el=document.getElementById(kind==='plan'?'r_plan':'r_done'); if(!el) return;
+  if(!bdOn(repDay)){ toast('콜 DB 기록을 불러오지 못했습니다'); return; }
+  const text=kind==='plan'?bdPlanText():bdDoneText();
+  el.value = el.value.trim() ? el.value.replace(/\s+$/,'')+'\n\n'+text : text;
+  el.focus();
+  toast('콜 기록으로 채웠습니다 · 필요한 내용을 덧붙여 주세요', 3000);
+}
+const bdFillBtn = kind => bdOn(repDay)&&bdMine()&&bd.stats[currentUser.id] ? ` <button type="button" class="link bd-fill" onclick="bdFillText('${kind}')">콜 기록으로 채우기</button>` : '';
+
+/* ---- 관리자: 팀 업무현황판 ---- */
+function bdTeamHtml(){
+  const ds=repDay;
+  if(!isMgr() || !bdOn(ds)) return '<div id="bdTeam"></div>';
+  const today=attToday(), isToday=ds===today, staff=repStaff();
+  if(!staff.length) return '<div id="bdTeam"></div>';
+  const S=u=>bd.stats[u.id]||{total:0, st:{}, hours:{}};
+  const gOf=u=>isWeekend(ds)?0:goalFor(u.id,ds);
+  const sum=f=>staff.reduce((a,u)=>a+f(u),0);
+  const total=sum(u=>S(u).total||0), goal=sum(gOf), sub=staff.filter(u=>repOf(u.id,'daily',ds)).length;
+  const working = bd.attOk ? staff.filter(u=>attStatus(bd.att[u.id]||null, ds).code==='working').length : null;
+  const k=kst(new Date(bd.at).toISOString());
+  return `<div class="card bd-card" id="bdTeam" style="margin-bottom:16px">
+    <div class="card-h"><h3>📊 팀 업무현황판 · ${dayLabel(ds)}</h3><span class="bd-upd">${esc(scopeLabel())} · 콜 DB 기준 · ${k?k.hm:''} 갱신${isToday?' (1분마다 자동)':''}<button class="mini-btn" onclick="bdRefresh(true)">새로고침</button></span></div>
+    <div class="bd-tiles">
+      ${isToday&&working!==null?bdTile('근무 중', `${wonS(working)}<small> / ${wonS(staff.length)}명</small>`):bdTile('대상', `${wonS(staff.length)}<small>명</small>`)}
+      ${bdTile('팀 콜', `${wonS(total)}${goal?`<small> / ${wonS(goal)}</small>`:''}`, goal?`${goalPct(total,goal)}%`:'', goal&&total>=goal?'good':'', goal?`<div class="goal-bar"><div class="${total>=goal?'done':''}" style="width:${Math.min(100,goalPct(total,goal))}%"></div></div>`:'')}
+      ${bdTile('통화 연결', wonS(sum(u=>bdConn(S(u)))), total?`${Math.round(sum(u=>bdConn(S(u)))/total*100)}%`:'')}
+      ${bdTile('가망', wonS(sum(u=>bdSt(S(u),'가망'))), '', sum(u=>bdSt(S(u),'가망'))?'good':'')}
+      ${bdTile('계약', wonS(sum(u=>bdSt(S(u),'계약'))), '', sum(u=>bdSt(S(u),'계약'))?'good':'')}
+      ${bdTile('일간 보고', `${wonS(sub)}<small> / ${wonS(staff.length)}명</small>`, sub<staff.length?`미제출 ${wonS(staff.length-sub)}명`:'모두 제출', sub<staff.length&&ds<today&&!isWeekend(ds)?'bad':'')}
+    </div>
+    <div class="bd-grid" id="bdGrid">${staff.map(u=>bdMemberCard(u, S(u), gOf(u))).join('')}</div>
+  </div>`;
+}
+function bdMemberCard(u, s, goal){
+  const ds=repDay, isToday=ds===attToday(), total=s.total||0, pct=goalPct(total,goal);
+  const ar=bd.att[u.id]||null, a=bd.attOk?attStatus(ar, ds):null, r=repOf(u.id,'daily',ds);
+  const late=isToday?bdLateOf(s):0, recall=isToday?(s.recallOld||0)+(s.recallToday||0):bdSt(s,'재통화'), idle=bdIdle(s, a, isToday);
+  return `<div class="bd-m${idle?' idle':''}" data-uid="${u.id}" onclick="bdOpenCalls(${u.id})" title="눌러서 ${esc(u.name)}의 콜 기록 보기">
+    <div class="bd-m-h"><b>${esc(u.name)}</b><span class="bd-role">${roleName(u.role)}</span>
+      ${a&&a.label?`<span class="${a.cls}">${esc(a.label)}${ar&&ar.inAt&&!ar.outAt?' '+kst(ar.inAt).hm:''}${ar&&ar.outAt?' '+kst(ar.outAt).hm:''}</span>`:''}
+      <button class="bd-rep ${r?'ok':''}" onclick="event.stopPropagation();repView(${u.id},'daily','${ds}')">${r?'보고 제출':'보고 미제출'}</button></div>
+    <div class="bd-m-calls"><b>${wonS(total)}</b>${goal?`<span>/ ${wonS(goal)}건</span><em class="${total>=goal?'done':''}">${pct}%</em>`:'<span>콜</span>'}</div>
+    ${goal?`<div class="goal-bar"><div class="${total>=goal?'done':''}" style="width:${Math.min(100,pct)}%"></div></div>`:''}
+    <div class="bd-m-st"><span>연결 <b>${wonS(bdConn(s))}</b></span><span>가망 <b>${wonS(bdSt(s,'가망'))}</b></span><span>계약 <b>${wonS(bdSt(s,'계약'))}</b></span><span>재통화 <b>${wonS(recall)}</b>${late?` <i>지남 ${wonS(late)}</i>`:''}</span></div>
+    ${bdHoursHtml(s, true)}
+    <div class="bd-m-f"><span>${s.last?`마지막 콜 ${kst(s.last).hm}${isToday?` · ${bdAgo(s.last)}`:''}`:'콜 기록 없음'}</span>${isToday?`<span>남은 대기 ${wonS(s.waiting||0)}</span>`:''}${idle?`<i>${idle}</i>`:''}</div>
+  </div>`;
+}
+function bdOpenCalls(uid){ // 그 직원의 그날 콜 기록 (콜 DB > 콜 기록)
+  if(!inScope(uid)) return;
+  ldTab='calls'; ldFeedUser=String(uid); ldFeedDay=repDay;
+  go('leads');
+}
+
+/* ---- 보고 보기 창 · 주간 보고 ---- */
+async function bdRvLoad(uid, type, date){
+  const box=document.getElementById('rvBoard'); if(!box || bd.off) return;
+  const from=date, to=type==='daily'?date:addDays(date,6);
+  let m, feed=null;
+  try{
+    [m, feed]=await Promise.all([bdFetch([uid], from, to), type==='daily'?sb.rpc('lead_call_feed',{p_users:[uid], p_date:date, p_limit:3000}):null]);
+  }catch(e){ return; }
+  const el=document.getElementById('rvBoard'); if(!el || !m) return;
+  const s=m[uid]||{total:0, st:{}};
+  let list='';
+  if(feed && !feed.error){
+    const seen=new Set(), latest=[];
+    ((feed.data&&feed.data.rows)||[]).slice().sort((a,b)=>b.id-a.id).forEach(c=>{ if(!seen.has(c.leadId)){ seen.add(c.leadId); latest.push(c); } });
+    const hot=latest.filter(c=>c.status==='계약').concat(latest.filter(c=>c.status==='가망'));
+    if(hot.length) list=`<div class="bd-list" style="margin-top:10px;max-height:180px">${hot.map(c=>`<div style="cursor:default">${ldChip(c.status)}<b>${esc(c.name)||'(상호 없음)'}</b><span class="c" title="${esc(c.comment||'')}">${esc(c.comment||'')}</span></div>`).join('')}</div>`;
+  }
+  el.innerHTML=`<div class="rep-auto bd-rv"><span>콜 DB 기록</span><b>콜 ${wonS(s.total||0)}건</b><b>통화 연결 ${wonS(bdConn(s))}건</b><b>가망 ${wonS(bdSt(s,'가망'))}</b><b>계약 ${wonS(bdSt(s,'계약'))}</b>${type==='daily'&&s.first?`<b style="font-weight:500;color:var(--muted)">${kst(s.first).hm} ~ ${kst(s.last).hm}</b>`:''}<button class="link" style="margin-left:auto" onclick="closeModal();${type==='daily'?`bdOpenCalls(${uid})`:`go('leads')`}">콜 기록 보기</button></div>${s.total?bdResultBar(s):''}${list}`;
+}
+function bdWeekLine(uid){
+  if(bd.off || bd.wkKey!==repWeek || !bd.week[uid]) return '';
+  const s=bd.week[uid];
+  return `<div class="rep-auto bd-rv" id="bdWeek"><span>콜 DB 기록</span><b>콜 ${wonS(s.total||0)}건</b><b>통화 연결 ${wonS(bdConn(s))}건</b><b>가망 ${wonS(bdSt(s,'가망'))}</b><b>계약 ${wonS(bdSt(s,'계약'))}</b><b>재통화 ${wonS(bdSt(s,'재통화'))}</b></div>`;
+}
 /* ============================================================
    계정 · 조직 관리 (팀관리자 이상)
    - 최고관리자: 본부·팀 생성, 모든 계정 관리, 정산율 지정
