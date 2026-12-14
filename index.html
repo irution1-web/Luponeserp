@@ -271,6 +271,11 @@ tr.selected{background:var(--primary-soft)!important}
 .ld-bulk{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--primary-soft);font-size:13px;color:var(--primary)}
 .ld-cmt{max-width:300px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
 .ld-cmt.wide{max-width:520px}
+.ld-name{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+.ld-pf{display:inline-block;padding:2px 9px;border-radius:6px;font-size:12px;font-weight:700;background:#F1EEFB;color:#5B3FC4;white-space:nowrap}
+.ld-fmt{display:flex;align-items:center;gap:12px;background:var(--primary-soft);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:13.5px;white-space:nowrap}
+.ld-fmt span{font-size:11px;font-weight:800;color:var(--primary)}
+.ld-fmt b{flex:1;font-weight:800}
 .ld-pager{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 16px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
 .ld-info{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px;margin-bottom:6px}
 .ld-info>b{color:var(--muted);font-size:13px;white-space:nowrap}
@@ -4170,8 +4175,10 @@ function ldSplit(text){ // 줄·칸으로 나누기 (엑셀 복사 = 탭, CSV = 
   const tab=lines.some(l=>l.includes('\t'));
   return lines.map(l=>(tab?l.split('\t'):csvLine(l)).map(c=>String(c==null?'':c).trim()));
 }
-const LD_HEAD={phone:/전화|연락처|번호|휴대폰|핸드폰|tel|phone|mobile/i, name:/상호|업체|가게|매장|회사|점포|이름|고객명|name/i,
-  category:/업종|업태|카테고리|분류|category/i, region:/지역|주소|소재지|위치|address|region/i};
+/* 기본 양식: 상호명 / 플랫폼 / 주소 / 번호 (제목 줄이 있으면 순서가 달라도 됨) */
+const LD_FORMAT=['상호명','플랫폼','주소','번호'];
+const LD_HEAD={phone:/전화|연락처|휴대폰|핸드폰|tel|phone|mobile|^\s*(대표\s*)?번호\s*$/i, name:/상호|업체|가게|매장|회사|점포|이름|고객명|name/i,
+  platform:/플랫폼|platform|채널|매체/i, category:/업종|업태|카테고리|분류|category/i, region:/주소|지역|소재지|위치|address|region/i};
 const isPhoneCell = c => /^[\d\s\-+().]{7,22}$/.test(c||'') && phoneOk(phoneKey(c)); // 번호만 적힌 칸
 const LD_PHONE_IN=/(?:\+?82[-\s]?)?0?\d{1,3}[-.\s)]{0,2}\d{3,4}[-.\s]?\d{4}/;
 function ldParse(grid){
@@ -4182,7 +4189,7 @@ function ldParse(grid){
   let map=null, start=0;
   if(first.some(c=>LD_HEAD.phone.test(c)||LD_HEAD.name.test(c)) && !first.some(isPhoneCell)){ // 첫 줄이 제목 줄
     map={}; res.header=true; start=1;
-    first.forEach((h,i)=>{ for(const k of ['phone','name','category','region']){ if(map[k]===undefined && LD_HEAD[k].test(h)){ map[k]=i; return; } } });
+    first.forEach((h,i)=>{ for(const k of ['phone','name','platform','category','region']){ if(map[k]===undefined && LD_HEAD[k].test(h)){ map[k]=i; return; } } });
   }
   const seen=new Set();
   for(let n=start;n<grid.length;n++){
@@ -4201,13 +4208,18 @@ function ldParse(grid){
     if(seen.has(key)){ res.dupInFile++; continue; }
     seen.add(key);
     const take=k=>{ if(map&&map[k]!==undefined&&!used.has(map[k])){ used.add(map[k]); return rest[map[k]]||''; } return ''; };
-    let name=take('name'); const category=take('category'), region=take('region');
-    if(!name && !(map&&map.name!==undefined)){ // 제목 줄이 없으면: 번호가 아닌 첫 칸을 상호로
-      const ni=rest.findIndex((c,i)=>!used.has(i)&&c);
+    let name=take('name'), platform=take('platform'), region=take('region'); const category=take('category');
+    if(!map){ // 제목 줄이 없으면 기본 양식 순서대로: 번호가 아닌 칸을 차례로 상호명 → 플랫폼 → 주소
+      const left=rest.map((c,i)=>i).filter(i=>!used.has(i)&&i!==pi);
+      const pick=()=>{ const i=left.shift(); if(i===undefined) return ''; used.add(i); return rest[i]||''; };
+      name=pick(); platform=pick(); region=pick();
+    }
+    if(map && map.name===undefined && !name){ // 제목 줄에 상호 칸이 없으면: 남은 첫 칸을 상호로
+      const ni=rest.findIndex((c,i)=>!used.has(i)&&i!==pi&&c);
       if(ni>=0){ name=rest[ni]; used.add(ni); }
     }
     const extra=rest.map((c,i)=>({c,i})).filter(x=>!used.has(x.i)&&x.c).map(x=>(res.header&&first[x.i]?first[x.i]+': ':'')+x.c);
-    res.rows.push({name:name.slice(0,120), phone:fmtPhone(key), phoneKey:key, category:category.slice(0,60), region:region.slice(0,120), info:extra.join(' / ').slice(0,500)});
+    res.rows.push({name:name.slice(0,120), platform:platform.slice(0,40), region:region.slice(0,160), phone:fmtPhone(key), phoneKey:key, category:category.slice(0,60), info:extra.join(' / ').slice(0,500)});
   }
   return res;
 }
@@ -4311,7 +4323,7 @@ function ldListHtml(){
         <option value="">묶음 전체</option>
         ${ldBatches.map(b=>`<option value="${b.id}" ${String(ldBatch)===String(b.id)?'selected':''}>${esc(b.name)} (${wonS(b.total||0)}건)</option>`).join('')}
       </select>`:''}
-      <input id="ldQ" value="${esc(ldQ)}" placeholder="상호 · 전화번호 · 업종 · 지역 검색" onkeydown="if(event.key==='Enter') ldSearch()">
+      <input id="ldQ" value="${esc(ldQ)}" placeholder="상호 · 플랫폼 · 주소 · 전화번호 검색" onkeydown="if(event.key==='Enter') ldSearch()">
       <button class="btn btn-ghost" onclick="ldSearch()">검색</button>
       ${mgr&&ldBatch?`<button class="btn btn-ghost" style="color:var(--stamp);margin-left:auto" onclick="ldBatchDelete()">이 묶음의 미통화 건 삭제</button>`:''}
     </div>
@@ -4327,13 +4339,14 @@ function ldListHtml(){
     <div style="overflow-x:auto">
     ${rows.length?`<table id="ldTable"><thead><tr>
       ${mgr?'<th style="width:36px"><input type="checkbox" id="ldAll" onclick="ldToggleAll(this.checked)" style="width:16px;height:16px"></th>':''}
-      <th>상호</th><th>전화번호</th><th>상태</th>${mgr?'<th>담당자</th>':''}<th class="num">콜</th><th>최근 통화</th><th>최근 코멘트</th>
+      <th>상호</th><th>플랫폼</th><th>전화번호</th><th>상태</th>${mgr?'<th>담당자</th>':''}<th class="num">콜</th><th>최근 통화</th><th>최근 코멘트</th>
     </tr></thead><tbody>
     ${rows.map(l=>{
       const k=l.lastCallAt?kst(l.lastCallAt):null;
       return `<tr style="cursor:pointer" onclick="ldOpen(${l.id})">
       ${mgr?`<td onclick="event.stopPropagation()"><input type="checkbox" class="ld-chk" value="${l.id}" onclick="ldToggle(${l.id},this.checked)" style="width:16px;height:16px"></td>`:''}
-      <td><b>${esc(l.name)||'<span style="color:var(--muted)">(상호 없음)</span>'}</b>${l.category||l.region?` <span style="font-size:11px;color:var(--muted)">${esc([l.category,l.region].filter(Boolean).join(' · '))}</span>`:''}</td>
+      <td class="ld-name"><b>${esc(l.name)||'<span style="color:var(--muted)">(상호 없음)</span>'}</b>${l.category||l.region?` <span style="font-size:11px;color:var(--muted)" title="${esc(l.region||'')}">${esc([l.category,l.region].filter(Boolean).join(' · '))}</span>`:''}</td>
+      <td>${l.platform?`<span class="ld-pf">${esc(l.platform)}</span>`:'<span style="color:var(--muted)">-</span>'}</td>
       <td class="att-t">${esc(l.phone)}</td>
       <td>${ldChip(l.status)}${l.status==='재통화'&&l.recallDate?` <span style="font-size:11px;color:var(--primary);font-weight:700">${dayLabel(l.recallDate)}</span>`:''}</td>
       ${mgr?`<td>${l.assigneeId?esc(userOf(l.assigneeId)?.name||'-'):'<span style="color:var(--amber);font-weight:600">미배정</span>'}</td>`:''}
@@ -4385,11 +4398,12 @@ function ldCallsHtml(){
   <div class="card">
     <div class="card-h"><h3>콜별 결과 · 코멘트</h3><span style="font-size:12px;color:var(--muted)">${f.total>f.rows.length?`최근 ${wonS(f.rows.length)}건만 표시 · `:''}행을 누르면 디비와 통화 이력을 볼 수 있습니다</span></div>
     <div style="overflow-x:auto">
-    ${f.rows.length?`<table id="ldFeedTable"><thead><tr><th>시각</th>${mgr?'<th>직원</th>':''}<th>상호</th><th>전화번호</th><th>결과</th><th>코멘트</th></tr></thead><tbody>
+    ${f.rows.length?`<table id="ldFeedTable"><thead><tr><th>시각</th>${mgr?'<th>직원</th>':''}<th>상호</th><th>플랫폼</th><th>전화번호</th><th>결과</th><th>코멘트</th></tr></thead><tbody>
     ${f.rows.map(c=>`<tr style="cursor:pointer" onclick="ldOpen(${c.leadId})">
       <td class="att-t">${kst(c.calledAt).hm}</td>
       ${mgr?`<td>${esc(userOf(c.userId)?.name||'-')}</td>`:''}
-      <td><b>${esc(c.name||'(삭제된 디비)')}</b>${c.category||c.region?` <span style="font-size:11px;color:var(--muted)">${esc([c.category,c.region].filter(Boolean).join(' · '))}</span>`:''}</td>
+      <td class="ld-name"><b>${esc(c.name||'(삭제된 디비)')}</b>${c.category||c.region?` <span style="font-size:11px;color:var(--muted)" title="${esc(c.region||'')}">${esc([c.category,c.region].filter(Boolean).join(' · '))}</span>`:''}</td>
+      <td>${c.platform?`<span class="ld-pf">${esc(c.platform)}</span>`:'<span style="color:var(--muted)">-</span>'}</td>
       <td class="att-t">${esc(c.phone||'')}</td>
       <td>${ldChip(c.status)}${c.status==='재통화'&&c.recallDate?` <span style="font-size:11px;color:var(--primary);font-weight:700">${dayLabel(c.recallDate)}</span>`:''}</td>
       <td class="ld-cmt wide" title="${esc(c.comment||'')}">${esc(c.comment||'')}</td>
@@ -4416,8 +4430,9 @@ function ldDrawModal(){
   <div class="modal-b">
     <div class="ld-info">
       <b>전화번호</b><span><a class="ld-tel" href="tel:${esc(l.phoneKey||'')}">${esc(l.phone)}</a></span>
+      ${l.platform?`<b>플랫폼</b><span><span class="ld-pf">${esc(l.platform)}</span></span>`:''}
+      ${l.region?`<b>주소</b><span style="white-space:normal">${esc(l.region)}</span>`:''}
       ${l.category?`<b>업종</b><span>${esc(l.category)}</span>`:''}
-      ${l.region?`<b>지역</b><span>${esc(l.region)}</span>`:''}
       ${l.info?`<b>기타</b><span style="white-space:normal">${esc(l.info)}</span>`:''}
       <b>담당자</b><span>${l.assigneeId?esc(userOf(l.assigneeId)?.name||'-'):'미배정'}</span>
     </div>
@@ -4471,12 +4486,13 @@ function ldUploadForm(){
   <div class="modal-h"><h3>디비 등록</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b" id="ldUpBody">
     <div class="field"><label>묶음 이름 <span class="req">*</span></label><input id="ld_bname" value="${parseInt(t.slice(5,7))}/${parseInt(t.slice(8))} 등록 디비" placeholder="예: 12월 강남 음식점"></div>
+    <div class="ld-fmt"><span>업로드 양식</span><b>${LD_FORMAT.join(' / ')}</b><button class="mini-btn blue" onclick="ldTemplate()">양식 받기</button></div>
     <div class="field"><label>디비 붙여넣기 <span style="font-weight:400;color:var(--muted)">(엑셀에서 복사해 그대로 붙여넣으세요)</span></label>
-      <textarea id="ld_paste" rows="8" style="line-height:1.6;white-space:pre;overflow:auto" placeholder="상호명	전화번호	업종	지역
-가나식당	02-123-4567	음식점	강남구
-다라카페	010-1111-2222	카페	서초구"></textarea></div>
+      <textarea id="ld_paste" rows="8" style="line-height:1.6;white-space:pre;overflow:auto" placeholder="상호명	플랫폼	주소	번호
+가나식당	네이버	서울 강남구 역삼동 1-1	02-123-4567
+다라상회	쿠팡	경기 성남시 분당구 2-2	010-1111-2222"></textarea></div>
     <div class="field" style="margin-bottom:6px"><label>또는 파일 선택 <span style="font-weight:400;color:var(--muted)">(.xlsx · .xls · .csv)</span></label><input type="file" id="ld_file" accept=".xlsx,.xls,.csv,.txt" onchange="ldReadFile(this)"></div>
-    <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:normal;word-break:keep-all">첫 줄에 제목(상호·전화번호·업종·지역)이 있으면 그에 맞춰 넣고, 없으면 전화번호 칸을 자동으로 찾습니다. 그 밖의 칸은 "기타"에 함께 저장됩니다.</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:normal;word-break:keep-all">제목 줄 없이 상호명 / 플랫폼 / 주소 / 번호 순서로 넣으면 됩니다. 첫 줄에 제목이 있으면 순서가 달라도 제목에 맞춰 넣고, 그 밖의 칸은 "기타"에 함께 저장됩니다.</div>
   </div>
   <div class="modal-f" id="ldUpFoot"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="ldCheckPaste()">확인</button></div>`, true);
 }
@@ -4523,8 +4539,8 @@ async function ldCheck(grid){
   document.getElementById('ldUpBody').innerHTML=`
     <div class="rep-auto" style="margin-bottom:12px"><span>인식 결과</span><b>${wonS(p.rows.length)}건</b>${p.noPhone?`<b style="color:var(--muted);font-weight:500">전화번호 없음 ${wonS(p.noPhone)}줄 제외</b>`:''}${p.dupInFile?`<b style="color:var(--muted);font-weight:500">목록 안 중복 ${wonS(p.dupInFile)}건 제외</b>`:''}</div>
     ${dup.size?`<label class="ld-opt" style="background:var(--amber-soft);color:var(--amber)"><input type="checkbox" id="ld_skipdup" checked onchange="ldDraftCount()"> 이미 등록된 번호 ${wonS(dup.size)}건은 빼고 등록</label>`:''}
-    <div style="overflow-x:auto;margin-bottom:14px"><table class="rep-week" id="ldPrev"><thead><tr><th>상호</th><th>전화번호</th><th>업종</th><th>지역</th><th>기타</th></tr></thead><tbody>
-    ${p.rows.slice(0,5).map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="att-t">${esc(r.phone)}${dup.has(r.phoneKey)?' <span class="dchip d-soon">중복</span>':''}</td><td>${esc(r.category)}</td><td>${esc(r.region)}</td><td class="ld-cmt">${esc(r.info)}</td></tr>`).join('')}
+    <div style="overflow-x:auto;margin-bottom:14px"><table class="rep-week" id="ldPrev"><thead><tr><th>상호명</th><th>플랫폼</th><th>주소</th><th>번호</th><th>기타</th></tr></thead><tbody>
+    ${p.rows.slice(0,5).map(r=>`<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.platform)}</td><td class="ld-cmt">${esc(r.region)}</td><td class="att-t">${esc(r.phone)}${dup.has(r.phoneKey)?' <span class="dchip d-soon">중복</span>':''}</td><td class="ld-cmt">${esc([r.category,r.info].filter(Boolean).join(' / '))}</td></tr>`).join('')}
     </tbody></table>${p.rows.length>5?`<div style="font-size:12px;color:var(--muted);padding:6px 12px">… 외 ${wonS(p.rows.length-5)}건</div>`:''}</div>
     <div class="rep-sub" style="margin-top:0">배정</div>
     <label class="ld-opt"><input type="radio" name="ld_mode" value="none" checked onchange="ldModeDraw()"> 나중에 배정 (미배정으로 등록)</label>
@@ -4562,7 +4578,12 @@ async function ldRegister(){
   try{
     for(let i=0;i<rows.length;i+=500){
       btn.textContent=`등록 중… ${wonS(done)} / ${wonS(rows.length)}`;
-      const {error}=await sb.from('leads').insert(rows.slice(i,i+500).map(r=>({...r, batchId:batch.id, createdBy:me.id})));
+      const chunk=rows.slice(i,i+500);
+      let {error}=await sb.from('leads').insert(chunk.map(r=>ldRow(r, batch.id)));
+      if(error && !ldNoPlatform && /platform/i.test(error.message||'') && ldSchemaErr(error)){ // 플랫폼 항목이 없는 DB: 기타에 넣어 다시 저장
+        ldNoPlatform=true;
+        ({error}=await sb.from('leads').insert(chunk.map(r=>ldRow(r, batch.id))));
+      }
       if(error) throw error;
       done+=Math.min(500, rows.length-i);
     }
@@ -4581,6 +4602,30 @@ async function ldRegister(){
   ldBatch=''; ldPage=0; if(ldUser!=='all') ldUser='all';
   toast(`디비 ${wonS(done)}건을 등록했습니다${assigned?` · ${users.length}명에게 배분 완료`:''}`, 3500);
   renderLeads();
+}
+
+let ldNoPlatform=false;
+function ldRow(r, batchId){ // 저장할 한 줄
+  const row={...r, batchId, createdBy:currentUser.id};
+  if(ldNoPlatform){ if(row.platform) row.info=['플랫폼: '+row.platform, row.info].filter(Boolean).join(' / ').slice(0,500); delete row.platform; }
+  return row;
+}
+/* 업로드 양식 파일 받기 (제목 줄만 있는 빈 양식) */
+function ldTemplate(){
+  const name='콜디비_업로드양식';
+  try{
+    if(typeof XLSX!=='undefined' && XLSX.utils && XLSX.writeFile){
+      const ws=XLSX.utils.aoa_to_sheet([LD_FORMAT]);
+      ws['!cols']=[{wch:24},{wch:14},{wch:44},{wch:18}];
+      const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, '디비');
+      XLSX.writeFile(wb, name+'.xlsx');
+    }else{ // 엑셀 라이브러리를 못 불러온 경우: CSV로
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob(['\uFEFF'+LD_FORMAT.join(',')+'\r\n'], {type:'text/csv;charset=utf-8'}));
+      a.download=name+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+    }
+    toast('양식을 받았습니다. 둘째 줄부터 디비를 채워 올려주세요', 3500);
+  }catch(e){ toast('양식을 만들지 못했습니다. 상호명 / 플랫폼 / 주소 / 번호 순서로 붙여넣어 주세요', 4000); }
 }
 
 /* ---- 미배정 디비 배분 (관리자) ---- */
