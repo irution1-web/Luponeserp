@@ -293,6 +293,9 @@ tr.selected{background:var(--primary-soft)!important}
 .ld-prog-bar div{height:100%;background:var(--primary);border-radius:99px;transition:width .25s}
 .ld-prog-bar div.done{background:var(--green)}
 .ld-rct{font-size:11px;color:var(--primary);font-weight:700;white-space:nowrap}
+.ld-fill{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;padding:11px 16px;background:var(--primary-soft);border-bottom:1px solid var(--line);font-size:13px;white-space:nowrap;border-radius:12px 12px 0 0}
+.ld-fill-t{font-size:11px;font-weight:800;color:var(--primary)}
+.ld-fill b{font-weight:800}
 .ld-rc{display:flex;align-items:center;gap:8px}
 .ld-rc input{flex:1 1 150px;min-width:0;max-width:190px}
 .ld-rc select{flex:0 1 auto;width:auto;min-width:0}
@@ -722,7 +725,7 @@ function remindKey(slot){ return `lufons_remind_${currentUser?.id}_${ymd(new Dat
 function remindDone(slot){ try{ return localStorage.getItem(remindKey(slot))==='1'; }catch(e){ return false; } }
 function markRemind(slot){ try{ localStorage.setItem(remindKey(slot),'1'); }catch(e){} }
 function startDeadlineReminder(){
-  try{ ldRcStart(); }catch(e){}
+  try{ ldRcStart(); ldFillStart(); }catch(e){}
   if(reminderTimer) clearInterval(reminderTimer);
   // 1) 그날 첫 로그인 알림
   if(!remindDone('login')){ markRemind('login'); showDeadlinePopup('오늘의 마감 확인'); }
@@ -910,7 +913,7 @@ function logout(){
   currentUser=null; clearSession();
   attRows=[]; attTouch(); attSelUser=null; attMonth=null; attDay=null; attCfg=null; attNet=null;
   repRows=[]; repTab='daily'; repDay=null; repWeek=null; repMineDay=null; repLogged=null;
-  ldTab='list'; ldStatus=null; ldUser='all'; ldBatch=''; ldQ=''; ldPage=0; ldSel=new Set(); ldData={counts:{},total:0,rows:[]}; ldBatches=[]; ldFeedDay=null; ldFeedUser='all'; ldCur=null; ldDraft=null; ldProg={}; ldRcStop();
+  ldTab='list'; ldStatus=null; ldUser='all'; ldBatch=''; ldQ=''; ldPage=0; ldSel=new Set(); ldData={counts:{},total:0,rows:[]}; ldBatches=[]; ldFeedDay=null; ldFeedUser='all'; ldCur=null; ldDraft=null; ldProg={}; ldRcStop(); ldFillReset();
   document.getElementById('appView').style.display='none';
   document.getElementById('loginView').style.display='flex';
   document.getElementById('loginId').value=''; document.getElementById('loginPw').value='';
@@ -4120,21 +4123,22 @@ function goalForm(){
   const list=repStaff().filter(canSetGoal);
   if(!list.length){ toast('목표를 정할 수 있는 직원이 없습니다'); return; }
   openModal(`
-  <div class="modal-h"><h3>🎯 콜 목표 설정 · 하루 기준</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-h"><h3>🎯 ${fillReady()?'콜 목표 · 디비 자동 채움 설정':'콜 목표 설정 · 하루 기준'}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b">
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px">
       <input type="number" min="0" id="g_all" placeholder="예: 40" style="width:120px">
       <button class="mini-btn blue" onclick="goalFillAll()">모두 같은 값으로 채우기</button>
     </div>
     <div style="overflow-x:auto">
-    <table class="rep-week"><thead><tr><th>직원</th><th>소속</th><th class="num" style="width:150px">하루 콜 목표 (건)</th></tr></thead><tbody>
+    <table class="rep-week"><thead><tr><th>직원</th><th>소속</th><th class="num" style="width:150px">하루 콜 목표 (건)</th>${fillReady()?'<th style="width:150px;text-align:center"><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="g_auto_all" onclick="goalAutoAll(this.checked)" style="width:16px;height:16px">디비 자동 채움</label></th>':''}</tr></thead><tbody>
     ${list.map(u=>`<tr>
       <td><b>${esc(u.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(u.role)}</span></td>
       <td>${esc(orgLabel(u))||'<span style="color:var(--muted)">미배정</span>'}</td>
       <td class="num"><input type="number" min="0" class="g_inp" data-uid="${u.id}" value="${goalOfUser(u)||''}" placeholder="0" style="width:110px;text-align:right"></td>
+      ${fillReady()?`<td style="text-align:center"><input type="checkbox" class="g_auto" data-uid="${u.id}" ${u.leadAuto?'checked':''} style="width:18px;height:18px"></td>`:''}
     </tr>`).join('')}
     </tbody></table></div>
-    <div style="font-size:12px;color:var(--muted);line-height:1.8;margin-top:12px;white-space:normal;word-break:keep-all">0이나 빈칸은 목표 없음입니다. 저장하면 직원의 대시보드와 일간 보고 화면에 목표와 달성률이 표시됩니다.<br>이미 제출된 일간 보고는 제출 당시의 목표로 계산됩니다.</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;margin-top:12px;white-space:normal;word-break:keep-all">${fillReady()?'<b style="color:var(--text)">디비 자동 채움</b>을 켜면 매일 그 직원의 대기 디비가 콜 목표 수만큼 되도록, 전날 못 친 디비는 그대로 넘기고 모자란 만큼만 미배정 디비에서 자동으로 배정합니다. (예: 목표 300 · 전날 남은 50건 → 신규 250건)<br>':'디비 자동 채움을 쓰려면 supabase_콜디비_추가.sql을 다시 실행해주세요.<br>'}0이나 빈칸은 목표 없음입니다. 저장하면 직원의 대시보드와 일간 보고 화면에 목표와 달성률이 표시됩니다.<br>이미 제출된 일간 보고는 제출 당시의 목표로 계산됩니다.</div>
   </div>
   <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="goalSave()">저장</button></div>`, true);
 }
@@ -4143,21 +4147,32 @@ function goalFillAll(){
   if(v===''){ toast('채울 값을 입력하세요'); return; }
   document.querySelectorAll('.g_inp').forEach(i=>{ i.value=num0(v)||''; });
 }
+function goalAutoAll(on){ document.querySelectorAll('.g_auto').forEach(c=>{ c.checked=on; }); }
 async function goalSave(){
   if(!isMgr()) return;
-  let n=0;
+  const autoOf = uid => document.querySelector(`.g_auto[data-uid="${uid}"]`);
+  for(const inp of [...document.querySelectorAll('.g_inp')]){ // 자동 채움은 목표가 있어야 동작
+    const cb=autoOf(inp.dataset.uid), u=userOf(parseInt(inp.dataset.uid));
+    if(cb && cb.checked && !num0(inp.value)){ toast(`${u?u.name:'직원'}: 디비 자동 채움을 켜려면 콜 목표를 1건 이상으로 정하세요`, 4000); inp.focus(); return; }
+  }
+  let n=0, autoChanged=false; const fillIds=[];
   try{
     for(const inp of [...document.querySelectorAll('.g_inp')]){
       const u=userOf(parseInt(inp.dataset.uid));
       if(!canSetGoal(u)) continue;
-      const v=num0(inp.value);
-      if(v===goalOfUser(u)) continue;
-      await dbUpd('users',u.id,{callGoal:v});
-      u.callGoal=v; n++;
+      const v=num0(inp.value), cb=autoOf(u.id), patch={};
+      if(v!==goalOfUser(u)) patch.callGoal=v;
+      if(cb && !!cb.checked!==!!u.leadAuto){ patch.leadAuto=!!cb.checked; autoChanged=true; }
+      if(!Object.keys(patch).length) continue;
+      await dbUpd('users',u.id,patch);
+      Object.assign(u,patch); n++;
+      if(fillOn(u)) fillIds.push(u.id);
     }
-  }catch(e){ if(n) drawReports(); return; }
-  closeModal(); drawReports();
-  toast(n?`${n}명의 콜 목표를 저장했습니다`:'변경된 내용이 없습니다');
+  }catch(e){ if(n){ if(currentPage==='leads') renderLeads(); else drawReports(); } return; }
+  closeModal();
+  const fill = fillIds.length ? await ldFillTeam(true, fillIds) : null;   // 켜거나 목표를 바꾼 직원은 바로 채움
+  if(currentPage==='leads') renderLeads(); else drawReports();
+  toast(n?`${n}명의 ${autoChanged?'설정을':'콜 목표를'} 저장했습니다${fill&&fill.nw?` · 자동 채움으로 ${wonS(fill.nw)}건 배정`:''}${fill&&fill.sh?` · 미배정 디비 부족 ${wonS(fill.sh)}건`:''}`:'변경된 내용이 없습니다', fill&&(fill.nw||fill.sh)?5000:0);
 }
 
 /* ============================================================
@@ -4319,7 +4334,7 @@ async function renderLeads(){
   if(!ldFeedDay) ldFeedDay=attToday();
   const el=document.getElementById('content');
   if(!document.getElementById('ldBody')) el.innerHTML='<div class="card"><div class="empty">콜 DB를 불러오는 중...</div></div>';
-  if(ldTab==='list') await Promise.all([ldLoad(), ldLoadBatches()]);
+  if(ldTab==='list'){ await ldFillMe(); await Promise.all([ldLoad(), ldLoadBatches(), ldFillLoadRows()]); }
   else await ldLoadFeed();
   if(currentPage!=='leads') return;
   if(!ldReady){ el.innerHTML=`<div class="card"><div class="card-b">${ldSetupNote()}</div></div>`; return; }
@@ -4342,6 +4357,7 @@ function drawLeads(){
       <button class="tab ${ldTab==='calls'?'active':''}" onclick="ldSetTab('calls')">콜 기록</button>
     </div>
     ${mgr&&ldTab==='list'?`<div style="display:flex;gap:8px">
+      ${goalReady()&&ldStaff().some(canSetGoal)?'<button class="btn btn-ghost" onclick="goalForm()">자동 채움 설정</button>':''}
       <button class="btn btn-ghost" onclick="ldDistForm()">미배정 배분</button>
       <button class="btn btn-primary" onclick="ldUploadForm()">+ 디비 등록</button>
     </div>`:''}
@@ -4356,6 +4372,7 @@ function ldListHtml(){
   const batchName=id=>{ const b=ldBatches.find(x=>x.id===id); return b?b.name:''; };
   return `
   <div class="card">
+    ${ldFillBar()}
     <div class="ld-filter">
       ${mgr?`<select id="ldUserSel" onchange="ldSetUser(this.value)">
         <option value="all" ${ldUser==='all'?'selected':''}>담당자 전체</option>
@@ -4676,6 +4693,7 @@ async function ldRcLoad(){
 function ldRcTick(noLoad){
   if(!currentUser) return;
   const day=attToday();
+  if(ldFill.day && ldFill.day!==day) ldFillMeAndShow();
   if(!noLoad && !ldRc.off && (ldRc.day!==day || Date.now()-ldRc.loadedAt>180000)){ ldRcLoad(); return; }
   if(ldRc.day===day) ldRc.rows.forEach(r=>{
     const st=rcStage(r);
@@ -4719,6 +4737,98 @@ function ldRcNotify(r, st){ // 브라우저 알림 (허용한 경우에만) — 
     const n=new Notification(`${rcTitle(r,st)} · ${r.recallTime}`, {body:`${r.name||'(상호 없음)'} · ${r.phone||''}`, tag:'lufons-rc-'+r.id, renotify:true});
     n.onclick=()=>{ try{ window.focus(); }catch(e){} try{ n.close(); }catch(e){} ldRcOpen(r.id); };
   }catch(e){}
+}
+
+/* ============================================================
+   디비 자동 채움 — 매일 "대기 디비 = 하루 콜 목표"가 되도록 미배정 디비에서 부족분만 배정
+   · 전날까지 못 친 대기 디비는 그대로 이월, 모자란 만큼만 신규 배정 (예: 이월 50 + 신규 250 = 300)
+   · 직원별로 켜고 끔 (콜 목표 설정 창). 서버(lead_refill)가 한국 날짜 기준으로 하루 받을 수를 계산
+   · 실행 시점: 직원이 접속할 때 / 콜 DB를 열 때 / 날짜가 바뀔 때 / 관리자가 디비를 올리거나 [지금 채우기]를 누를 때
+============================================================ */
+const fillReady = () => users.some(u=>Object.prototype.hasOwnProperty.call(u,'leadAuto'));   // DB에 항목이 있는지 (SQL 적용 여부)
+const fillOn = u => !!u && !!u.leadAuto && goalOfUser(u)>0;
+const fillTargets = () => ldStaff().filter(fillOn);   // 내 범위에서 자동 채움이 켜진 직원
+let ldFill={day:'', at:0, me:null, rows:[], pool:null, busy:false, off:false};
+function ldFillReset(){ ldFill={day:'', at:0, me:null, rows:[], pool:null, busy:false, off:false}; }
+function ldFillStart(){ ldFillReset(); ldFillMeAndShow(); }
+function ldFillMeAndShow(){ ldFillMe().then(d=>{ if(d && d.on && d.new>0 && currentPage==='leads') renderLeads(); }).catch(()=>{}); }
+/* 내 디비 채우기 (서버가 판단: 꺼져 있거나 이미 채웠으면 아무 일도 없음) */
+async function ldFillMe(){
+  const me=currentUser;
+  if(!me || !sb || me.role==='admin' || ldFill.off || ldFill.busy || !fillReady()) return null;
+  if(isMgr() && !fillOn(userOf(me.id)||me)) return null;
+  const day=attToday();
+  if(ldFill.day===day && Math.abs(Date.now()-ldFill.at)<60000) return null;
+  ldFill.busy=true;
+  let res;
+  try{ res=await sb.rpc('lead_refill',{p_user:me.id}); }catch(e){ ldFill.busy=false; return null; }
+  ldFill.busy=false;
+  if(!currentUser || currentUser.id!==me.id) return null;
+  if(res.error){ if(ldSchemaErr(res.error)) ldFill.off=true; return null; }
+  const d=res.data||{on:false};
+  ldFill.me=d; ldFill.day=day; ldFill.at=Date.now();
+  if(d.on && d.new>0) toast(`오늘 디비 ${wonS(d.carried+d.added)}건 준비 · 이월 ${wonS(d.carried)} + 신규 ${wonS(d.added)}${d.short?` · ${wonS(d.short)}건 부족`:''}`, 4500);
+  return d;
+}
+/* 관리자: 범위 안 직원들의 부족분 채우기. quiet=true 면 안내 없이 결과만 돌려줌 */
+async function ldFillTeam(quiet, only){
+  if(!isMgr() || !fillReady() || ldFill.off) return null;
+  const ids=(only||fillTargets().map(u=>u.id)).filter(id=>inScope(id));
+  if(!ids.length){ if(!quiet) toast('자동 채움이 켜진 직원이 없습니다 — [자동 채움 설정]에서 켜주세요', 3500); return null; }
+  let res;
+  try{ res=await sb.rpc('lead_refill_many',{p_users:ids}); }
+  catch(e){ if(!quiet) toast('자동 채움에 실패했습니다. 인터넷 연결을 확인하세요'); return null; }
+  if(res.error){ if(ldSchemaErr(res.error)) ldFill.off=true; if(!quiet) toast('자동 채움 실패: '+dbErrMsg(res.error), 6000); return null; }
+  const list=(res.data||[]).filter(x=>x&&x.on);
+  const out={nw:list.reduce((a,x)=>a+(x.new||0),0), sh:list.reduce((a,x)=>a+(x.short||0),0), k:list.filter(x=>x.new>0).length};
+  if(!quiet){
+    toast(out.nw ? `자동 채움: ${out.k}명에게 신규 ${wonS(out.nw)}건 배정${out.sh?` · 미배정 디비 부족 ${wonS(out.sh)}건`:''}` : (out.sh ? `채울 미배정 디비가 없습니다 (부족 ${wonS(out.sh)}건)` : '이미 모두 채워져 있습니다'), 4000);
+    if(currentPage==='leads') renderLeads();
+  }
+  return out;
+}
+/* 이 직원에게 줄 수 있는 미배정 디비의 등록자 (서버 규칙과 같음): 최고관리자 / 같은 본부의 본부관리자 / 같은 팀의 팀관리자 / 본인 */
+function fillCreators(u){
+  const div=userDivId(u);
+  return users.filter(c=>c.role==='admin' || c.id===u.id || (c.role==='hq' && div!=null && userDivId(c)===div) || (c.role==='lead' && u.teamId!=null && c.teamId===u.teamId)).map(c=>c.id);
+}
+/* 대상 직원들이 받을 수 있는 미배정(대기) 디비 수 */
+async function ldFillPool(targets){
+  const ids=[...new Set(targets.flatMap(fillCreators))];
+  if(!ids.length) return 0;
+  const {data,error}=await sb.rpc('lead_search',{p_users:[], p_pool:ids, p_pool_all:false, p_batch:null, p_status:'대기', p_q:'', p_limit:1, p_offset:0});
+  return error ? null : ((data&&data.total)||0);
+}
+/* 관리자 화면용: 오늘 채움 기록 + 남은 미배정 수 */
+async function ldFillLoadRows(){
+  ldFill.rows=[]; ldFill.pool=null;
+  if(!isMgr() || !fillReady() || ldFill.off) return;
+  const ids=fillTargets().map(u=>u.id);
+  if(!ids.length) return;
+  try{
+    const [a,p]=await Promise.all([sb.from('lead_refills').select('*').eq('date',attToday()).in('userId',ids), ldFillPool(fillTargets())]);
+    if(a.error){ if(ldSchemaErr(a.error)) ldFill.off=true; return; }
+    ldFill.rows=a.data||[]; ldFill.pool=p;
+  }catch(e){}
+}
+function ldFillBar(){
+  if(ldFill.off || !fillReady()) return '';
+  if(isMgr()){
+    const t=fillTargets(); if(!t.length) return '';
+    const rows=ldFill.rows.filter(r=>t.some(u=>u.id===r.userId));
+    const sum=k=>rows.reduce((a,r)=>a+Math.max(r[k]||0,0),0), need=t.reduce((a,u)=>a+goalOfUser(u),0), sh=sum('short'), low=ldFill.pool!=null&&ldFill.pool<need;
+    return `<div class="ld-fill" id="ldFillBar"><span class="ld-fill-t">자동 채움</span>
+      <span><b>${t.length}명</b> · 하루 ${wonS(need)}건</span>
+      <span>${rows.length?`오늘 ${rows.length}명: 이월 ${wonS(sum('carried'))} + 신규 ${wonS(sum('added'))}`:'오늘 아직 채운 직원 없음'}</span>
+      ${sh?`<span style="color:var(--stamp);font-weight:700">부족 ${wonS(sh)}건</span>`:''}
+      ${ldFill.pool!=null?`<span ${low?'style="color:var(--amber);font-weight:700"':''}>미배정 ${wonS(ldFill.pool)}건${low?' · 하루치보다 적음':''}</span>`:''}
+      <button class="mini-btn blue" style="margin-left:auto" onclick="ldFillTeam()">지금 채우기</button></div>`;
+  }
+  const d=ldFill.me;
+  if(!d || !d.on || ldFill.day!==attToday()) return '';
+  return `<div class="ld-fill" id="ldFillBar"><span class="ld-fill-t">오늘 디비</span>
+    <span><b>${wonS(d.carried+d.added)}건</b> = 이월 ${wonS(d.carried)} + 신규 ${wonS(d.added)}</span>
+    ${d.short?`<span style="color:var(--stamp);font-weight:700">신규 디비가 ${wonS(d.short)}건 모자랍니다 · 관리자에게 요청하세요</span>`:''}</div>`;
 }
 
 /* ---- 디비 등록 (관리자) ---- */
@@ -4844,7 +4954,8 @@ async function ldRegister(){
   }
   closeModal(); ldDraft=null;
   ldBatch=''; ldPage=0; if(ldUser!=='all') ldUser='all';
-  toast(`디비 ${wonS(done)}건을 등록했습니다${assigned?` · ${users.length}명에게 배분 완료`:''}`, 3500);
+  const fill = dist ? null : await ldFillTeam(true);   // 미배정으로 올린 경우: 자동 채움 부족분을 바로 채움
+  toast(`디비 ${wonS(done)}건을 등록했습니다${assigned?` · ${users.length}명에게 배분 완료`:''}${fill&&fill.nw?` · 자동 채움으로 ${fill.k}명에게 ${wonS(fill.nw)}건 배정`:''}`, fill&&fill.nw?5000:3500);
   renderLeads();
 }
 
