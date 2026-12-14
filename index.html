@@ -75,7 +75,7 @@ th.num{text-align:right}
 .sidebar{width:216px;background:var(--ink);color:#B9C2D8;flex-shrink:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
 .side-logo{display:flex;align-items:center;gap:9px;padding:22px 20px 18px;color:#fff;font-weight:800;font-size:15px;letter-spacing:-.01em}
 .side-logo .stamp-mark{width:28px;height:28px;font-size:11px;border-color:#E86A5E;color:#E86A5E}
-.nav{flex:1;padding:8px 10px}
+.nav{flex:1;padding:8px 10px;overflow-y:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#2E3A57 transparent}
 .nav-label{font-size:10px;letter-spacing:.12em;color:#6B7690;padding:14px 12px 6px;font-weight:700}
 .nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:8px;color:#B9C2D8;font-weight:500;margin-bottom:2px}
 .nav button:hover{background:var(--ink-2);color:#fff}
@@ -241,6 +241,20 @@ tr.selected{background:var(--primary-soft)!important}
 .att-m.warn{color:var(--amber)}
 .att-m.bad{color:var(--stamp)}
 .att-m.off{color:var(--muted);font-size:11px;font-weight:700}
+.rep-auto{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;background:#F6F6F2;border-radius:10px;padding:11px 16px;margin-bottom:16px;font-size:13.5px;white-space:nowrap}
+.rep-auto span{font-size:11px;font-weight:800;color:var(--muted)}
+.rep-auto b{font-weight:700;font-variant-numeric:tabular-nums}
+.rep-nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rep-sub{font-size:12px;font-weight:800;color:var(--muted);margin:14px 0 6px;white-space:nowrap}
+.rep-sub b{color:var(--text)}
+.rep-text{white-space:pre-wrap;word-break:break-word;line-height:1.7;font-size:14px}
+.rep-comment{background:var(--primary-soft);border-radius:10px;padding:12px 16px;margin:16px 0}
+.rep-comment>b{color:var(--primary);font-size:13px}
+.rep-comment>span{font-size:11px;color:var(--muted);margin-left:8px}
+.rep-comment .rep-text{margin-top:6px}
+.rep-week th,.rep-week td{padding:8px 12px;font-size:13px}
+.rep-week .we{background:#F6F6F2}
+.rep-hint{border-top:1px dashed var(--line);padding-top:10px;margin-top:12px;display:flex;align-items:center;gap:8px}
 .org-div{border:1px solid var(--line);border-radius:10px;margin-bottom:10px;overflow:hidden}
 .org-div-h,.org-team{display:flex;align-items:center;justify-content:space-between;gap:12px;white-space:nowrap}
 .org-div-h{padding:12px 14px;background:#FBFBF9;font-size:14px}
@@ -371,6 +385,8 @@ tr.selected{background:var(--primary-soft)!important}
       <div class="nav-label">업무</div>
       <button data-page="dashboard" onclick="go('dashboard')"><span class="ico">▦</span><span class="txt">대시보드</span></button>
       <button data-page="attendance" onclick="go('attendance')"><span class="ico">◷</span><span class="txt">출퇴근</span></button>
+      <button data-page="reports" onclick="go('reports')"><span class="ico">✎</span><span class="txt">업무 보고</span></button>
+      <div class="nav-label">주문</div>
       <button data-page="orderNew" onclick="go('orderNew')"><span class="ico">＋</span><span class="txt">주문 등록</span></button>
       <button data-page="orders" onclick="go('orders')"><span class="ico">☰</span><span class="txt">주문 목록</span></button>
       <button data-page="quote" onclick="go('quote')"><span class="ico">▤</span><span class="txt">견적서</span></button>
@@ -815,19 +831,20 @@ function logout(){
   connBanner(false);
   currentUser=null; clearSession();
   attRows=[]; attTouch(); attSelUser=null; attMonth=null; attDay=null; attCfg=null; attNet=null;
+  repRows=[]; repTab='daily'; repDay=null; repWeek=null; repMineDay=null;
   document.getElementById('appView').style.display='none';
   document.getElementById('loginView').style.display='flex';
   document.getElementById('loginId').value=''; document.getElementById('loginPw').value='';
   document.getElementById('loginErr').style.display='none';
 }
-const titles={dashboard:'대시보드',attendance:'출퇴근',orderNew:'주문 등록',orderEdit:'주문 수정',orderRenew:'주문 연장',orders:'주문 목록',quote:'견적서',clients:'거래처 관리',suppliers:'공급사 관리',products:'상품 관리',forms:'견적서 양식',erp:'매출 ERP',users:'계정 관리'};
+const titles={dashboard:'대시보드',attendance:'출퇴근',reports:'업무 보고',orderNew:'주문 등록',orderEdit:'주문 수정',orderRenew:'주문 연장',orders:'주문 목록',quote:'견적서',clients:'거래처 관리',suppliers:'공급사 관리',products:'상품 관리',forms:'견적서 양식',erp:'매출 ERP',users:'계정 관리'};
 function go(page, param, skipHistory){
   currentPage=page;
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===((page==='orderEdit'||page==='orderRenew')?'orders':page)));
   document.getElementById('pageTitle').textContent=titles[page];
   document.getElementById('bellPanel').classList.remove('open');
   renderBell();
-  const fn=({dashboard:renderDashboard,attendance:renderAttendance,orderNew:()=>renderOrderNew(),orderEdit:()=>renderOrderNew(param),orderRenew:()=>renderOrderNew(param,'renew'),orders:renderOrders,quote:()=>renderQuote(param),clients:renderClients,suppliers:renderSuppliers,products:renderProducts,forms:renderForms,erp:renderErp,users:renderUsers})[page];
+  const fn=({dashboard:renderDashboard,attendance:renderAttendance,reports:renderReports,orderNew:()=>renderOrderNew(),orderEdit:()=>renderOrderNew(param),orderRenew:()=>renderOrderNew(param,'renew'),orders:renderOrders,quote:()=>renderQuote(param),clients:renderClients,suppliers:renderSuppliers,products:renderProducts,forms:renderForms,erp:renderErp,users:renderUsers})[page];
   try{ const r=fn&&fn(); if(r&&r.catch) r.catch(e=>console.error(page,e)); }catch(e){ console.error(page,e); }
   document.querySelector('.main').scrollTop=0; window.scrollTo(0,0);
   if(!skipHistory){
@@ -914,7 +931,7 @@ function renderDashboard(){
   ${isMgr() ? renderStaffSection() : ''}`;
   /* 내 출퇴근: 먼저 가진 값으로 그리고, 서버 값으로 다시 갱신 */
   if(!attReady || attRows.some(r=>r.userId===currentUser.id&&r.date===attToday())) drawAttWidget();
-  attFetchMine().then(()=>{ if(currentPage==='dashboard') drawAttWidget(); });
+  Promise.all([attFetchMine(), repFetchMine()]).then(()=>{ if(currentPage==='dashboard') drawAttWidget(); });
 }
 
 /* 직원별 매출 현황 (관리자: 내 조회 범위의 직원) */
@@ -3236,7 +3253,7 @@ function drawAttWidget(){
   const card=document.getElementById('attWidgetCard'), box=document.getElementById('attWidget');
   if(!card||!box) return;
   if(!attReady){ card.style.display=amAdmin()?'':'none'; box.innerHTML=attSetupNote(); return; }
-  card.style.display=''; box.innerHTML=attMyHtml(true);
+  card.style.display=''; box.innerHTML=attMyHtml(true)+repHintHtml();
 }
 async function attFetchMine(){
   const t=attToday();
@@ -3623,6 +3640,322 @@ async function attDel(id){
   try{ await dbDel('attendance',id); }catch(e){ return; }
   attRows=attRows.filter(x=>x.id!==id); attTouch();
   closeModal(); toast('기록을 삭제했습니다'); attRefreshViews();
+}
+
+/* ============================================================
+   업무 보고 — 일간 · 주간
+   - 일간: 그날 주문·매출은 자동 집계, 콜·상담·가망 고객 수와 내용만 직접 작성
+   - 주간: 그 주의 일간 보고·주문을 자동 합산, 다음 주 마감(연장 대상) 주문 표시, 성과·계획 작성
+   - 관리자: 내 조회 범위 직원의 제출 현황 확인 · 피드백 작성
+============================================================ */
+let repRows=[], repReady=true, repTab='daily', repDay=null, repWeek=null, repMineDay=null;
+const addDays = (ds, n) => { const d=new Date(ds+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const weekStart = ds => addDays(ds, -((dowOf(ds)+6)%7));   // 그 주 월요일
+const num0 = v => Math.max(0, parseInt(v)||0);
+const repOf = (uid, type, date) => repRows.find(r=>r.userId===uid && r.type===type && r.date===date);
+function repMerge(rows){
+  (rows||[]).forEach(r=>{ const i=repRows.findIndex(x=>x.id===r.id); if(i>=0) repRows[i]=r; else repRows.push(r); });
+}
+const repSetupNote = () => `<div class="org-note" style="margin:0">업무 보고 기능을 쓰려면 Supabase에서 <b>supabase_업무보고_추가.sql</b>을 먼저 실행해주세요.</div>`;
+
+/* ---- 불러오기 ---- */
+async function repLoad(from, to){
+  let res;
+  try{ res=await attQuery(()=>sb.from('reports').select('*',{count:'exact'}).gte('date',from).lte('date',to).order('id')); }
+  catch(e){ toast('업무 보고를 불러오지 못했습니다. 인터넷 연결을 확인하세요'); return false; }
+  if(res.error){
+    if(SCHEMA_ERR.test((res.error.message||'')+' '+(res.error.code||''))) repReady=false;
+    else toast('업무 보고를 불러오지 못했습니다');
+    return false;
+  }
+  repReady=true;
+  repRows=repRows.filter(r=>r.date<from||r.date>to); // 해당 기간은 서버 값으로 교체
+  repMerge(res.data);
+  return true;
+}
+/* 대시보드용: 오늘 내 일간 보고 제출 여부 */
+async function repFetchMine(){
+  if(!currentUser || currentUser.role==='admin') return;
+  const t=attToday();
+  try{
+    const {data,error}=await sb.from('reports').select('*').eq('userId',currentUser.id).eq('type','daily').eq('date',t);
+    if(error){ if(SCHEMA_ERR.test((error.message||'')+' '+(error.code||''))) repReady=false; return; }
+    repReady=true;
+    repRows=repRows.filter(r=>!(r.userId===currentUser.id&&r.type==='daily'&&r.date===t));
+    repMerge(data); repMineDay=t;
+  }catch(e){}
+}
+function repHintHtml(){
+  if(!repReady || !currentUser || currentUser.role==='admin' || repMineDay!==attToday()) return '';
+  const r=repOf(currentUser.id,'daily',attToday());
+  return `<div class="att-hint rep-hint">📝 오늘 일간 보고 ${r?'<b style="color:var(--green)">제출 완료</b>':'<b style="color:var(--amber)">미제출</b>'}<button class="link" onclick="repGoToday()">${r?'보기':'작성하기'}</button></div>`;
+}
+function repGoToday(){ repTab='daily'; repDay=attToday(); go('reports'); }
+
+/* ---- 자동 집계 ---- */
+function repOrderStat(uid, from, to){ // 기간 내 등록 주문 (주문일 기준)
+  const list=orders.filter(o=>o.userId===uid && o.date>=from && o.date<=to);
+  return {count:list.length, sales:list.reduce((s,o)=>s+orderTotal(o),0), renew:list.filter(o=>o.renewedFrom).length};
+}
+const repWeekDays = () => Array.from({length:7},(_,i)=>addDays(repWeek,i));
+function repWeekStat(uid){
+  const days=repWeekDays();
+  const dl=days.map(ds=>repOf(uid,'daily',ds));
+  const sum=k=>dl.reduce((s,r)=>s+(r?r[k]||0:0),0);
+  return {...repOrderStat(uid,days[0],days[6]), calls:sum('calls'), consults:sum('consults'), leads:sum('leads'), dailyCnt:dl.filter(Boolean).length};
+}
+/* 다음 주에 마감되는 미완료 주문 = 연장 안내 대상 */
+function repNextDue(uid){
+  const from=addDays(repWeek,7), to=addDays(repWeek,13);
+  return orders.filter(o=>o.userId===uid && o.status!=='완료' && o.dueDate>=from && o.dueDate<=to).sort((a,b)=>a.dueDate.localeCompare(b.dueDate));
+}
+const repItemLabel = o => { const it=o.items||[]; return it.length ? esc(it[0].name)+(it.length>1?` 외 ${it.length-1}건`:'') : '-'; };
+const weekLabel = ws => `${dayLabel(ws)} ~ ${dayLabel(addDays(ws,6))}`;
+
+/* ---- 공통 표시 ---- */
+function repStaff(){
+  return scopeUsers().filter(u=>u.role!=='admin')
+    .sort((a,b)=>orgLabel(a).localeCompare(orgLabel(b),'ko') || roleLv(b.role)-roleLv(a.role) || a.id-b.id);
+}
+const canComment = u => !!u && u.id!==currentUser.id && canEditAtt(u); // 내 범위의 아래 직급 (최고관리자는 전원)
+function repSubmitLabel(r, due){ // due: 일간 = 그 날짜 (그 뒤에 내면 '지연'), 주간 = 표시만
+  if(!r) return '';
+  const k=kst(r.submittedAt||r.updatedAt);
+  if(!k) return '제출';
+  return `${k.date===due?'':dayLabel(k.date)+' '}${k.hm} 제출`;
+}
+const repLate = (r, ds) => { const k=r&&kst(r.submittedAt); return !!k && k.date>ds; };
+function repChip(r, type, date){
+  const today=attToday();
+  if(r) return `<span class="dchip d-done">${repSubmitLabel(r, type==='daily'?date:'')}</span>${type==='daily'&&repLate(r,date)?' <span class="dchip d-soon">지연</span>':''}`;
+  const over = type==='daily' ? (date<today && !isWeekend(date)) : (addDays(date,6)<today);
+  return `<span class="dchip ${over?'d-over':'d-ok'}">미제출</span>`;
+}
+const repText = t => t ? `<div class="rep-text">${esc(t)}</div>` : '<div class="rep-text" style="color:var(--muted)">-</div>';
+function repCommentHtml(r){
+  if(!r || !r.comment) return '';
+  const k=r.commentAt?kst(r.commentAt):null;
+  return `<div class="rep-comment"><b>💬 ${esc(r.commentBy||'관리자')} 피드백</b>${k?`<span>${dayLabel(k.date)} ${k.hm}</span>`:''}<div class="rep-text">${esc(r.comment)}</div></div>`;
+}
+
+/* ---- 화면 ---- */
+async function renderReports(){
+  const today=attToday();
+  if(!repDay) repDay=today;
+  if(!repWeek) repWeek=weekStart(today);
+  const el=document.getElementById('content');
+  el.innerHTML='<div class="card"><div class="empty">업무 보고를 불러오는 중...</div></div>';
+  if(repTab==='daily') await repLoad(repDay, repDay);
+  else await repLoad(repWeek, addDays(repWeek,6));
+  if(currentPage!=='reports') return;
+  if(!repReady){ el.innerHTML=`<div class="card"><div class="card-b">${repSetupNote()}</div></div>`; return; }
+  drawReports();
+}
+function repSetTab(t){ repTab=t; renderReports(); }
+function repSetDay(v){ if(!v) return; const t=attToday(); repDay=v>t?t:v; renderReports(); }
+function repMoveDay(n){ repSetDay(addDays(repDay,n)); }
+function repMoveWeek(n){ const w=addDays(repWeek,n*7), cur=weekStart(attToday()); repWeek=w>cur?cur:w; renderReports(); }
+function repThisWeek(){ repWeek=weekStart(attToday()); renderReports(); }
+function drawReports(){
+  const el=document.getElementById('content');
+  if(!el||currentPage!=='reports') return;
+  const today=attToday(), curWeek=weekStart(today);
+  el.innerHTML=`
+  <div class="toolbar">
+    <div class="tabs" style="margin-bottom:0;border-bottom:0">
+      <button class="tab ${repTab==='daily'?'active':''}" onclick="repSetTab('daily')">일간 보고</button>
+      <button class="tab ${repTab==='weekly'?'active':''}" onclick="repSetTab('weekly')">주간 보고</button>
+    </div>
+    ${repTab==='daily'?`<div class="att-ctl">
+      <button class="mini-btn" onclick="repMoveDay(-1)">◀</button>
+      <input type="date" id="repDayInp" value="${repDay}" max="${today}" onchange="repSetDay(this.value)">
+      <button class="mini-btn" onclick="repMoveDay(1)" ${repDay>=today?'disabled':''}>▶</button>
+      <button class="mini-btn blue" onclick="repSetDay('${today}')">오늘</button>
+    </div>`:`<div class="att-ctl">
+      <button class="mini-btn" onclick="repMoveWeek(-1)">◀</button>
+      <b style="color:var(--text);font-size:14px" id="repWeekLabel">${weekLabel(repWeek)}</b>
+      <button class="mini-btn" onclick="repMoveWeek(1)" ${repWeek>=curWeek?'disabled':''}>▶</button>
+      <button class="mini-btn blue" onclick="repThisWeek()">이번 주</button>
+    </div>`}
+  </div>
+  ${repTab==='daily' ? repDailyMine()+(isMgr()?repDailyTeam():'') : repWeeklyMine()+(isMgr()?repWeeklyTeam():'')}`;
+}
+
+/* 일간: 내 보고 작성 */
+function repDailyMine(){
+  const me=currentUser; if(me.role==='admin') return '';
+  const ds=repDay, r=repOf(me.id,'daily',ds), st=repOrderStat(me.id,ds,ds);
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h3>📝 내 일간 보고 · ${dayLabel(ds)}</h3><span>${repChip(r,'daily',ds)}</span></div>
+    <div class="card-b" style="padding:18px 20px">
+      <div class="rep-auto"><span>자동 집계</span><b>주문 ${st.count}건</b><b>매출 ${won(st.sales)}</b><b>신규 ${st.count-st.renew}건 · 연장 ${st.renew}건</b></div>
+      <div class="rep-nums">
+        <div class="field"><label>콜 수</label><input type="number" min="0" id="r_calls" value="${r?r.calls||0:''}" placeholder="0"></div>
+        <div class="field"><label>상담 수</label><input type="number" min="0" id="r_consults" value="${r?r.consults||0:''}" placeholder="0"></div>
+        <div class="field"><label>가망 고객 수</label><input type="number" min="0" id="r_leads" value="${r?r.leads||0:''}" placeholder="0"></div>
+      </div>
+      <div class="field"><label>오늘 한 일 <span class="req">*</span></label><textarea id="r_done" rows="4" style="resize:vertical;line-height:1.7" placeholder="예: ○○식당 플레이스 상담, △△카페 연장 안내, 신규 콜 40건">${esc(r?.done||'')}</textarea></div>
+      <div class="field"><label>내일 계획</label><textarea id="r_plan" rows="3" style="resize:vertical;line-height:1.7">${esc(r?.plan||'')}</textarea></div>
+      <div class="field"><label>특이사항 · 요청</label><textarea id="r_issue" rows="2" style="resize:vertical;line-height:1.7">${esc(r?.issue||'')}</textarea></div>
+      ${repCommentHtml(r)}
+      <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary" onclick="repSave('daily')">${r?'수정 저장':'제출'}</button></div>
+    </div>
+  </div>`;
+}
+/* 일간: 팀 제출 현황 (관리자) */
+function repDailyTeam(){
+  const ds=repDay, today=attToday();
+  const rows=repStaff().map(u=>({u, r:repOf(u.id,'daily',ds), st:repOrderStat(u.id,ds,ds)}));
+  const sub=rows.filter(x=>x.r).length, miss=rows.length-sub;
+  const sum=k=>rows.reduce((s,x)=>s+(x.r?x.r[k]||0:0),0);
+  return `
+  <div class="card">
+    <div class="card-h"><h3>👥 일간 보고 제출 현황 · ${dayLabel(ds)}</h3><span style="font-size:12px;color:var(--muted)">${esc(scopeLabel())} 기준 · 행을 누르면 내용과 피드백을 볼 수 있습니다</span></div>
+    <div class="att-stats">
+      <div><span>대상</span><b>${rows.length}</b>명</div>
+      <div><span>제출</span><b>${sub}</b>명</div>
+      <div class="${miss&&ds<today&&!isWeekend(ds)?'bad':''}"><span>미제출</span><b>${miss}</b>명</div>
+      <div><span>콜</span><b>${wonS(sum('calls'))}</b>건</div>
+      <div><span>상담</span><b>${wonS(sum('consults'))}</b>건</div>
+      <div><span>가망 고객</span><b>${wonS(sum('leads'))}</b>명</div>
+    </div>
+    <div style="overflow-x:auto" id="repTeamBox">
+    ${rows.length?`<table><thead><tr><th>이름</th><th>소속</th><th>제출</th><th class="num">주문</th><th class="num">매출</th><th class="num">콜</th><th class="num">상담</th><th class="num">가망</th><th>피드백</th></tr></thead><tbody>
+    ${rows.map(({u,r,st})=>`<tr style="cursor:pointer" onclick="repView(${u.id},'daily','${ds}')">
+      <td><b>${esc(u.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(u.role)}</span></td>
+      <td>${esc(orgLabel(u))||'<span style="color:var(--muted)">미배정</span>'}</td>
+      <td>${repChip(r,'daily',ds)}</td>
+      <td class="num">${st.count}건</td><td class="num">${wonS(st.sales)}</td>
+      <td class="num">${r?r.calls||0:'-'}</td><td class="num">${r?r.consults||0:'-'}</td><td class="num">${r?r.leads||0:'-'}</td>
+      <td>${r&&r.comment?'<span class="dchip d-done">작성됨</span>':'<span style="color:var(--muted)">-</span>'}</td>
+    </tr>`).join('')}
+    </tbody></table>`:'<div class="empty">표시할 직원이 없습니다.</div>'}
+    </div>
+  </div>`;
+}
+
+/* 주간: 내 보고 작성 */
+function repWeekAutoHtml(uid){
+  const days=repWeekDays(), today=attToday(), w=repWeekStat(uid), due=repNextDue(uid);
+  return `
+  <div class="rep-auto"><span>자동 집계</span><b>주문 ${w.count}건</b><b>매출 ${won(w.sales)}</b><b>콜 ${wonS(w.calls)}건</b><b>상담 ${wonS(w.consults)}건</b><b>가망 ${wonS(w.leads)}명</b><b>일간 보고 ${w.dailyCnt}일 제출</b></div>
+  <div style="overflow-x:auto;margin-bottom:14px">
+  <table class="rep-week"><thead><tr><th>날짜</th><th class="num">주문</th><th class="num">매출</th><th class="num">콜</th><th class="num">상담</th><th class="num">가망</th><th>일간 보고</th></tr></thead><tbody>
+  ${days.map(ds=>{
+    const r=repOf(uid,'daily',ds), st=repOrderStat(uid,ds,ds);
+    const none = ds>today || (isWeekend(ds)&&!r&&!st.count);
+    return `<tr class="${isWeekend(ds)?'we':''}">
+      <td><b>${dayLabel(ds)}</b></td>
+      <td class="num">${none?'-':st.count+'건'}</td><td class="num">${none?'-':wonS(st.sales)}</td>
+      <td class="num">${r?r.calls||0:'-'}</td><td class="num">${r?r.consults||0:'-'}</td><td class="num">${r?r.leads||0:'-'}</td>
+      <td>${none?'<span style="color:var(--muted)">-</span>':repChip(r,'daily',ds)}</td>
+    </tr>`;}).join('')}
+  </tbody></table></div>
+  <div class="rep-sub">다음 주 마감 주문 · 연장 안내 대상 <b>${due.length}건</b></div>
+  ${due.length?`<div style="overflow-x:auto;margin-bottom:16px"><table class="rep-week"><thead><tr><th>마감일</th><th>거래처</th><th>품목</th><th class="num">공급가</th></tr></thead><tbody>
+  ${due.map(o=>`<tr style="cursor:pointer" onclick="orderDetail(${o.id})"><td><b>${dayLabel(o.dueDate)}</b></td><td>${esc(clientOf(o.clientId)?.name||'-')}</td><td>${repItemLabel(o)}</td><td class="num">${wonS(orderTotal(o))}</td></tr>`).join('')}
+  </tbody></table></div>`:'<div style="font-size:13px;color:var(--muted);margin-bottom:16px">다음 주에 마감되는 주문이 없습니다.</div>'}`;
+}
+function repWeeklyMine(){
+  const me=currentUser; if(me.role==='admin') return '';
+  const r=repOf(me.id,'weekly',repWeek);
+  return `
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-h"><h3>📅 내 주간 보고 · ${weekLabel(repWeek)}</h3><span>${repChip(r,'weekly',repWeek)}</span></div>
+    <div class="card-b" style="padding:18px 20px">
+      ${repWeekAutoHtml(me.id)}
+      <div class="field"><label>이번 주 성과 · 리뷰 <span class="req">*</span></label><textarea id="r_done" rows="4" style="resize:vertical;line-height:1.7" placeholder="예: 신규 계약 3건(○○식당 외), 연장 5건 중 4건 완료, 미연장 1건 사유">${esc(r?.done||'')}</textarea></div>
+      <div class="field"><label>다음 주 계획</label><textarea id="r_plan" rows="3" style="resize:vertical;line-height:1.7">${esc(r?.plan||'')}</textarea></div>
+      <div class="field"><label>건의 · 요청</label><textarea id="r_issue" rows="2" style="resize:vertical;line-height:1.7">${esc(r?.issue||'')}</textarea></div>
+      ${repCommentHtml(r)}
+      <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary" onclick="repSave('weekly')">${r?'수정 저장':'제출'}</button></div>
+    </div>
+  </div>`;
+}
+/* 주간: 팀 현황 (관리자) */
+function repWeeklyTeam(){
+  const ws=repWeek, today=attToday(), ended=addDays(ws,6)<today;
+  const rows=repStaff().map(u=>({u, r:repOf(u.id,'weekly',ws), w:repWeekStat(u.id)}));
+  const sub=rows.filter(x=>x.r).length, miss=rows.length-sub;
+  const tot=k=>rows.reduce((s,x)=>s+x.w[k],0);
+  const workdays=repWeekDays().filter(ds=>!isWeekend(ds)&&ds<=today).length;
+  return `
+  <div class="card">
+    <div class="card-h"><h3>👥 주간 현황 · ${weekLabel(ws)}</h3><span style="font-size:12px;color:var(--muted)">${esc(scopeLabel())} 기준 · 행을 누르면 내용과 피드백을 볼 수 있습니다</span></div>
+    <div class="att-stats">
+      <div><span>대상</span><b>${rows.length}</b>명</div>
+      <div><span>주간 보고 제출</span><b>${sub}</b>명</div>
+      <div class="${miss&&ended?'bad':''}"><span>미제출</span><b>${miss}</b>명</div>
+      <div><span>주문</span><b>${wonS(tot('count'))}</b>건</div>
+      <div><span>매출</span><b>${wonS(tot('sales'))}</b>원</div>
+      <div><span>콜</span><b>${wonS(tot('calls'))}</b>건</div>
+    </div>
+    <div style="overflow-x:auto" id="repTeamBox">
+    ${rows.length?`<table><thead><tr><th>이름</th><th>소속</th><th>주간 보고</th><th class="num">주문</th><th class="num">매출</th><th class="num">콜</th><th class="num">상담</th><th class="num">가망</th><th class="num">일간 보고</th><th>피드백</th></tr></thead><tbody>
+    ${rows.map(({u,r,w})=>`<tr style="cursor:pointer" onclick="repView(${u.id},'weekly','${ws}')">
+      <td><b>${esc(u.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(u.role)}</span></td>
+      <td>${esc(orgLabel(u))||'<span style="color:var(--muted)">미배정</span>'}</td>
+      <td>${repChip(r,'weekly',ws)}</td>
+      <td class="num">${w.count}건</td><td class="num">${wonS(w.sales)}</td>
+      <td class="num">${wonS(w.calls)}</td><td class="num">${wonS(w.consults)}</td><td class="num">${wonS(w.leads)}</td>
+      <td class="num">${w.dailyCnt<workdays?`<b style="color:var(--stamp)">${w.dailyCnt}</b>`:w.dailyCnt} / ${workdays}일</td>
+      <td>${r&&r.comment?'<span class="dchip d-done">작성됨</span>':'<span style="color:var(--muted)">-</span>'}</td>
+    </tr>`).join('')}
+    </tbody></table>`:'<div class="empty">표시할 직원이 없습니다.</div>'}
+    </div>
+  </div>`;
+}
+
+/* ---- 보고 내용 보기 + 피드백 (관리자) ---- */
+function repView(uid, type, date){
+  const u=userOf(uid);
+  if(!u || !inScope(uid)){ toast('조회 권한이 없습니다'); return; }
+  const r=repOf(uid,type,date), daily=type==='daily';
+  const st=daily?repOrderStat(uid,date,date):null;
+  const body = !r ? '<div class="empty" style="padding:24px">아직 제출하지 않았습니다.</div>' : `
+    ${daily?`<div class="rep-auto"><span>직접 입력</span><b>콜 ${wonS(r.calls||0)}건</b><b>상담 ${wonS(r.consults||0)}건</b><b>가망 고객 ${wonS(r.leads||0)}명</b></div>`:''}
+    <div class="rep-sub">${daily?'오늘 한 일':'이번 주 성과 · 리뷰'}</div>${repText(r.done)}
+    <div class="rep-sub">${daily?'내일 계획':'다음 주 계획'}</div>${repText(r.plan)}
+    <div class="rep-sub">${daily?'특이사항 · 요청':'건의 · 요청'}</div>${repText(r.issue)}`;
+  const fb = !r ? '' : canComment(u) ? `
+    <div class="field" style="margin-top:16px;margin-bottom:0"><label>피드백 ${r.comment&&r.commentBy?`<span style="font-weight:400;color:var(--muted)">(${esc(r.commentBy)} 작성)</span>`:''}</label>
+      <textarea id="r_comment" rows="3" style="resize:vertical;line-height:1.7" placeholder="직원에게 남길 피드백을 적어주세요">${esc(r.comment||'')}</textarea></div>` : repCommentHtml(r);
+  openModal(`
+  <div class="modal-h"><h3>${daily?'일간 보고':'주간 보고'} · ${esc(u.name)} · ${daily?dayLabel(date):weekLabel(date)}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:12px;color:var(--muted)"><span>${roleName(u.role)}${orgLabel(u)?' · '+esc(orgLabel(u)):''}</span>${repChip(r,type,date)}</div>
+    ${daily?`<div class="rep-auto"><span>자동 집계</span><b>주문 ${st.count}건</b><b>매출 ${won(st.sales)}</b><b>신규 ${st.count-st.renew}건 · 연장 ${st.renew}건</b></div>`:repWeekAutoHtml(uid)}
+    ${body}${fb}
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">닫기</button>${r&&canComment(u)?`<button class="btn btn-primary" onclick="repSaveComment(${r.id})">피드백 저장</button>`:''}</div>`, true);
+}
+async function repSaveComment(id){
+  const r=repRows.find(x=>x.id===id); if(!r) return;
+  if(!canComment(userOf(r.userId))){ toast('피드백을 남길 권한이 없습니다'); return; }
+  const comment=document.getElementById('r_comment').value.trim();
+  const patch={comment, commentBy:comment?currentUser.name:''};
+  try{ await dbUpd('reports',id,patch); }catch(e){ return; }
+  Object.assign(r, patch, {commentAt:comment?new Date().toISOString():null});
+  closeModal(); toast(comment?'피드백을 저장했습니다':'피드백을 지웠습니다'); drawReports();
+}
+
+/* ---- 내 보고 제출 · 수정 ---- */
+async function repSave(type){
+  const me=currentUser;
+  if(me.role==='admin') return;
+  const daily=type==='daily', date=daily?repDay:repWeek;
+  if(daily && date>attToday()){ toast('미래 날짜의 보고는 작성할 수 없습니다'); return; }
+  const g=id=>document.getElementById(id);
+  const data={done:g('r_done').value.trim(), plan:g('r_plan').value.trim(), issue:g('r_issue').value.trim()};
+  if(daily) Object.assign(data, {calls:num0(g('r_calls').value), consults:num0(g('r_consults').value), leads:num0(g('r_leads').value)});
+  if(!data.done){ toast(daily?'오늘 한 일을 입력하세요':'이번 주 성과 · 리뷰를 입력하세요'); g('r_done').focus(); return; }
+  const cur=repOf(me.id,type,date);
+  try{
+    if(cur){ await dbUpd('reports',cur.id,data); Object.assign(cur,data); toast('보고를 수정했습니다'); }
+    else{ const row=await dbIns('reports',{userId:me.id, type, date, ...data}); repMerge([row]); if(daily&&date===attToday()) repMineDay=date; toast(daily?'일간 보고를 제출했습니다':'주간 보고를 제출했습니다'); }
+  }catch(e){ return; }
+  drawReports();
 }
 
 /* ============================================================
