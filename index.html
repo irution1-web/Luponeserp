@@ -611,6 +611,21 @@ tr.selected{background:var(--primary-soft)!important}
 #rvHist .wl-doc{margin-bottom:6px}
 #rvHist .wl-sec:first-child{margin-top:10px}
 .wl-week .wl-rs{font-size:12px;color:#B23B30;white-space:normal}
+/* ---- 콜 기록 필터 ---- */
+.lf-bar .ld-day input{width:150px}
+.lf-tilde{color:var(--muted);font-weight:700}
+.lf-quick{display:flex;gap:4px}
+.lf-quick .mini-btn{padding:6px 10px}
+.lf-quick .mini-btn.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.lf-bar #lfQ{width:240px}
+.lf-reset{font-size:12.5px;font-weight:700;margin-left:4px}
+.lf-hint{font-size:12px;color:var(--muted);white-space:normal}
+#ldSumTable td.lf-pick{cursor:pointer}
+#ldSumTable td.lf-pick:hover{background:var(--primary-soft);color:var(--primary)}
+#ldSumTable tr.lf-on td{background:#F3F6FD}
+.lf-note{gap:6px 18px}
+.lf-d{color:var(--muted);font-weight:600;margin-right:2px}
+.lf-more{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);flex-wrap:wrap}
 /* 이미지로 복사할 때 화면 밖에 그리는 보고서 (휴대폰 규칙이 들어가지 않게 늘 같은 모양) */
 .wl-cap{position:absolute;left:-10000px;top:0;width:720px;padding:28px 30px 30px;background:#fff;color:var(--text);z-index:-1;pointer-events:none}
 .wl-cap .wl-doc-h b{font-size:20px}
@@ -623,6 +638,12 @@ tr.selected{background:var(--primary-soft)!important}
 .wl-cap .wl-sum.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .wl-cap .wl-tile b{font-size:17px}
 @media(max-width:900px){
+  .lf-bar .ld-day input{flex:1 1 0;width:auto;min-width:0}
+  .lf-bar .ld-day .mini-btn{display:none}   /* 휴대폰: 날짜 칸을 넓게 (앞뒤 이동은 빠른 선택으로) */
+  .lf-quick{width:100%}
+  .lf-quick .mini-btn{flex:1 1 0;min-height:38px}
+  .lf-bar #lfQ{flex:1 1 55%;width:auto;min-width:0}
+  .lf-bar select{flex:1 1 130px;min-width:0;max-width:none}
   .wl-h{flex-wrap:wrap;padding:11px 14px}
   .wl-h span{display:block;margin:2px 0 0}
   .wl-g{padding:10px 14px}
@@ -1303,7 +1324,7 @@ function logout(){
   currentUser=null; clearSession();
   attRows=[]; attTouch(); attSelUser=null; attMonth=null; attDay=null; attCfg=null; attNet=null;
   repRows=[]; repTab='daily'; repDay=null; repWeek=null; repMineDay=null; repLogged=null; wlReset();
-  ldTab='list'; ldStatus=null; ldUser='all'; ldBatch=''; ldQ=''; ldPage=0; ldSel=new Set(); ldData={counts:{},total:0,rows:[]}; ldBatches=[]; ldFeedDay=null; ldFeedUser='all'; ldDay=null; ldCur=null; ldDraft=null; ldProg={}; ldRcStop(); ldFillReset(); bdReset();
+  ldTab='list'; ldStatus=null; ldUser='all'; ldBatch=''; ldQ=''; ldPage=0; ldSel=new Set(); ldData={counts:{},total:0,rows:[]}; ldBatches=[]; ldFeedDay=null; ldFeedTo=null; ldFeedUser='all'; ldFeedTeam='all'; ldFeedSt=''; ldFeedQ=''; ldFeedOld=false; ldFeedBusy=false; ldDay=null; ldCur=null; ldDraft=null; ldProg={}; ldRcStop(); ldFillReset(); bdReset();
   document.getElementById('appView').style.display='none';
   document.getElementById('loginView').style.display='flex';
   document.getElementById('loginId').value=''; document.getElementById('loginPw').value='';
@@ -4597,7 +4618,9 @@ const ldRcLate = x => x.status==='재통화' && !!x.recallDate && (x.recallDate<
 const ldRcTag = (x, sp, live) => x.status==='재통화'&&x.recallDate ? `${sp}<span class="ld-rct${live&&ldRcLate(x)?' late':''}">${dayLabel(x.recallDate)}${x.recallTime?' '+esc(x.recallTime):''}${live&&ldRcLate(x)?' 지남':''}</span>` : '';
 let ldReady=true, ldTab='list', ldStatus=null, ldUser='all', ldBatch='', ldQ='', ldPage=0;
 let ldData={counts:{},total:0,rows:[],parts:null}, ldBatches=[], ldSel=new Set(), ldDraft=null, ldCur=null;
-let ldFeedDay=null, ldFeedUser='all', ldFeed={total:0,byUser:[],rows:[]};
+let ldFeedDay=null, ldFeedTo=null, ldFeedUser='all', ldFeedTeam='all', ldFeedSt='', ldFeedQ='', ldFeedOld=false, ldFeedBusy=false,
+    ldFeed={total:0,byUser:[],rows:[],counts:{},searched:0,matched:0};   // 콜 기록: 기간 = ldFeedDay ~ ldFeedTo
+const LD_FEED_PAGE=300, LD_FEED_MAX_DAYS=92;
 let ldDay=null, ldNoDay=false;   // 디비 목록 날짜별 보기 (배정날짜 기준) / 날짜 보기를 못 쓰는 DB (SQL 실행 전)
 const ldSetupNote = () => `<div class="org-note" style="margin:0">콜 DB 기능을 쓰려면 Supabase에서 <b>supabase_콜디비_추가.sql</b>을 먼저 실행해주세요.</div>`;
 const ldSchemaErr = error => SCHEMA_ERR.test(((error&&error.message)||'')+' '+((error&&error.code)||''));
@@ -4727,15 +4750,51 @@ async function ldLoadBatches(){
     if(!error) ldBatches=(data||[]).filter(b=>amAdmin()||inScope(b.createdBy)).sort((a,b)=>b.id-a.id);
   }catch(e){}
 }
-async function ldLoadFeed(){
-  const users = !isMgr() ? [currentUser.id] : (ldFeedUser==='all' ? [...scopeIds()] : (inScope(parseInt(ldFeedUser))?[parseInt(ldFeedUser)]:[]));
-  let res;
-  try{ res=await sb.rpc('lead_call_feed',{p_users:users, p_date:ldFeedDay, p_limit:300}); }
-  catch(e){ toast('콜 기록을 불러오지 못했습니다. 인터넷 연결을 확인하세요'); return false; }
+/* 콜 기록: 보이는 직원 (소속 · 직원 필터) */
+const ldFeedTeamOk = u => ldFeedTeam==='all' || (ldFeedTeam==='none' ? !u.teamId : String(u.teamId)===String(ldFeedTeam));
+function ldFeedUsers(){
+  if(!isMgr()) return [currentUser.id];
+  if(ldFeedUser!=='all'){ const id=parseInt(ldFeedUser); return inScope(id)?[id]:[]; }
+  if(ldFeedTeam==='all') return [...scopeIds()];
+  return ldStaff().filter(ldFeedTeamOk).map(u=>u.id);
+}
+function ldFeedTeams(){   // 내 범위에 있는 팀 (2개 이상일 때만 소속 필터를 보여 줌)
+  const m=new Map(); let none=false;
+  ldStaff().forEach(u=>{ if(u.teamId){ if(!m.has(u.teamId)) m.set(u.teamId, orgLabel(u)); } else none=true; });
+  const list=[...m.entries()].map(([id,label])=>({id:String(id), label})).sort((a,b)=>a.label.localeCompare(b.label,'ko'));
+  if(none && list.length) list.push({id:'none', label:'팀 미배정 (본부 소속 등)'});
+  return list;
+}
+const ldDayN = (a,b) => Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000);
+function ldFeedMatch(c, q){   // SQL 실행 전(예전 함수)일 때 화면에서 거르는 규칙 — 서버와 같음
+  if(!q) return true;
+  const ql=q.toLowerCase(), qd=q.replace(/\D/g,''), ph=/^[0-9 ()+.-]+$/.test(q)&&qd.length>=3;
+  const has=v=>v!=null&&String(v).toLowerCase().includes(ql);
+  return has(c.name)||has(c.comment)||has(c.phone)||has(c.platform)||has(c.region)||(ph&&String(c.phone||'').replace(/\D/g,'').includes(qd));
+}
+async function ldLoadFeed(more){
+  const users=ldFeedUsers(), from=ldFeedDay, to=ldFeedOld?ldFeedDay:(ldFeedTo||ldFeedDay);
+  let res=null;
+  try{
+    if(!ldFeedOld){
+      res=await sb.rpc('lead_call_search',{p_users:users, p_from:from, p_to:to, p_status:ldFeedSt||null, p_q:ldFeedQ||null, p_limit:LD_FEED_PAGE, p_offset:more?ldFeed.rows.length:0});
+      if(res.error && ldSchemaErr(res.error)){ ldFeedOld=true; ldFeedTo=ldFeedDay; res=null; }   // 콜 기록 필터 SQL 실행 전 → 예전 방식
+    }
+    if(ldFeedOld && !res) res=await sb.rpc('lead_call_feed',{p_users:users, p_date:from, p_limit:3000});
+  }catch(e){ toast('콜 기록을 불러오지 못했습니다. 인터넷 연결을 확인하세요'); return false; }
   if(res.error){ if(ldSchemaErr(res.error)) ldReady=false; else toast('콜 기록을 불러오지 못했습니다'); return false; }
   ldReady=true;
   const d=res.data||{};
-  ldFeed={total:d.total||0, byUser:d.byUser||[], rows:d.rows||[]};
+  if(ldFeedOld){   // 그날 최근 3,000건을 받아 화면에서 거름
+    const all=d.rows||[], j=all.filter(c=>ldFeedMatch(c, ldFeedQ)), counts={};
+    j.forEach(c=>{ counts[c.status]=(counts[c.status]||0)+1; });
+    const f=j.filter(c=>!ldFeedSt||c.status===ldFeedSt);
+    ldFeed={total:d.total||0, byUser:d.byUser||[], rows:f, counts, searched:j.length, matched:f.length, cut:(d.total||0)>all.length};
+  }else if(more){
+    const seen=new Set(ldFeed.rows.map(c=>c.id));
+    ldFeed.rows=ldFeed.rows.concat((d.rows||[]).filter(c=>!seen.has(c.id)));
+    ldFeed.matched=d.matched||0;
+  }else ldFeed={total:d.total||0, byUser:d.byUser||[], rows:d.rows||[], counts:d.counts||{}, searched:d.searched||0, matched:d.matched||0};
   return true;
 }
 
@@ -4864,45 +4923,112 @@ function ldSelDraw(){
   document.getElementById('ldSelCnt').textContent=`${ldSel.size}건 선택`;
 }
 /* 콜 기록 */
-function ldSetFeedDay(v){ if(!v) return; const t=attToday(); ldFeedDay=v>t?t:v; renderLeads(); }
+function ldSetFeedDay(v){ if(!v) return; const t=attToday(); v=v>t?t:v; ldFeedDay=v; ldFeedTo=v; renderLeads(); }   // 하루만
+function ldSetFeedRange(from, to){
+  const t=attToday();
+  from=from||ldFeedDay||t; to=ldFeedOld?from:(to||ldFeedTo||from);
+  if(from>t) from=t; if(to>t) to=t;
+  if(from>to) [from,to]=[to,from];
+  if(ldDayN(from,to)>=LD_FEED_MAX_DAYS){ from=addDays(to,-(LD_FEED_MAX_DAYS-1)); toast(`기간은 한 번에 최대 ${LD_FEED_MAX_DAYS}일까지 볼 수 있습니다`, 3000); }
+  ldFeedDay=from; ldFeedTo=to; renderLeads();
+}
+function ldFeedMove(n){   // 같은 길이만큼 앞뒤로
+  const to=ldFeedTo||ldFeedDay, span=ldDayN(ldFeedDay,to)+1, t=attToday();
+  let f=addDays(ldFeedDay,n*span), e=addDays(to,n*span);
+  if(e>t){ e=t; f=addDays(t,-(span-1)); }
+  ldSetFeedRange(f,e);
+}
+function ldFeedQuick(k){
+  const t=attToday();
+  const r={today:[t,t], yday:[addDays(t,-1),addDays(t,-1)], week:[addDays(t,-6),t], month:[t.slice(0,8)+'01',t]}[k];
+  if(r) ldSetFeedRange(r[0], r[1]);
+}
 function ldSetFeedUser(v){ ldFeedUser=v; renderLeads(); }
+function ldSetFeedTeam(v){
+  ldFeedTeam=v;
+  if(ldFeedUser!=='all'){ const u=userOf(parseInt(ldFeedUser)); if(!u||!ldFeedTeamOk(u)) ldFeedUser='all'; }
+  renderLeads();
+}
+function ldSetFeedSt(v){ ldFeedSt=v||''; renderLeads(); }
+function ldFeedSearch(){ const el=document.getElementById('lfQ'); ldFeedQ=el?el.value.trim():''; renderLeads(); }
+function ldFeedClearQ(){ ldFeedQ=''; renderLeads(); }
+function ldFeedReset(){ const t=attToday(); ldFeedDay=t; ldFeedTo=t; ldFeedUser='all'; ldFeedTeam='all'; ldFeedSt=''; ldFeedQ=''; renderLeads(); }
+async function ldFeedPick(uid, st){   // 집계표 숫자를 누르면 그 직원 · 결과로 거름
+  ldFeedUser=String(uid); ldFeedSt=st||'';
+  await renderLeads();
+  const el=document.getElementById('lfFeed'); if(el) el.scrollIntoView({block:'start'});
+}
+async function ldFeedMore(){
+  if(ldFeedBusy || ldFeedOld) return;
+  ldFeedBusy=true;
+  const b=document.getElementById('lfMoreBtn'); if(b){ b.disabled=true; b.textContent='불러오는 중...'; }
+  try{ await ldLoadFeed(true); }finally{ ldFeedBusy=false; }
+  const body=document.getElementById('ldBody');
+  if(body && currentPage==='leads' && ldTab==='calls') body.innerHTML=ldCallsHtml();
+}
 function ldCallsHtml(){
-  const mgr=isMgr(), f=ldFeed, day=ldFeedDay;
+  const mgr=isMgr(), f=ldFeed, today=attToday(), from=ldFeedDay, to=ldFeedOld?ldFeedDay:(ldFeedTo||ldFeedDay), one=from===to;
   const by=uid=>f.byUser.find(x=>x.userId===uid)||{total:0, st:{}};
-  const staff=mgr?ldStaff().filter(u=>ldFeedUser==='all'||String(u.id)===String(ldFeedUser)):[];
+  const staff=mgr?ldStaff().filter(u=>ldFeedTeamOk(u)&&(ldFeedUser==='all'||String(u.id)===String(ldFeedUser))):[];
+  const teams=mgr?ldFeedTeams():[];
+  const range=one?dayLabel(from):`${dayLabel(from)} ~ ${dayLabel(to)}`;
+  const goalOf=u=>{ let g=0; for(let d=from; d<=to; d=addDays(d,1)) if(!isWeekend(d)) g+=goalFor(u.id,d)||0; return g; };
+  const y=addDays(today,-1);
+  const quick=[['today','오늘',today,today],['yday','어제',y,y],...(ldFeedOld?[]:[['week','최근 7일',addDays(today,-6),today],['month','이번 달',today.slice(0,8)+'01',today]])];
+  const changed = ldFeedQ || ldFeedSt || ldFeedUser!=='all' || ldFeedTeam!=='all' || from!==today || to!==today;
+  const all=f.searched;
+  const pick=(u,s,v)=>`<td class="num lf-pick" onclick="ldFeedPick(${u.id},'${s}')" title="아래 목록을 ${esc(u.name)}${s?' · '+s:''}(으)로 거르기">${v}</td>`;
   return `
   <div class="card" style="margin-bottom:16px">
-    <div class="card-h"><h3>📞 ${dayLabel(day)} 콜 ${wonS(f.total)}건</h3>
-      <div class="att-ctl">
-        ${mgr?`<select id="ldFeedUserSel" onchange="ldSetFeedUser(this.value)" style="width:140px;padding:6px 10px;font-size:13px">
-          <option value="all">직원 전체</option>${ldStaff().map(u=>`<option value="${u.id}" ${String(ldFeedUser)===String(u.id)?'selected':''}>${esc(u.name)}</option>`).join('')}
-        </select>`:''}
-        <input type="date" id="ldFeedDayInp" value="${day}" max="${attToday()}" onchange="ldSetFeedDay(this.value)">
+    <div class="card-h"><h3>📞 ${range} 콜 ${wonS(f.total)}건</h3>${mgr&&staff.length?'<span class="lf-hint">숫자를 누르면 아래 목록이 그 직원 · 결과로 걸러집니다</span>':''}</div>
+    <div class="ld-filter lf-bar">
+      <div class="ld-day">
+        <button class="mini-btn" onclick="ldFeedMove(-1)" title="이전 기간">◀</button>
+        <input type="date" id="ldFeedDayInp" value="${from}" max="${today}" onchange="ldSetFeedRange(this.value, null)" title="시작일">
+        ${ldFeedOld?'':`<span class="lf-tilde">~</span><input type="date" id="ldFeedToInp" value="${to}" max="${today}" onchange="ldSetFeedRange(null, this.value)" title="종료일">`}
+        <button class="mini-btn" onclick="ldFeedMove(1)" title="다음 기간" ${to>=today?'disabled':''}>▶</button>
       </div>
+      <div class="lf-quick">${quick.map(([k,l,a,b])=>`<button class="mini-btn ${from===a&&to===b?'on':''}" onclick="ldFeedQuick('${k}')">${l}</button>`).join('')}</div>
+      ${teams.length>1?`<select id="lfTeamSel" onchange="ldSetFeedTeam(this.value)">
+        <option value="all">소속 전체</option>${teams.map(t=>`<option value="${t.id}" ${String(ldFeedTeam)===t.id?'selected':''}>${esc(t.label)}</option>`).join('')}
+      </select>`:''}
+      ${mgr?`<select id="ldFeedUserSel" onchange="ldSetFeedUser(this.value)">
+        <option value="all">직원 전체</option>${ldStaff().filter(ldFeedTeamOk).map(u=>`<option value="${u.id}" ${String(ldFeedUser)===String(u.id)?'selected':''}>${esc(u.name)}</option>`).join('')}
+      </select>`:''}
+      <input id="lfQ" value="${esc(ldFeedQ)}" placeholder="상호 · 번호 · 코멘트 검색" onkeydown="if(event.key==='Enter') ldFeedSearch()">
+      <button class="btn btn-ghost" onclick="ldFeedSearch()">검색</button>
+      ${changed?'<button class="link lf-reset" onclick="ldFeedReset()">필터 초기화</button>':''}
     </div>
-    ${mgr?`<div style="overflow-x:auto"><table id="ldSumTable"><thead><tr><th>직원</th><th>소속</th><th class="num">콜</th>${LD_RESULT.map(s=>`<th class="num">${s}</th>`).join('')}</tr></thead><tbody>
-    ${staff.map(u=>{ const b=by(u.id), g=isWeekend(day)?0:goalFor(u.id,day);
-      return `<tr><td><b>${esc(u.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(u.role)}</span></td>
+    ${ldFeedOld?`<div class="ld-daynote">기간 조회와 전체 검색을 쓰려면 Supabase에서 <b>supabase_콜기록필터_추가.sql</b>을 실행해주세요. 지금은 하루씩만 보이고${f.cut?', 검색은 그날 최근 3,000건 안에서만 합니다':''}.</div>`:''}
+    ${mgr&&staff.length?`<div style="overflow-x:auto"><table id="ldSumTable"><thead><tr><th>직원</th><th>소속</th><th class="num">콜</th>${LD_RESULT.map(s=>`<th class="num">${s}</th>`).join('')}</tr></thead><tbody>
+    ${staff.map(u=>{ const b=by(u.id), g=goalOf(u);
+      return `<tr class="${String(ldFeedUser)===String(u.id)?'lf-on':''}"><td><b>${esc(u.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(u.role)}</span></td>
       <td>${esc(orgLabel(u))||'<span style="color:var(--muted)">미배정</span>'}</td>
-      <td class="num">${g?`<b style="color:${b.total>=g?'var(--green)':'var(--stamp)'}">${wonS(b.total)}</b><span style="color:var(--muted)"> / ${wonS(g)}</span>`:`<b>${wonS(b.total)}</b>`}</td>
-      ${LD_RESULT.map(s=>`<td class="num">${b.st&&b.st[s]?wonS(b.st[s]):'<span style="color:var(--muted)">0</span>'}</td>`).join('')}</tr>`;}).join('')}
+      ${pick(u,'', g?`<b style="color:${b.total>=g?'var(--green)':'var(--stamp)'}">${wonS(b.total)}</b><span style="color:var(--muted)"> / ${wonS(g)}</span>`:`<b>${wonS(b.total)}</b>`)}
+      ${LD_RESULT.map(s=>pick(u,s, b.st&&b.st[s]?wonS(b.st[s]):'<span style="color:var(--muted)">0</span>')).join('')}</tr>`;}).join('')}
     </tbody></table></div>`:''}
   </div>
-  <div class="card">
-    <div class="card-h"><h3>콜별 결과 · 코멘트</h3><span style="font-size:12px;color:var(--muted)">${f.total>f.rows.length?`최근 ${wonS(f.rows.length)}건만 표시 · `:''}행을 누르면 디비와 통화 이력을 볼 수 있습니다</span></div>
+  <div class="card" id="lfFeed">
+    <div class="card-h"><h3>콜별 결과 · 코멘트</h3><span style="font-size:12px;color:var(--muted)">행을 누르면 디비와 통화 이력을 볼 수 있습니다</span></div>
+    <div class="tabs" style="padding:0 12px;margin-bottom:0" id="lfTabs">
+      <button class="tab ${ldFeedSt===''?'active':''}" onclick="ldSetFeedSt('')">전체 <span class="cnt">${wonS(all)}</span></button>
+      ${LD_RESULT.map(s=>`<button class="tab ${ldFeedSt===s?'active':''}" onclick="ldSetFeedSt('${s}')">${s} <span class="cnt">${wonS(f.counts[s]||0)}</span></button>`).join('')}
+    </div>
+    ${ldFeedQ||(mgr&&ldFeedUser!=='all')?`<div class="ld-daynote lf-note">${ldFeedQ?`<span>🔍 '<b>${esc(ldFeedQ)}</b>' 검색 ${wonS(all)}건 · <button class="link" onclick="ldFeedClearQ()">검색 지우기</button></span>`:''}${mgr&&ldFeedUser!=='all'?`<span>👤 <b>${esc(userOf(parseInt(ldFeedUser))?.name||'')}</b> · <button class="link" onclick="ldSetFeedUser('all')">직원 전체 보기</button></span>`:''}</div>`:''}
     <div style="overflow-x:auto">
     ${f.rows.length?`<table id="ldFeedTable"><thead><tr><th>시각</th>${mgr?'<th>직원</th>':''}<th>상호</th><th>플랫폼</th><th>전화번호</th><th>결과</th><th>코멘트</th></tr></thead><tbody>
-    ${f.rows.map(c=>`<tr style="cursor:pointer" onclick="ldOpen(${c.leadId})">
-      <td class="att-t">${kst(c.calledAt).hm}</td>
+    ${f.rows.map(c=>{ const k=kst(c.calledAt)||{date:'',hm:''}; return `<tr style="cursor:pointer" onclick="ldOpen(${c.leadId})">
+      <td class="att-t">${one?k.hm:`<span class="lf-d">${k.date?parseInt(k.date.slice(5,7))+'/'+parseInt(k.date.slice(8)):''}</span> ${k.hm}`}</td>
       ${mgr?`<td>${esc(userOf(c.userId)?.name||'-')}</td>`:''}
       <td class="ld-name"><b>${esc(c.name||'(삭제된 디비)')}</b>${c.category||c.region?` <span style="font-size:11px;color:var(--muted)" title="${esc(c.region||'')}">${esc([c.category,c.region].filter(Boolean).join(' · '))}</span>`:''}</td>
       <td>${c.platform?`<span class="ld-pf">${esc(c.platform)}</span>`:'<span style="color:var(--muted)">-</span>'}</td>
       <td class="att-t">${esc(c.phone||'')}</td>
       <td>${ldChip(c.status)}${ldRcTag(c,' ')}</td>
       <td class="ld-cmt wide" title="${esc(c.comment||'')}">${esc(c.comment||'')}</td>
-    </tr>`).join('')}
-    </tbody></table>`:'<div class="empty">이 날짜의 콜 기록이 없습니다.</div>'}
+    </tr>`;}).join('')}
+    </tbody></table>`:`<div class="empty">${ldFeedQ||ldFeedSt||(mgr&&(ldFeedUser!=='all'||ldFeedTeam!=='all'))?'조건에 맞는 콜 기록이 없습니다.':(one?'이 날짜의 콜 기록이 없습니다.':'이 기간의 콜 기록이 없습니다.')}</div>`}
     </div>
+    ${f.rows.length&&f.rows.length<f.matched?`<div class="lf-more"><span>${wonS(f.matched)}건 중 ${wonS(f.rows.length)}건 표시</span>${ldFeedOld?'':`<button class="btn btn-ghost" id="lfMoreBtn" onclick="ldFeedMore()">${wonS(Math.min(LD_FEED_PAGE, f.matched-f.rows.length))}건 더 보기</button>`}</div>`:''}
   </div>`;
 }
 
@@ -6515,8 +6641,18 @@ const GD_SECTIONS=[
 @mgr - 담당자를 바꾸면 바꾼 날이 새 배정날짜가 됩니다. 미배정 디비는 등록일 기준입니다.
 
 ### 콜 기록 탭
-@member 콜 기록 탭에서는 날짜를 골라 그날 내가 한 통화와 코멘트를 시간순으로 다시 봅니다.
-@mgr 콜 기록 탭은 날짜별 통화 내역과 코멘트를 시간순으로 보여줍니다. 직원별 콜 수(목표 대비)와 결과별 건수 요약표가 함께 나오고, 직원을 골라 볼 수 있습니다.
+@member 콜 기록 탭에서는 내가 한 통화와 코멘트를 최신순으로 다시 봅니다.
+@mgr 콜 기록 탭은 통화 내역과 코멘트를 최신순으로 보여줍니다. 위에는 직원별 콜 수(목표 대비)와 결과별 건수 집계표가 나옵니다.
+
+| 필터 | 쓰는 법 |
+| 기간 | [오늘] · [어제] · [최근 7일] · [이번 달]을 누르거나 시작일 ~ 종료일을 직접 고릅니다. ◀ ▶는 같은 길이만큼 앞뒤로 옮깁니다. 한 번에 최대 92일 |
+@mgr | 소속 · 직원 | 소속(팀)과 직원을 골라 그 사람 기록만 봅니다. 소속은 팀이 둘 이상 보이는 관리자에게만 나옵니다 |
+| 통화 결과 | 목록 위 탭(전체 · 부재 · 재통화 · 가망 · 거절 · 계약 · 결번)을 누릅니다. 탭의 숫자는 기간 · 검색 기준 건수 |
+| 검색 | 상호 · 전화번호 · 코멘트 · 플랫폼 · 주소로 찾습니다. 숫자만 넣으면 전화번호로도 찾습니다 |
+
+- 기간이 하루보다 길면 시각 앞에 날짜가 붙습니다. 300건이 넘으면 맨 아래 [더 보기]로 이어서 봅니다.
+- [필터 초기화]를 누르면 오늘 · 전체로 돌아갑니다.
+@mgr - 집계표의 숫자를 누르면 아래 목록이 그 직원 · 그 결과로 바로 걸러집니다. 기간을 넓히면 목표도 그 기간의 평일 수만큼 합쳐서 보여 줍니다.
 
 @mgr ### 디비 등록
 @mgr
