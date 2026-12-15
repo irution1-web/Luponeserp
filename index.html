@@ -555,6 +555,70 @@ tr.selected{background:var(--primary-soft)!important}
   .no-print{display:none!important}
 }
 
+/* ---- 업무 히스토리 · 일간 업무 보고서 ---- */
+.wl-box{border:1px solid var(--line);border-radius:12px;margin:6px 0 18px;overflow:hidden;background:#fff}
+.wl-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;background:#FAFBF8;border-bottom:1px solid var(--line)}
+.wl-h b{font-size:14.5px;white-space:nowrap}
+.wl-h span{font-size:12px;color:var(--muted);margin-left:8px;white-space:normal}
+.wl-g{padding:10px 16px 10px;border-bottom:1px solid var(--line)}
+.wl-g:last-child{border-bottom:0}
+.wl-gh{display:flex;align-items:center;gap:8px;min-height:30px}
+.wl-gh b{font-size:13.5px;white-space:nowrap}
+.wl-gh em{font-style:normal;font-size:12.5px;color:var(--primary);font-weight:700;flex:1;white-space:nowrap}
+.wl-empty{font-size:12.5px;color:var(--muted);padding:0 0 4px;white-space:normal}
+.wl-row{display:flex;align-items:center;gap:6px 12px;padding:8px 0;border-top:1px dashed var(--line);flex-wrap:wrap}
+.wl-gh+.wl-row{margin-top:6px}
+.wl-main{flex:1 1 220px;min-width:0;white-space:normal;line-height:1.55;word-break:break-word}
+.wl-main b{font-size:14px;margin-right:8px}
+.wl-main span{font-size:13px;color:#5B6274}
+.wl-tag{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:#EEF1F6;color:#3F4553;white-space:nowrap}
+.wl-tag.win{background:#E3F3EA;color:#126B45}
+.wl-tag.lost{background:#FBE9E7;color:#B23B30}
+.wl-tag.warn{background:var(--amber-soft);color:var(--amber)}
+.wl-when{font-size:12.5px;font-weight:700;color:var(--primary);white-space:nowrap;min-width:96px}
+.wl-btns{display:flex;gap:6px;margin-left:auto}
+.wl-chips{display:flex;flex-wrap:wrap;gap:8px}
+.wl-chips button{padding:8px 14px;border:1px solid var(--line);border-radius:99px;font-size:13.5px;font-weight:600;background:#fff;white-space:nowrap}
+.wl-chips button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.wl-opt{font-weight:500;color:var(--muted);font-size:12px;white-space:normal}
+.wl-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px 14px;flex-wrap:wrap}
+.wl-foot span{font-size:12px;color:var(--muted);white-space:normal;text-align:right;flex:1 1 220px}
+.wl-doc-h{display:flex;justify-content:space-between;align-items:flex-end;gap:6px 12px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.wl-doc-h b{font-size:18px;margin-right:10px}
+.wl-doc-h span{font-size:14px;font-weight:700;color:var(--primary)}
+.wl-doc-h .who{font-size:12.5px;color:var(--muted);white-space:normal}
+.wl-sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 4px}
+.wl-sum.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wl-tile{background:#F6F6F2;border-radius:10px;padding:10px 12px;min-width:0}
+.wl-tile span{display:block;font-size:11.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.wl-tile b{font-size:17px;white-space:nowrap}
+.wl-tile em{display:block;font-style:normal;font-size:11px;color:var(--muted);white-space:normal;line-height:1.4}
+.wl-sec{margin-top:16px}
+.wl-sec h4{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:8px;padding-bottom:6px;border-bottom:2px solid var(--text);white-space:nowrap}
+.wl-sec h4 em{font-style:normal;font-size:12.5px;color:var(--primary);font-weight:700}
+.wl-sec h4+.wl-row,.wl-sec .wl-tally+.wl-row{border-top:0}
+.wl-sec .rep-text{padding-top:8px}
+.wl-tally{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 2px}
+.wl-tally span{font-size:12px;background:#FBE9E7;color:#B23B30;border-radius:6px;padding:3px 9px;white-space:nowrap}
+#rvHist .wl-doc{margin-bottom:6px}
+#rvHist .wl-sec:first-child{margin-top:10px}
+.wl-week .wl-rs{font-size:12px;color:#B23B30;white-space:normal}
+@media(max-width:900px){
+  .wl-h{flex-wrap:wrap;padding:11px 14px}
+  .wl-h span{display:block;margin:2px 0 0}
+  .wl-g{padding:10px 14px}
+  .wl-row{column-gap:8px;row-gap:4px}
+  .wl-when{order:0;flex:0 0 100%;min-width:0}
+  .wl-main{order:1;flex:1 1 0;min-width:0}
+  .wl-btns{order:2;margin-left:0}
+  .wl-row::after{content:'';order:3;flex:0 0 100%;height:0}
+  .wl-tag{order:4}
+  .wl-foot span{text-align:left;flex:1 1 100%}
+  .wl-foot .btn{flex:1 1 100%}
+  .wl-sum.n4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wl-tile b{font-size:16px}
+}
+
 /* ============================================================
    휴대폰 화면 (폭 900px 이하) — PC 화면에는 영향 없음
    1) 메뉴: 위쪽 [☰ 메뉴] 버튼 → 메뉴 이름이 보이는 메뉴판
@@ -1219,7 +1283,7 @@ function logout(){
   connBanner(false);
   currentUser=null; clearSession();
   attRows=[]; attTouch(); attSelUser=null; attMonth=null; attDay=null; attCfg=null; attNet=null;
-  repRows=[]; repTab='daily'; repDay=null; repWeek=null; repMineDay=null; repLogged=null;
+  repRows=[]; repTab='daily'; repDay=null; repWeek=null; repMineDay=null; repLogged=null; wlReset();
   ldTab='list'; ldStatus=null; ldUser='all'; ldBatch=''; ldQ=''; ldPage=0; ldSel=new Set(); ldData={counts:{},total:0,rows:[]}; ldBatches=[]; ldFeedDay=null; ldFeedUser='all'; ldDay=null; ldCur=null; ldDraft=null; ldProg={}; ldRcStop(); ldFillReset(); bdReset();
   document.getElementById('appView').style.display='none';
   document.getElementById('loginView').style.display='flex';
@@ -4198,7 +4262,7 @@ async function renderReports(){
   el.innerHTML='<div class="card"><div class="empty">업무 보고를 불러오는 중...</div></div>';
   if(repTab==='daily') await repLoad(repDay, repDay);
   else await repLoad(repWeek, addDays(repWeek,6));
-  await Promise.all([repMyGoalRefresh(), repLoadLogged(), bdLoadForReports()]);
+  await Promise.all([repMyGoalRefresh(), repLoadLogged(), bdLoadForReports(), wlLoadForReports()]);
   if(currentPage!=='reports') return;
   if(!repReady){ el.innerHTML=`<div class="card"><div class="card-b">${repSetupNote()}</div></div>`; return; }
   drawReports();
@@ -4252,11 +4316,12 @@ function repDailyMine(){
         <div class="field"><label>가망 고객 수${pf&&pf.leads?' '+hint(`콜 DB 가망 ${wonS(pf.leads)}곳`):''}</label><input type="number" min="0" id="r_leads" value="${r?r.leads||0:(pf&&pf.leads||'')}" placeholder="0"></div>
       </div>
       ${goalBoxHtml(goalFor(me.id,ds), calls0, ds===attToday())}
-      <div class="field"><label>오늘 한 일 <span class="req">*</span>${bdFillBtn('done')}</label><textarea id="r_done" rows="4" style="resize:vertical;line-height:1.7" placeholder="예: ○○식당 플레이스 상담, △△카페 연장 안내, 신규 콜 40건">${esc(r?.done||'')}</textarea></div>
-      <div class="field"><label>내일 계획${ds===attToday()?bdFillBtn('plan'):''}</label><textarea id="r_plan" rows="3" style="resize:vertical;line-height:1.7">${esc(r?.plan||'')}</textarea></div>
+      ${wlBoxHtml()}
+      <div class="field"><label>오늘 한 일 ${wl.off?'<span class="req">*</span>':'<span class="wl-opt">히스토리에 적지 않은 업무 · 히스토리가 없으면 꼭 적어 주세요</span>'}${bdFillBtn('done')}</label><textarea id="r_done" rows="4" style="resize:vertical;line-height:1.7" placeholder="예: ○○식당 플레이스 상담, △△카페 연장 안내, 신규 콜 40건">${esc(r?.done||'')}</textarea></div>
+      <div class="field"><label>내일 계획</label><textarea id="r_plan" rows="3" style="resize:vertical;line-height:1.7">${esc(r?.plan||'')}</textarea></div>
       <div class="field"><label>특이사항 · 요청</label><textarea id="r_issue" rows="2" style="resize:vertical;line-height:1.7">${esc(r?.issue||'')}</textarea></div>
       ${repCommentHtml(r)}
-      <div style="display:flex;justify-content:flex-end"><button class="btn btn-primary" onclick="repSave('daily')">${r?'수정 저장':'제출'}</button></div>
+      <div class="wl-foot"><span>히스토리와 위 내용을 한 장으로 정리해 보여 줍니다. 확인한 뒤 그 창에서 ${r?'수정 저장':'제출'}합니다.</span><button class="btn btn-primary" id="repMakeBtn" onclick="repMake()">📄 ${r?'보고서 다시 만들기':'보고서 만들기'}</button></div>
     </div>
   </div>`;
 }
@@ -4304,6 +4369,7 @@ function repWeekAutoHtml(uid){
   const days=repWeekDays(), today=attToday(), w=repWeekStat(uid), due=repNextDue(uid);
   return `
   <div class="rep-auto"><span>자동 집계</span><b>주문 ${w.count}건</b><b>매출 ${won(w.sales)}</b><b>콜 ${wonS(w.calls)}건${w.goal?` <span class="rep-goalnote">/ 목표 ${wonS(w.goal)}건 (${goalPct(w.calls,w.goal)}% · 평일 ${w.goalDays}일 기준)</span>`:''}</b><b>상담 ${wonS(w.consults)}건</b><b>가망 ${wonS(w.leads)}명</b><b>일간 보고 ${w.dailyCnt}일 제출</b></div>
+  ${wlWeekLine(uid)}
   <div style="overflow-x:auto;margin-bottom:14px">
   <table class="rep-week"><thead><tr><th>날짜</th><th class="num">주문</th><th class="num">매출</th><th class="num">콜</th><th class="num">상담</th><th class="num">가망</th><th>일간 보고</th></tr></thead><tbody>
   ${days.map(ds=>{
@@ -4378,8 +4444,10 @@ function repView(uid, type, date){
   if(!u || !inScope(uid)){ toast('조회 권한이 없습니다'); return; }
   const r=repOf(uid,type,date), daily=type==='daily';
   const st=daily?repOrderStat(uid,date,date):null;
-  const body = !r ? '<div class="empty" style="padding:24px">아직 제출하지 않았습니다.</div>' : `
+  const hist = daily&&!wl.off ? '<div id="rvHist"></div>' : '';
+  const body = !r ? '<div class="empty" style="padding:24px">아직 제출하지 않았습니다.</div>'+hist : `
     ${daily?`<div class="rep-auto"><span>직접 입력</span><b>콜 ${wonS(r.calls||0)}건${goalFor(uid,date)?` <span class="rep-goalnote">/ 목표 ${wonS(goalFor(uid,date))}건 (${goalPct(r.calls||0,goalFor(uid,date))}%)</span>`:''}</b><b>상담 ${wonS(r.consults||0)}건</b><b>가망 고객 ${wonS(r.leads||0)}명</b></div>`:''}
+    ${hist}
     <div class="rep-sub">${daily?'오늘 한 일':'이번 주 성과 · 리뷰'}</div>${repText(r.done)}
     <div class="rep-sub">${daily?'내일 계획':'다음 주 계획'}</div>${repText(r.plan)}
     <div class="rep-sub">${daily?'특이사항 · 요청':'건의 · 요청'}</div>${repText(r.issue)}`;
@@ -4394,8 +4462,10 @@ function repView(uid, type, date){
     ${daily?`<div class="rep-auto"><span>자동 집계</span><b>주문 ${st.count}건</b><b>매출 ${won(st.sales)}</b><b>신규 ${st.count-st.renew}건 · 연장 ${st.renew}건</b></div>`:repWeekAutoHtml(uid)}
     ${body}${fb}
   </div>
-  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">닫기</button>${r&&canComment(u)?`<button class="btn btn-primary" onclick="repSaveComment(${r.id})">피드백 저장</button>`:''}</div>`, true);
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">닫기</button>${daily?`<button class="btn btn-ghost" id="rvCopyBtn" style="display:none" onclick="wlCopy()">📋 글자로 복사</button>`:''}${r&&canComment(u)?`<button class="btn btn-primary" onclick="repSaveComment(${r.id})">피드백 저장</button>`:''}</div>`, true);
+  wlText='';
   bdRvLoad(uid, type, date);
+  wlRvLoad(uid, type, date);
 }
 async function repSaveComment(id){
   const r=repRows.find(x=>x.id===id); if(!r) return;
@@ -4416,7 +4486,8 @@ async function repSave(type){
   const g=id=>document.getElementById(id);
   const data={done:g('r_done').value.trim(), plan:g('r_plan').value.trim(), issue:g('r_issue').value.trim()};
   if(daily) Object.assign(data, {calls:num0(g('r_calls').value), consults:num0(g('r_consults').value), leads:num0(g('r_leads').value)});
-  if(!data.done){ toast(daily?'오늘 한 일을 입력하세요':'이번 주 성과 · 리뷰를 입력하세요'); g('r_done').focus(); return; }
+  const hasHist = daily && !wl.off && wlOf(me.id,date).length>0;   // 히스토리가 있으면 '오늘 한 일'은 비워도 됨
+  if(!data.done && !hasHist){ toast(daily?(wl.off?'오늘 한 일을 입력하세요':'업무 히스토리를 추가하거나 오늘 한 일을 입력하세요'):'이번 주 성과 · 리뷰를 입력하세요'); if(document.getElementById('wlDoc')) closeModal(); g('r_done').focus(); return; }
   const cur=repOf(me.id,type,date);
   try{
     if(cur){ await dbUpd('reports',cur.id,data); Object.assign(cur,data); toast('보고를 수정했습니다'); }
@@ -4426,6 +4497,7 @@ async function repSave(type){
       const row=await dbIns('reports',ins); repMerge([row]); if(daily&&date===attToday()) repMineDay=date; toast(daily?'일간 보고를 제출했습니다':'주간 보고를 제출했습니다');
     }
   }catch(e){ return; }
+  if(document.getElementById('wlDoc')) closeModal();   // [보고서 만들기] 창에서 제출한 경우
   drawReports();
 }
 
@@ -5763,18 +5835,10 @@ function bdDoneText(){
   if(pro.length) lines.push(`가망 ${pro.length}곳: ${fmt(pro)}`);
   return lines.join('\n');
 }
-function bdPlanText(){
-  const s=bd.stats[currentUser.id]||{}, rc=bdRecallSplit(), all=[...rc.late, ...rc.today, ...rc.later];
-  const lines=[];
-  if(all.length) lines.push(`[콜 DB] 재통화 ${all.length}건: `+all.slice(0,10).map(l=>`${l.name||'(상호 없음)'} ${dayLabel(l.recallDate)}${l.recallTime?' '+l.recallTime:''}`).join(', ')+(all.length>10?` 외 ${all.length-10}건`:''));
-  if(rc.none.length) lines.push(`재통화 (날짜 미정) ${rc.none.length}건`);
-  lines.push(`남은 대기 디비 ${wonS(s.waiting||0)}건`);
-  return lines.join('\n');
-}
-function bdFillText(kind){
-  const el=document.getElementById(kind==='plan'?'r_plan':'r_done'); if(!el) return;
+function bdFillText(kind){   // '오늘 한 일' 칸에만 있음 (내일 계획은 직접 적음)
+  const el=document.getElementById('r_done'); if(!el) return;
   if(!bdOn(repDay)){ toast('콜 DB 기록을 불러오지 못했습니다'); return; }
-  const text=kind==='plan'?bdPlanText():bdDoneText();
+  const text=bdDoneText();
   el.value = el.value.trim() ? el.value.replace(/\s+$/,'')+'\n\n'+text : text;
   el.focus();
   toast('콜 기록으로 채웠습니다 · 필요한 내용을 덧붙여 주세요', 3000);
@@ -5852,6 +5916,270 @@ function bdWeekLine(uid){
   return `<div class="rep-auto bd-rv" id="bdWeek"><span>콜 DB 기록</span><b>콜 ${wonS(s.total||0)}건</b><b>통화 연결 ${wonS(bdConn(s))}건</b><b>가망 ${wonS(bdSt(s,'가망'))}</b><b>계약 ${wonS(bdSt(s,'계약'))}</b><b>재통화 ${wonS(bdSt(s,'재통화'))}</b></div>`;
 }
 /* ============================================================
+   업무 히스토리 → 보고서 만들기 (일간 보고)
+   · 하루 중 수시로 가망 고객 / 계약 / 거절 · 미계약 / 내일 일정을 한 건씩 적어 둠 (적는 즉시 저장)
+   · [보고서 만들기] = 히스토리 + 숫자 + 메모를 한 장으로 정리 → 확인 후 제출 · 글자로 복사
+   · DB: work_logs (supabase_업무히스토리_추가.sql). SQL 실행 전에는 안내만 띄우고 기존 방식 그대로 제출
+============================================================ */
+const WL_KINDS=[
+  {k:'가망', c:'pro',  t:'가망 고객',     unit:'곳', empty:'관심을 보인 업체 · 반응 · 다음 연락일'},
+  {k:'계약', c:'win',  t:'계약',          unit:'건', empty:'계약된 업체 · 상품 · 금액'},
+  {k:'거절', c:'lost', t:'거절 · 미계약', unit:'건', empty:'안 된 업체와 그 사유'},
+  {k:'일정', c:'todo', t:'내일 일정',     unit:'건', empty:'내일 할 재통화 · 미팅 약속'},
+];
+const WL_REASONS=['가격 부담','타 업체 이용 중','필요 없음','효과 의심','결정권자 부재','시기 아님','기타'];
+let wl={off:false, rows:[], loaded:new Set()}, wlBusy=false, wlText='';
+function wlReset(){ wl={off:false, rows:[], loaded:new Set()}; wlBusy=false; wlText=''; }
+const wlSetupNote = () => `<div class="org-note" style="margin:4px 0 16px">업무 히스토리(가망 · 계약 · 거절 · 내일 일정)를 쓰려면 Supabase에서 <b>supabase_업무히스토리_추가.sql</b>을 먼저 실행해주세요. 실행 전에는 아래 칸만으로 보고서를 만들 수 있습니다.</div>`;
+
+/* ---- 불러오기 ---- */
+async function wlLoad(from, to, ids){
+  if(wl.off || !sb || !ids.length) return;
+  try{
+    const {data,error}=await sb.from('work_logs').select('*').gte('date',from).lte('date',to).in('userId',ids).order('id');
+    if(error){ if(SCHEMA_ERR.test((error.message||'')+' '+(error.code||''))) wl.off=true; return; }
+    wl.rows=wl.rows.filter(x=>x.date<from||x.date>to||!ids.includes(x.userId)).concat(data||[]);
+    for(let d=from; d<=to; d=addDays(d,1)) ids.forEach(id=>wl.loaded.add(id+'|'+d));
+  }catch(e){}
+}
+const wlIds = () => { const ids=isMgr()?repStaff().map(u=>u.id):[]; if(currentUser.role!=='admin') ids.push(currentUser.id); return [...new Set(ids)]; };
+async function wlLoadForReports(){
+  if(!currentUser) return;
+  if(repTab==='daily') await wlLoad(repDay, repDay, wlIds()); else await wlLoad(repWeek, addDays(repWeek,6), wlIds());
+}
+const wlOf = (uid, date) => wl.rows.filter(x=>x.userId===uid&&x.date===date);
+const wlKind = (list, k) => list.filter(x=>x.kind===k);
+function wlSorted(list, k){
+  const rows=wlKind(list,k);
+  if(k==='일정') rows.sort((a,b)=>((a.nextDate||'9')+(a.nextTime||'99')).localeCompare((b.nextDate||'9')+(b.nextTime||'99'))||a.id-b.id);
+  else rows.sort((a,b)=>a.id-b.id);
+  return rows;
+}
+function wlNextDay(ds){ let d=addDays(ds,1); while(isWeekend(d)) d=addDays(d,1); return d; }   // 다음 근무일
+const wlAmt = rows => rows.reduce((s,x)=>s+(+x.amount||0),0);
+function wlCount(K, rows){ const a=K.k==='계약'?wlAmt(rows):0; return rows.length+K.unit+(a?' · '+won(a):''); }
+function wlReasonTally(rows){   // 거절 사유별 건수 (많은 순)
+  const m={}; rows.forEach(x=>{ const k=x.reason||'사유 미입력'; m[k]=(m[k]||0)+1; });
+  return Object.entries(m).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+}
+function wlTag(x){
+  if(x.kind==='가망') return x.nextDate?`다음 연락 ${dayLabel(x.nextDate)}`:'';
+  if(x.kind==='계약') return x.amount?won(+x.amount):'';
+  if(x.kind==='거절') return x.reason||'사유 미입력';
+  return [x.nextDate?dayLabel(x.nextDate):'', x.nextTime||''].filter(Boolean).join(' ');
+}
+function wlRowHtml(x, edit){
+  const K=WL_KINDS.find(k=>k.k===x.kind)||WL_KINDS[0], tag=wlTag(x);
+  return `<div class="wl-row" data-id="${x.id}">
+    ${x.kind==='일정'&&tag?`<span class="wl-when">${esc(tag)}</span>`:''}
+    <div class="wl-main"><b>${esc(x.name||'(업체명 없음)')}</b>${x.detail?`<span>${esc(x.detail)}</span>`:''}</div>
+    ${x.kind!=='일정'&&tag?`<span class="wl-tag ${K.c}${x.kind==='거절'&&!x.reason?' warn':''}">${esc(tag)}</span>`:''}
+    ${edit?`<span class="wl-btns"><button type="button" class="mini-btn" onclick="wlForm('${x.kind}',${x.id})">수정</button><button type="button" class="mini-btn red" onclick="wlDel(${x.id})">삭제</button></span>`:''}
+  </div>`;
+}
+
+/* ---- 작성 칸 (내 일간 보고 안) ---- */
+function wlBoxHtml(){
+  if(!currentUser || currentUser.role==='admin') return '';
+  if(wl.off) return wlSetupNote();
+  return `<div class="wl-box" id="wlBox">${wlBoxInner()}</div>`;
+}
+function wlBoxInner(){
+  const ds=repDay, list=wlOf(currentUser.id, ds);
+  const canImp=bdOn(ds)&&bdMine()&&!!bd.stats[currentUser.id];   // 그날 콜 DB 기록을 불러온 상태
+  return `<div class="wl-h"><div><b>🗂 업무 히스토리</b><span>하루 중 수시로 적어 두면 보고서에 그대로 들어갑니다 · 적는 즉시 저장</span></div>${canImp?'<button type="button" class="mini-btn blue" id="wlImpBtn" onclick="wlImport()">콜 기록 불러오기</button>':''}</div>
+  ${WL_KINDS.map(K=>{ const rows=wlSorted(list,K.k); return `<div class="wl-g" data-kind="${K.k}">
+    <div class="wl-gh"><b>${K.t}</b><em>${rows.length?wlCount(K,rows):''}</em><button type="button" class="mini-btn blue" onclick="wlForm('${K.k}')">+ 추가</button></div>
+    ${rows.length?rows.map(x=>wlRowHtml(x,true)).join(''):`<div class="wl-empty">${K.empty}</div>`}
+  </div>`; }).join('')}`;
+}
+function wlRedraw(){ const el=document.getElementById('wlBox'); if(el) el.innerHTML=wlBoxInner(); }   // 쓰고 있던 다른 칸은 건드리지 않음
+
+/* ---- 한 건 추가 · 수정 ---- */
+function wlForm(kind, id){
+  const me=currentUser; if(!me || me.role==='admin' || wl.off) return;
+  const K=WL_KINDS.find(k=>k.k===kind); if(!K) return;
+  const x=id?wl.rows.find(r=>r.id===id&&r.userId===me.id):null;
+  if(id&&!x) return;
+  const names=[...new Set([...(bd.rows||[]).map(c=>c.name), ...myClients().map(c=>c.name)].filter(Boolean))].slice(0,300);
+  const opt=list=>list.map(n=>`<option value="${esc(n)}">`).join('');
+  let body='';
+  if(kind==='가망') body=`
+    <div class="field"><label>반응 · 상담 내용</label><textarea id="wl_detail" rows="3" style="resize:vertical;line-height:1.7" placeholder="예: 견적 요청, 사장님과 상의 후 다음 주 결정">${esc(x?.detail||'')}</textarea></div>
+    <div class="field"><label>다음 연락일 <span style="font-weight:500;color:var(--muted)">· 선택</span></label><input type="date" id="wl_next" value="${x?.nextDate||''}" min="${repDay}"></div>`;
+  if(kind==='계약') body=`
+    <div class="field-row">
+      <div class="field"><label>상품</label><input id="wl_detail" list="wlProds" value="${esc(x?.detail||'')}" placeholder="예: 플레이스 순위상승 플랜" autocomplete="off"><datalist id="wlProds">${opt([...new Set(products.map(p=>p.name))])}</datalist></div>
+      <div class="field"><label>금액 (원)</label><input type="number" id="wl_amount" min="0" step="10000" value="${x&&+x.amount?+x.amount:''}" placeholder="0"></div>
+    </div>`;
+  if(kind==='거절') body=`
+    <div class="field"><label>사유 <span class="req">*</span></label><div class="wl-chips" id="wl_reason">${WL_REASONS.map(r=>`<button type="button" data-v="${r}" class="${x&&x.reason===r?'on':''}" onclick="wlPick(this)">${r}</button>`).join('')}</div></div>
+    <div class="field"><label>메모</label><textarea id="wl_detail" rows="2" style="resize:vertical;line-height:1.7" placeholder="예: 다른 대행사와 6개월 계약 중">${esc(x?.detail||'')}</textarea></div>`;
+  if(kind==='일정') body=`
+    <div class="field-row">
+      <div class="field"><label>날짜</label><input type="date" id="wl_next" value="${x?(x.nextDate||''):wlNextDay(repDay)}" min="${repDay}"></div>
+      <div class="field"><label>시각 <span style="font-weight:500;color:var(--muted)">· 선택</span></label><input type="time" id="wl_time" step="600" value="${x?.nextTime||''}"></div>
+    </div>
+    <div class="field"><label>할 일</label><input id="wl_detail" value="${esc(x?.detail||'')}" placeholder="예: 재통화, 견적서 발송, 방문 미팅" autocomplete="off"></div>`;
+  openModal(`
+  <div class="modal-h"><h3>${K.t} ${x?'수정':'추가'} <span style="font-weight:500;color:var(--muted);font-size:13px">· ${dayLabel(repDay)}</span></h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div class="field"><label>업체명 <span class="req">*</span></label><input id="wl_name" list="wlNames" value="${esc(x?.name||'')}" placeholder="상호" autocomplete="off"><datalist id="wlNames">${opt(names)}</datalist></div>
+    ${body}
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button>${x?'':`<button class="btn btn-ghost" onclick="wlSave('${kind}',0,true)">저장 후 계속 추가</button>`}<button class="btn btn-primary" id="wlSaveBtn" onclick="wlSave('${kind}',${x?x.id:0})">저장</button></div>`);
+  if(!x) setTimeout(()=>{ const n=document.getElementById('wl_name'); if(n) n.focus(); }, 60);
+}
+function wlPick(b){ b.parentElement.querySelectorAll('button').forEach(o=>o.classList.toggle('on', o===b)); }
+async function wlSave(kind, id, more){
+  const me=currentUser, g=i=>document.getElementById(i);
+  if(!me || me.role==='admin' || !g('wl_name')) return;
+  const name=g('wl_name').value.trim();
+  if(!name){ toast('업체명을 입력하세요'); g('wl_name').focus(); return; }
+  const d={name, detail:g('wl_detail')?g('wl_detail').value.trim():'', reason:'', amount:0, nextDate:null, nextTime:null};
+  if(kind==='가망') d.nextDate=g('wl_next').value||null;
+  if(kind==='계약') d.amount=num0(g('wl_amount').value);
+  if(kind==='거절'){ const on=document.querySelector('#wl_reason .on'); d.reason=on?on.dataset.v:''; if(!d.reason){ toast('거절 · 미계약 사유를 골라 주세요'); return; } }
+  if(kind==='일정'){ d.nextDate=g('wl_next').value||null; d.nextTime=g('wl_time').value||null; }
+  if(wlBusy) return; wlBusy=true;
+  try{
+    if(id){ await dbUpd('work_logs',id,d); const cur=wl.rows.find(r=>r.id===id); if(cur) Object.assign(cur,d); }
+    else{ const row=await dbIns('work_logs',{userId:me.id, date:repDay, kind, ...d}); wl.rows.push(row); }
+  }catch(e){ return; }
+  finally{ wlBusy=false; }
+  wlRedraw();
+  if(more){ wlForm(kind); toast('저장했습니다 · 이어서 적어 주세요'); }
+  else{ closeModal(); toast(id?'히스토리를 수정했습니다':'히스토리에 추가했습니다'); }
+}
+async function wlDel(id){
+  const x=wl.rows.find(r=>r.id===id&&r.userId===currentUser.id); if(!x) return;
+  if(!confirm(`'${x.name||'이 항목'}' 히스토리를 삭제할까요?`)) return;
+  try{ await dbDel('work_logs',id); }catch(e){ return; }
+  wl.rows=wl.rows.filter(r=>r.id!==id);
+  wlRedraw(); toast('삭제했습니다');
+}
+/* 콜 DB에 이미 남긴 그날 기록(가망 · 계약 · 거절)과 그날 등록한 주문을 히스토리로 가져옴. 내일 일정은 직접 적음 */
+async function wlImport(){
+  const me=currentUser, ds=repDay;
+  if(!me || me.role==='admin' || wl.off) return;
+  if(!bdOn(ds)){ toast('콜 DB 기록을 불러오지 못했습니다'); return; }
+  const have=wlOf(me.id, ds), has=(kind,key,val)=>have.some(x=>x.kind===kind&&x[key]===val);
+  const add=[];
+  bdLatest().slice().sort((a,b)=>a.id-b.id).forEach(c=>{
+    if(!['가망','계약','거절'].includes(c.status) || has(c.status,'leadId',c.leadId)) return;
+    add.push({kind:c.status, name:c.name||'', detail:c.status==='계약'?'':(c.comment||''), leadId:c.leadId});
+  });
+  orders.filter(o=>o.userId===me.id&&o.date===ds).forEach(o=>{
+    if(has('계약','orderId',o.id)) return;
+    add.push({kind:'계약', name:clientOf(o.clientId)?.name||'', detail:(o.items[0]?o.items[0].name:'')+(o.items.length>1?` 외 ${o.items.length-1}건`:''), amount:orderTotal(o), orderId:o.id});
+  });
+  if(!add.length){ toast('새로 불러올 기록이 없습니다'); return; }
+  if(wlBusy) return; wlBusy=true;
+  try{
+    const {data,error}=await sb.from('work_logs').insert(add.map(a=>({userId:me.id, date:ds, reason:'', amount:0, ...a}))).select();
+    if(error){ toast('불러오기 실패: '+dbErrMsg(error), 6000); return; }
+    wl.rows.push(...(data||[]));
+  }catch(e){ toast('불러오지 못했습니다. 인터넷 연결을 확인하세요'); return; }
+  finally{ wlBusy=false; }
+  wlRedraw();
+  const lost=add.filter(a=>a.kind==='거절').length;
+  toast(`콜 기록에서 ${add.length}건을 불러왔습니다`+(lost?' · 거절 건은 사유를 골라 주세요':''), 4000);
+}
+
+/* ---- 보고서 한 장 ---- */
+function wlSumHtml(u, ds, v, logs){
+  const st=repOrderStat(u.id,ds,ds), goal=isWeekend(ds)?0:goalFor(u.id,ds), win=wlKind(logs,'계약'), amt=wlAmt(win);
+  const T=(k,val,sub)=>`<div class="wl-tile"><span>${k}</span><b>${val}</b>${sub?`<em>${sub}</em>`:''}</div>`;
+  return `<div class="wl-sum${wl.off?' n4':''}">${T('콜', wonS(v.calls)+'건', goal?`목표 ${wonS(goal)}건 · ${goalPct(v.calls,goal)}%`:'')}${T('상담', wonS(v.consults)+'건')}${T('가망', wonS(v.leads)+'곳')}${wl.off?'':T('계약', win.length+'건', amt?won(amt):'')+T('거절 · 미계약', wlKind(logs,'거절').length+'건')}${T('주문 등록', st.count+'건', st.count?won(st.sales):'')}</div>`;
+}
+function wlSecsHtml(logs){   // 히스토리 네 묶음 (읽기 전용)
+  return WL_KINDS.map((K,i)=>{ const rows=wlSorted(logs,K.k); return `<div class="wl-sec" data-kind="${K.k}"><h4>${i+1}. ${K.t}<em>${rows.length?wlCount(K,rows):'없음'}</em></h4>
+    ${K.k==='거절'&&rows.length?`<div class="wl-tally">${wlReasonTally(rows).map(([k,n])=>`<span>${esc(k)} <b>${n}</b></span>`).join('')}</div>`:''}
+    ${rows.map(x=>wlRowHtml(x,false)).join('')}</div>`; }).join('');
+}
+function wlDocHtml(u, ds, v, logs){
+  const txt=(t,body)=>body?`<div class="wl-sec"><h4>${t}</h4><div class="rep-text">${esc(body)}</div></div>`:'';
+  return `<div class="wl-doc" id="wlDoc">
+    <div class="wl-doc-h"><div><b>일간 업무 보고서</b> <span>${dayLabel(ds)}</span></div><div class="who">${esc(u.name)} · ${roleName(u.role)}${orgLabel(u)?' · '+esc(orgLabel(u)):''}</div></div>
+    ${wlSumHtml(u, ds, v, logs)}
+    ${wl.off?'':wlSecsHtml(logs)}
+    ${txt('오늘 한 일', v.done)}${txt('내일 계획', v.plan)}${txt('특이사항 · 요청', v.issue)}
+  </div>`;
+}
+function wlDocText(u, ds, v, logs){   // 카카오톡 등에 붙여넣을 글
+  const st=repOrderStat(u.id,ds,ds), goal=isWeekend(ds)?0:goalFor(u.id,ds), win=wlKind(logs,'계약'), amt=wlAmt(win), L=[];
+  L.push(`[일간 업무 보고] ${dayLabel(ds)} ${u.name}${orgLabel(u)?' ('+orgLabel(u)+')':''}`);
+  L.push(`■ 실적: 콜 ${wonS(v.calls)}건${goal?` (목표 ${wonS(goal)}건 · ${goalPct(v.calls,goal)}%)`:''} · 상담 ${wonS(v.consults)}건 · 가망 ${wonS(v.leads)}곳`+(wl.off?'':` · 계약 ${win.length}건${amt?' '+won(amt):''} · 거절 ${wlKind(logs,'거절').length}건`));
+  if(st.count) L.push(`■ 주문 등록: ${st.count}건 · 매출 ${won(st.sales)}`);
+  if(!wl.off) WL_KINDS.forEach(K=>{
+    const rows=wlSorted(logs,K.k); if(!rows.length) return;
+    L.push('', `■ ${K.t} (${wlCount(K,rows)})`+(K.k==='거절'?' — '+wlReasonTally(rows).map(([k,n])=>`${k} ${n}`).join(', '):''));
+    rows.forEach((x,i)=>{
+      const nm=x.name||'(업체명 없음)';
+      if(K.k==='가망') L.push(`${i+1}. ${nm}${x.detail?' - '+x.detail:''}${x.nextDate?' / 다음 연락 '+dayLabel(x.nextDate):''}`);
+      else if(K.k==='계약') L.push(`${i+1}. ${nm}${x.detail?' - '+x.detail:''}${+x.amount?' / '+won(+x.amount):''}`);
+      else if(K.k==='거절') L.push(`${i+1}. ${nm} [${x.reason||'사유 미입력'}]${x.detail?' '+x.detail:''}`);
+      else L.push(`- ${[x.nextDate?dayLabel(x.nextDate):'', x.nextTime||''].filter(Boolean).join(' ')}${x.nextDate||x.nextTime?' ':''}${nm}${x.detail?' - '+x.detail:''}`);
+    });
+  });
+  [['오늘 한 일',v.done],['내일 계획',v.plan],['특이사항 · 요청',v.issue]].forEach(([t,b])=>{ if(b) L.push('', '■ '+t, b); });
+  return L.join('\n');
+}
+async function wlCopy(){
+  if(!wlText){ toast('복사할 내용이 없습니다'); return; }
+  let ok=false;
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(wlText); ok=true; } }catch(e){}
+  if(!ok){   // 예전 브라우저 · 권한이 막힌 경우
+    const t=document.createElement('textarea'); t.value=wlText; t.setAttribute('readonly',''); t.style.cssText='position:fixed;left:0;top:0;opacity:0';
+    document.body.appendChild(t); t.select();
+    try{ ok=document.execCommand('copy'); }catch(e){}
+    t.remove();
+  }
+  toast(ok?'보고서를 글자로 복사했습니다 · 카카오톡 등에 붙여넣으세요':'복사하지 못했습니다 · 브라우저의 복사 권한을 확인하세요', 3500);
+}
+/* [보고서 만들기] — 작성 칸의 현재 값으로 한 장을 만들어 보여 줌 (제출은 이 창에서) */
+function repFormVals(){
+  const g=id=>document.getElementById(id);
+  return {calls:num0(g('r_calls').value), consults:num0(g('r_consults').value), leads:num0(g('r_leads').value), done:g('r_done').value.trim(), plan:g('r_plan').value.trim(), issue:g('r_issue').value.trim()};
+}
+function repMake(){
+  const me=currentUser; if(!me || me.role==='admin' || !document.getElementById('r_done')) return;
+  const ds=repDay;
+  if(ds>attToday()){ toast('미래 날짜의 보고는 작성할 수 없습니다'); return; }
+  const v=repFormVals(), logs=wl.off?[]:wlOf(me.id,ds);
+  if(!v.done && !logs.length){ toast(wl.off?'오늘 한 일을 입력하세요':'업무 히스토리를 추가하거나 오늘 한 일을 입력하세요'); document.getElementById('r_done').focus(); return; }
+  const r=repOf(me.id,'daily',ds), noReason=wlKind(logs,'거절').filter(x=>!x.reason).length;
+  wlText=wlDocText(me, ds, v, logs);
+  openModal(`
+  <div class="modal-h"><h3>📄 일간 업무 보고서</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    ${noReason?`<div class="org-note" style="margin:0 0 14px">거절 · 미계약 ${noReason}건에 사유가 비어 있습니다. [닫기]를 누르고 해당 줄의 [수정]에서 사유를 골라 주세요.</div>`:''}
+    ${wlDocHtml(me, ds, v, logs)}
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">닫기</button><button class="btn btn-ghost" onclick="wlCopy()">📋 글자로 복사</button><button class="btn btn-primary" id="repSubmitBtn" onclick="repSave('daily')">${r?'수정 저장':'제출'}</button></div>`, true);
+}
+/* 관리자 보기 창: 그 직원의 그날 히스토리 */
+async function wlRvLoad(uid, type, date){
+  const box=document.getElementById('rvHist'); if(!box || type!=='daily' || wl.off) return;
+  if(!wl.loaded.has(uid+'|'+date)) await wlLoad(date, date, [uid]);
+  const el=document.getElementById('rvHist'); if(!el || wl.off) return;
+  const u=userOf(uid), r=repOf(uid,'daily',date), logs=wlOf(uid,date);
+  if(!u) return;
+  if(logs.length) el.innerHTML=(r?'':`<div class="rep-sub">작성 중인 업무 히스토리 ${logs.length}건</div>`)+`<div class="wl-doc">${wlSecsHtml(logs)}</div>`;
+  if(r||logs.length){
+    wlText=wlDocText(u, date, {calls:r?r.calls||0:0, consults:r?r.consults||0:0, leads:r?r.leads||0:0, done:r?r.done||'':'', plan:r?r.plan||'':'', issue:r?r.issue||'':''}, logs);
+    const b=document.getElementById('rvCopyBtn'); if(b) b.style.display='';
+  }
+}
+/* 주간 보고: 그 주 히스토리 합계 한 줄 */
+function wlWeekLine(uid){
+  if(wl.off) return '';
+  const to=addDays(repWeek,6), logs=wl.rows.filter(x=>x.userId===uid&&x.date>=repWeek&&x.date<=to);
+  if(!logs.length) return '';
+  const win=wlKind(logs,'계약'), lost=wlKind(logs,'거절'), amt=wlAmt(win), tally=wlReasonTally(lost).slice(0,3);
+  return `<div class="rep-auto wl-week"><span>업무 히스토리</span><b>가망 ${wlKind(logs,'가망').length}곳</b><b>계약 ${win.length}건${amt?' · '+won(amt):''}</b><b>거절 · 미계약 ${lost.length}건</b>${tally.length?`<span class="wl-rs">${tally.map(([k,n])=>`${esc(k)} ${n}`).join(' · ')}</span>`:''}</div>`;
+}
+/* ============================================================
    이용 가이드 — 왼쪽 메뉴 맨 아래 [이용 가이드]
    · 로그인한 권한에서 쓸 수 있는 기능만 보여 줌 (팀원 / 팀관리자 / 본부관리자 / 최고관리자)
    · 내용은 아래 GD_SECTIONS 에 글로 적음. 줄 맨 앞의 @표시 = 그 줄을 볼 수 있는 권한
@@ -5915,8 +6243,9 @@ const GD_SECTIONS=[
 2. 콜 DB에서 오늘 디비를 열어 통화하고 결과를 기록합니다.
 3. 재통화 알림 카드가 뜨면 [디비 열기]를 눌러 바로 통화합니다.
 4. 계약이 되면 거래처를 등록하고 주문 등록에서 주문을 넣습니다.
-5. 퇴근 전에 업무 보고에서 일간 보고를 제출합니다.
-6. [퇴근하기]를 누릅니다.
+5. 통화 사이사이 업무 보고의 업무 히스토리에 가망 · 계약 · 거절 건을 적어 둡니다.
+6. 퇴근 전에 업무 보고에서 [보고서 만들기]로 일간 보고를 제출합니다.
+7. [퇴근하기]를 누릅니다.
 `},
 
 {id:'roles', title:'권한 단계', role:'mgr', text:`
@@ -6005,7 +6334,7 @@ const GD_SECTIONS=[
 
 {id:'reports', title:'업무 보고', page:'reports', text:`
 업무 보고는 일간 보고와 주간 보고 두 탭이고, 콜 DB 기록과 주문 실적이 자동으로 채워집니다.
-@staff 직접 쓰는 것은 "오늘 한 일" 같은 글 칸입니다.
+@staff 하루 중 업무 히스토리를 적어 두고, 퇴근 전에 [보고서 만들기]로 한 장짜리 보고서를 만들어 제출합니다.
 @admin 최고관리자는 보고를 제출하지 않고, 직원들의 보고와 업무현황판을 봅니다.
 
 @staff ### 내 콜 현황
@@ -6024,12 +6353,30 @@ const GD_SECTIONS=[
 @staff
 그 아래에 통화 결과 비율과 시간대별 콜 수가 막대로 나옵니다. 오늘 가망·계약 업체와 오늘 할 재통화 목록은 누르면 그 디비 창이 바로 열립니다.
 
+@staff ### 업무 히스토리 적기
+@staff
+내 일간 보고 칸 안의 업무 히스토리에 하루 중 수시로 한 건씩 적어 둡니다. 적는 즉시 저장되고, 보고서에 그대로 들어갑니다.
+
+@staff
+| 묶음 | 적는 내용 |
+| 가망 고객 | 업체명, 반응 · 상담 내용, 다음 연락일 |
+| 계약 | 업체명, 상품, 금액 |
+| 거절 · 미계약 | 업체명, 사유(7가지 중 선택), 메모 |
+| 내일 일정 | 날짜와 시각, 업체명, 할 일 |
+
+@staff
+- 묶음마다 [+ 추가]로 적고, 줄 오른쪽 [수정]·[삭제]로 고칩니다. 여러 건을 이어 적을 때는 [저장 후 계속 추가]를 누릅니다.
+- [콜 기록 불러오기]를 누르면 그날 콜 DB에 남긴 가망·계약·거절 기록과 그날 등록한 주문이 히스토리로 들어옵니다. 같은 건을 두 번 가져오지는 않습니다.
+- 불러온 거절 건은 사유가 비어 있으니 [수정]에서 사유를 골라 줍니다.
+- 내일 일정은 불러오지 않으므로 직접 적습니다.
+
 @staff ### 일간 보고 쓰기
 @staff
 1. 콜 수, 상담 수, 가망 고객 수가 콜 DB 기록으로 미리 채워져 있는지 확인합니다. 실제와 다르면 직접 고칩니다.
-2. "오늘 한 일"(필수)을 씁니다. [콜 기록으로 채우기]를 누르면 콜 수, 통화 결과, 가망·계약 업체명이 들어갑니다.
-3. "내일 계획"을 씁니다. 여기에도 [콜 기록으로 채우기]가 있어 재통화 목록과 남은 대기 디비 수를 넣어 줍니다.
-4. "특이사항 · 요청"을 쓰고 제출합니다.
+2. 히스토리에 적지 않은 업무는 "오늘 한 일"에 씁니다. 히스토리가 하나도 없으면 "오늘 한 일"을 꼭 써야 합니다. [콜 기록으로 채우기]를 누르면 콜 수와 통화 결과 요약이 들어갑니다.
+3. "내일 계획"과 "특이사항 · 요청"을 씁니다.
+4. [보고서 만들기]를 누르면 히스토리와 숫자가 한 장으로 정리된 일간 업무 보고서가 열립니다.
+5. 내용을 확인하고 그 창에서 [제출]을 누릅니다. [글자로 복사]를 누르면 카카오톡 등에 붙여넣을 글로 복사됩니다.
 
 @staff
 | 칸 | 자동으로 채워지는 값 |
@@ -6039,13 +6386,13 @@ const GD_SECTIONS=[
 | 가망 고객 수 | 그날 마지막 결과가 가망인 업체 수 |
 
 @staff
-- 제출한 뒤에도 고쳐서 다시 제출할 수 있습니다.
+- 제출한 뒤에도 히스토리와 내용을 고칠 수 있습니다. 고친 뒤 [보고서 다시 만들기]에서 [수정 저장]을 누릅니다.
 - 날짜를 넘겨 제출하면 "지연"으로 표시됩니다. 지난 날의 보고는 쓸 수 있지만 미래 날짜는 쓸 수 없습니다.
 - 관리자가 피드백을 남기면 보고 화면에 표시됩니다.
 
 @staff ### 주간 보고 쓰기
 @staff
-주간 보고는 월요일부터 일요일까지가 한 주입니다. 그 주의 일간 보고 합계, 콜 DB 합계, 요일별 표, 다음 주 마감 주문이 자동으로 나옵니다. "이번 주 성과 · 리뷰"(필수), "다음 주 계획", "건의 · 요청"을 쓰고 제출합니다.
+주간 보고는 월요일부터 일요일까지가 한 주입니다. 그 주의 일간 보고 합계, 콜 DB 합계, 업무 히스토리 합계(가망 · 계약 금액 · 거절 사유), 요일별 표, 다음 주 마감 주문이 자동으로 나옵니다. "이번 주 성과 · 리뷰"(필수), "다음 주 계획", "건의 · 요청"을 쓰고 제출합니다.
 
 @mgr ### 관리자 화면
 @mgr
@@ -6053,6 +6400,7 @@ const GD_SECTIONS=[
 - **직원별 카드:** 근태, 보고 제출 여부, 콜 수와 달성률, 결과 수, 지난 재통화, 마지막 콜 시각, 남은 대기 디비가 나옵니다. 카드를 누르면 그 직원의 그날 콜 기록이 열립니다.
 - **콜 공백 표시:** 근무 중인 직원이 30분 넘게 콜이 없으면 카드가 노란색으로 바뀌고 "40분째 콜 없음"처럼 표시됩니다.
 - **제출 현황 표:** 직원별 제출 시각, 주문, 매출, 콜, 상담, 가망이 나옵니다. 행을 누르면 보고 내용과 콜 DB 기록이 열리고 피드백을 남길 수 있습니다.
+- **직원의 업무 히스토리:** 같은 창에 그 직원이 적은 가망 · 계약 · 거절 · 내일 일정이 함께 나옵니다. 아직 제출 전이어도 작성 중인 히스토리가 보이고, [글자로 복사]로 보고서를 글로 복사할 수 있습니다.
 - **콜 목표 설정:** 직원별 하루 콜 목표를 정합니다. 목표는 직원 대시보드와 보고 화면에 달성률로 나타납니다.
 `},
 
