@@ -598,11 +598,30 @@ tr.selected{background:var(--primary-soft)!important}
 .wl-sec h4 em{font-style:normal;font-size:12.5px;color:var(--primary);font-weight:700}
 .wl-sec h4+.wl-row,.wl-sec .wl-tally+.wl-row{border-top:0}
 .wl-sec .rep-text{padding-top:8px}
+.wl-res{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:10px 0 0;padding:9px 12px;border:1px solid var(--line);border-radius:10px}
+.wl-res>span{font-size:11.5px;font-weight:700;color:var(--muted);margin-right:4px;white-space:nowrap}
+.wl-res i{font-style:normal;font-size:12.5px;color:#3F4553;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.wl-res i::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--c)}
+.wl-res i b{font-weight:800;color:var(--text)}
+.wl-n{display:inline-block;min-width:18px;margin-left:3px;padding:0 5px;border-radius:99px;background:var(--primary);color:#fff;font-size:11px;line-height:17px;text-align:center}
+#wlImpBtn:disabled{color:var(--muted);cursor:default;background:#fff}
+.wl-pend{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
 .wl-tally{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 2px}
 .wl-tally span{font-size:12px;background:#FBE9E7;color:#B23B30;border-radius:6px;padding:3px 9px;white-space:nowrap}
 #rvHist .wl-doc{margin-bottom:6px}
 #rvHist .wl-sec:first-child{margin-top:10px}
 .wl-week .wl-rs{font-size:12px;color:#B23B30;white-space:normal}
+/* 이미지로 복사할 때 화면 밖에 그리는 보고서 (휴대폰 규칙이 들어가지 않게 늘 같은 모양) */
+.wl-cap{position:absolute;left:-10000px;top:0;width:720px;padding:28px 30px 30px;background:#fff;color:var(--text);z-index:-1;pointer-events:none}
+.wl-cap .wl-doc-h b{font-size:20px}
+.wl-cap .wl-row{flex-wrap:nowrap;column-gap:12px}
+.wl-cap .wl-when{order:0;flex:0 0 auto;min-width:96px}
+.wl-cap .wl-main{order:0;flex:1 1 auto;min-width:0}
+.wl-cap .wl-tag{order:0;flex:0 0 auto}
+.wl-cap .wl-row::after{display:none}
+.wl-cap .wl-sum{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wl-cap .wl-sum.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.wl-cap .wl-tile b{font-size:17px}
 @media(max-width:900px){
   .wl-h{flex-wrap:wrap;padding:11px 14px}
   .wl-h span{display:block;margin:2px 0 0}
@@ -4317,7 +4336,7 @@ function repDailyMine(){
       </div>
       ${goalBoxHtml(goalFor(me.id,ds), calls0, ds===attToday())}
       ${wlBoxHtml()}
-      <div class="field"><label>오늘 한 일 ${wl.off?'<span class="req">*</span>':'<span class="wl-opt">히스토리에 적지 않은 업무 · 히스토리가 없으면 꼭 적어 주세요</span>'}${bdFillBtn('done')}</label><textarea id="r_done" rows="4" style="resize:vertical;line-height:1.7" placeholder="예: ○○식당 플레이스 상담, △△카페 연장 안내, 신규 콜 40건">${esc(r?.done||'')}</textarea></div>
+      <div class="field"><label>오늘 한 일 ${wl.off?'<span class="req">*</span>':'<span class="wl-opt">히스토리에 적지 않은 업무 · 히스토리가 없으면 꼭 적어 주세요</span>'}${wl.off?bdFillBtn('done'):''}</label><textarea id="r_done" rows="4" style="resize:vertical;line-height:1.7" placeholder="예: ○○식당 플레이스 상담, △△카페 연장 안내, 신규 콜 40건">${esc(r?.done||'')}</textarea></div>
       <div class="field"><label>내일 계획</label><textarea id="r_plan" rows="3" style="resize:vertical;line-height:1.7">${esc(r?.plan||'')}</textarea></div>
       <div class="field"><label>특이사항 · 요청</label><textarea id="r_issue" rows="2" style="resize:vertical;line-height:1.7">${esc(r?.issue||'')}</textarea></div>
       ${repCommentHtml(r)}
@@ -4462,8 +4481,8 @@ function repView(uid, type, date){
     ${daily?`<div class="rep-auto"><span>자동 집계</span><b>주문 ${st.count}건</b><b>매출 ${won(st.sales)}</b><b>신규 ${st.count-st.renew}건 · 연장 ${st.renew}건</b></div>`:repWeekAutoHtml(uid)}
     ${body}${fb}
   </div>
-  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">닫기</button>${daily?`<button class="btn btn-ghost" id="rvCopyBtn" style="display:none" onclick="wlCopy()">📋 글자로 복사</button>`:''}${r&&canComment(u)?`<button class="btn btn-primary" onclick="repSaveComment(${r.id})">피드백 저장</button>`:''}</div>`, true);
-  wlText='';
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">닫기</button>${daily?`<button class="btn btn-ghost" id="rvCopyBtn" style="display:none" onclick="wlCopyImg(this)">🖼 이미지로 복사</button>`:''}${r&&canComment(u)?`<button class="btn btn-primary" onclick="repSaveComment(${r.id})">피드백 저장</button>`:''}</div>`, true);
+  wlCapHtml=''; wlCapName='';
   bdRvLoad(uid, type, date);
   wlRvLoad(uid, type, date);
 }
@@ -5707,6 +5726,7 @@ async function bdRefresh(manual){
   const a=document.getElementById('bdMine'), b=document.getElementById('bdTeam');
   if(a) a.outerHTML=bdMineHtml();
   if(b) b.outerHTML=bdTeamHtml();
+  wlImpSync();
   if(manual) toast('현황판을 새로 고쳤습니다');
 }
 function bdTick(){ // 1분마다 (재통화 알림 타이머에서 호출)
@@ -5918,7 +5938,7 @@ function bdWeekLine(uid){
 /* ============================================================
    업무 히스토리 → 보고서 만들기 (일간 보고)
    · 하루 중 수시로 가망 고객 / 계약 / 거절 · 미계약 / 내일 일정을 한 건씩 적어 둠 (적는 즉시 저장)
-   · [보고서 만들기] = 히스토리 + 숫자 + 메모를 한 장으로 정리 → 확인 후 제출 · 글자로 복사
+   · [보고서 만들기] = 히스토리 + 숫자 + 메모를 한 장으로 정리 → 확인 후 제출 · 이미지로 복사
    · DB: work_logs (supabase_업무히스토리_추가.sql). SQL 실행 전에는 안내만 띄우고 기존 방식 그대로 제출
 ============================================================ */
 const WL_KINDS=[
@@ -5928,8 +5948,8 @@ const WL_KINDS=[
   {k:'일정', c:'todo', t:'내일 일정',     unit:'건', empty:'내일 할 재통화 · 미팅 약속'},
 ];
 const WL_REASONS=['가격 부담','타 업체 이용 중','필요 없음','효과 의심','결정권자 부재','시기 아님','기타'];
-let wl={off:false, rows:[], loaded:new Set()}, wlBusy=false, wlText='';
-function wlReset(){ wl={off:false, rows:[], loaded:new Set()}; wlBusy=false; wlText=''; }
+let wl={off:false, rows:[], loaded:new Set()}, wlBusy=false, wlCapHtml='', wlCapName='';
+function wlReset(){ wl={off:false, rows:[], loaded:new Set()}; wlBusy=false; wlCapHtml=''; wlCapName=''; wlCapDrop(); }
 const wlSetupNote = () => `<div class="org-note" style="margin:4px 0 16px">업무 히스토리(가망 · 계약 · 거절 · 내일 일정)를 쓰려면 Supabase에서 <b>supabase_업무히스토리_추가.sql</b>을 먼저 실행해주세요. 실행 전에는 아래 칸만으로 보고서를 만들 수 있습니다.</div>`;
 
 /* ---- 불러오기 ---- */
@@ -5987,7 +6007,7 @@ function wlBoxHtml(){
 function wlBoxInner(){
   const ds=repDay, list=wlOf(currentUser.id, ds);
   const canImp=bdOn(ds)&&bdMine()&&!!bd.stats[currentUser.id];   // 그날 콜 DB 기록을 불러온 상태
-  return `<div class="wl-h"><div><b>🗂 업무 히스토리</b><span>하루 중 수시로 적어 두면 보고서에 그대로 들어갑니다 · 적는 즉시 저장</span></div>${canImp?'<button type="button" class="mini-btn blue" id="wlImpBtn" onclick="wlImport()">콜 기록 불러오기</button>':''}</div>
+  return `<div class="wl-h"><div><b>🗂 업무 히스토리</b><span>하루 중 수시로 적어 두면 보고서에 그대로 들어갑니다 · 적는 즉시 저장</span></div>${canImp?wlImpBtnHtml(wlPending(ds).length):''}</div>
   ${WL_KINDS.map(K=>{ const rows=wlSorted(list,K.k); return `<div class="wl-g" data-kind="${K.k}">
     <div class="wl-gh"><b>${K.t}</b><em>${rows.length?wlCount(K,rows):''}</em><button type="button" class="mini-btn blue" onclick="wlForm('${K.k}')">+ 추가</button></div>
     ${rows.length?rows.map(x=>wlRowHtml(x,true)).join(''):`<div class="wl-empty">${K.empty}</div>`}
@@ -6058,11 +6078,10 @@ async function wlDel(id){
   wl.rows=wl.rows.filter(r=>r.id!==id);
   wlRedraw(); toast('삭제했습니다');
 }
-/* 콜 DB에 이미 남긴 그날 기록(가망 · 계약 · 거절)과 그날 등록한 주문을 히스토리로 가져옴. 내일 일정은 직접 적음 */
-async function wlImport(){
-  const me=currentUser, ds=repDay;
-  if(!me || me.role==='admin' || wl.off) return;
-  if(!bdOn(ds)){ toast('콜 DB 기록을 불러오지 못했습니다'); return; }
+/* 콜 DB에 이미 남긴 그날 기록(가망 · 계약 · 거절)과 그날 등록한 주문 중 아직 히스토리에 없는 것. 내일 일정은 직접 적음 */
+function wlPending(ds){
+  const me=currentUser;
+  if(!me || me.role==='admin' || wl.off || !bdOn(ds) || !bdMine()) return [];
   const have=wlOf(me.id, ds), has=(kind,key,val)=>have.some(x=>x.kind===kind&&x[key]===val);
   const add=[];
   bdLatest().slice().sort((a,b)=>a.id-b.id).forEach(c=>{
@@ -6073,6 +6092,18 @@ async function wlImport(){
     if(has('계약','orderId',o.id)) return;
     add.push({kind:'계약', name:clientOf(o.clientId)?.name||'', detail:(o.items[0]?o.items[0].name:'')+(o.items.length>1?` 외 ${o.items.length-1}건`:''), amount:orderTotal(o), orderId:o.id});
   });
+  return add;
+}
+const wlImpBtnHtml = n => n ? `<button type="button" class="mini-btn blue" id="wlImpBtn" onclick="wlImport()">콜 기록 불러오기 <b class="wl-n">${n}</b></button>` : '<button type="button" class="mini-btn" id="wlImpBtn" disabled>불러올 콜 기록 없음</button>';
+function wlImpSync(){   // 현황판이 새로 고쳐질 때 버튼의 건수만 바꿈
+  const b=document.getElementById('wlImpBtn'); if(!b) return;
+  b.outerHTML=wlImpBtnHtml(wlPending(repDay).length);
+}
+async function wlImport(after){
+  const me=currentUser, ds=repDay;
+  if(!me || me.role==='admin' || wl.off) return;
+  if(!bdOn(ds)){ toast('콜 DB 기록을 불러오지 못했습니다'); return; }
+  const add=wlPending(ds);
   if(!add.length){ toast('새로 불러올 기록이 없습니다'); return; }
   if(wlBusy) return; wlBusy=true;
   try{
@@ -6084,9 +6115,19 @@ async function wlImport(){
   wlRedraw();
   const lost=add.filter(a=>a.kind==='거절').length;
   toast(`콜 기록에서 ${add.length}건을 불러왔습니다`+(lost?' · 거절 건은 사유를 골라 주세요':''), 4000);
+  if(after) after();
 }
 
 /* ---- 보고서 한 장 ---- */
+function wlResList(uid, ds){   // 그날 콜 DB 통화 결과별 건수 (현황판 기록)
+  if(!bdOn(ds)) return [];
+  const s=bd.stats[uid]; if(!s || !s.total) return [];
+  return LD_RESULT.map(k=>[k, bdSt(s,k)]).filter(x=>x[1]);
+}
+function wlResHtml(uid, ds){
+  const list=wlResList(uid, ds); if(!list.length) return '';
+  return `<div class="wl-res"><span>통화 결과</span>${list.map(([k,n])=>`<i style="--c:${BD_COLOR[k]||'#888'}">${k} <b>${n}</b></i>`).join('')}</div>`;
+}
 function wlSumHtml(u, ds, v, logs){
   const st=repOrderStat(u.id,ds,ds), goal=isWeekend(ds)?0:goalFor(u.id,ds), win=wlKind(logs,'계약'), amt=wlAmt(win);
   const T=(k,val,sub)=>`<div class="wl-tile"><span>${k}</span><b>${val}</b>${sub?`<em>${sub}</em>`:''}</div>`;
@@ -6097,46 +6138,58 @@ function wlSecsHtml(logs){   // 히스토리 네 묶음 (읽기 전용)
     ${K.k==='거절'&&rows.length?`<div class="wl-tally">${wlReasonTally(rows).map(([k,n])=>`<span>${esc(k)} <b>${n}</b></span>`).join('')}</div>`:''}
     ${rows.map(x=>wlRowHtml(x,false)).join('')}</div>`; }).join('');
 }
-function wlDocHtml(u, ds, v, logs){
+function wlDocHtml(u, ds, v, logs, cap){
   const txt=(t,body)=>body?`<div class="wl-sec"><h4>${t}</h4><div class="rep-text">${esc(body)}</div></div>`:'';
-  return `<div class="wl-doc" id="wlDoc">
+  return `<div class="wl-doc"${cap?'':' id="wlDoc"'}>
     <div class="wl-doc-h"><div><b>일간 업무 보고서</b> <span>${dayLabel(ds)}</span></div><div class="who">${esc(u.name)} · ${roleName(u.role)}${orgLabel(u)?' · '+esc(orgLabel(u)):''}</div></div>
     ${wlSumHtml(u, ds, v, logs)}
+    ${wlResHtml(u.id, ds)}
     ${wl.off?'':wlSecsHtml(logs)}
     ${txt('오늘 한 일', v.done)}${txt('내일 계획', v.plan)}${txt('특이사항 · 요청', v.issue)}
   </div>`;
 }
-function wlDocText(u, ds, v, logs){   // 카카오톡 등에 붙여넣을 글
-  const st=repOrderStat(u.id,ds,ds), goal=isWeekend(ds)?0:goalFor(u.id,ds), win=wlKind(logs,'계약'), amt=wlAmt(win), L=[];
-  L.push(`[일간 업무 보고] ${dayLabel(ds)} ${u.name}${orgLabel(u)?' ('+orgLabel(u)+')':''}`);
-  L.push(`■ 실적: 콜 ${wonS(v.calls)}건${goal?` (목표 ${wonS(goal)}건 · ${goalPct(v.calls,goal)}%)`:''} · 상담 ${wonS(v.consults)}건 · 가망 ${wonS(v.leads)}곳`+(wl.off?'':` · 계약 ${win.length}건${amt?' '+won(amt):''} · 거절 ${wlKind(logs,'거절').length}건`));
-  if(st.count) L.push(`■ 주문 등록: ${st.count}건 · 매출 ${won(st.sales)}`);
-  if(!wl.off) WL_KINDS.forEach(K=>{
-    const rows=wlSorted(logs,K.k); if(!rows.length) return;
-    L.push('', `■ ${K.t} (${wlCount(K,rows)})`+(K.k==='거절'?' — '+wlReasonTally(rows).map(([k,n])=>`${k} ${n}`).join(', '):''));
-    rows.forEach((x,i)=>{
-      const nm=x.name||'(업체명 없음)';
-      if(K.k==='가망') L.push(`${i+1}. ${nm}${x.detail?' - '+x.detail:''}${x.nextDate?' / 다음 연락 '+dayLabel(x.nextDate):''}`);
-      else if(K.k==='계약') L.push(`${i+1}. ${nm}${x.detail?' - '+x.detail:''}${+x.amount?' / '+won(+x.amount):''}`);
-      else if(K.k==='거절') L.push(`${i+1}. ${nm} [${x.reason||'사유 미입력'}]${x.detail?' '+x.detail:''}`);
-      else L.push(`- ${[x.nextDate?dayLabel(x.nextDate):'', x.nextTime||''].filter(Boolean).join(' ')}${x.nextDate||x.nextTime?' ':''}${nm}${x.detail?' - '+x.detail:''}`);
-    });
-  });
-  [['오늘 한 일',v.done],['내일 계획',v.plan],['특이사항 · 요청',v.issue]].forEach(([t,b])=>{ if(b) L.push('', '■ '+t, b); });
-  return L.join('\n');
+/* ---- 이미지로 복사: 보고서를 늘 같은 폭(720px)의 그림으로 만들어 클립보드에 넣음 ---- */
+function wlCapBuild(html){   // 화면 밖에 보고서를 한 장 그림 (휴대폰에서도 PC와 같은 모양)
+  wlCapDrop();
+  const box=document.createElement('div');
+  box.className='wl-cap'; box.id='wlCap';
+  box.style.top=(window.scrollY||0)+'px';
+  box.innerHTML=html;
+  document.body.appendChild(box);
+  return box;
 }
-async function wlCopy(){
-  if(!wlText){ toast('복사할 내용이 없습니다'); return; }
-  let ok=false;
-  try{ if(navigator.clipboard&&navigator.clipboard.writeText){ await navigator.clipboard.writeText(wlText); ok=true; } }catch(e){}
-  if(!ok){   // 예전 브라우저 · 권한이 막힌 경우
-    const t=document.createElement('textarea'); t.value=wlText; t.setAttribute('readonly',''); t.style.cssText='position:fixed;left:0;top:0;opacity:0';
-    document.body.appendChild(t); t.select();
-    try{ ok=document.execCommand('copy'); }catch(e){}
-    t.remove();
+function wlCapDrop(){ const o=document.getElementById('wlCap'); if(o) o.remove(); }
+async function wlCopyImg(btn){
+  if(!wlCapHtml){ toast('복사할 보고서가 없습니다'); return; }
+  if(typeof html2canvas!=='function'){ toast('이미지 도구를 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요', 4000); return; }
+  const label=btn?btn.innerHTML:'';
+  if(btn){ btn.disabled=true; btn.textContent='복사 중...'; }
+  const box=wlCapBuild(wlCapHtml);
+  let canvasP=null;
+  const capture=()=>canvasP||(canvasP=html2canvas(box,{scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false}));
+  try{
+    let copied=false;
+    if(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem){
+      // 클릭한 순간에 클립보드 쓰기를 시작해야 함 (Safari 등) → 그림은 Promise로 넘김
+      const blobP=capture().then(c=>new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('이미지 변환 실패')),'image/png')));
+      try{ await navigator.clipboard.write([new ClipboardItem({'image/png':blobP})]); copied=true; }
+      catch(e){ console.warn('이미지 복사 실패 → 파일로 저장', e); }
+    }
+    if(copied){ toast('보고서를 이미지로 복사했습니다 · 카카오톡 등에 붙여넣기(Ctrl+V) 하세요', 3500); return; }
+    const c=await capture();   // 이미지 복사를 못 하는 브라우저 → 그림 파일로 저장
+    const a=document.createElement('a');
+    a.href=c.toDataURL('image/png'); a.download=(wlCapName||'일간업무보고')+'.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('이 브라우저는 이미지 복사를 지원하지 않아 그림 파일로 저장했습니다', 4000);
+  }catch(e){
+    console.error(e);
+    toast('이미지로 만들지 못했습니다. 다시 시도해 주세요');
+  }finally{
+    wlCapDrop();
+    if(btn){ btn.disabled=false; btn.innerHTML=label; }
   }
-  toast(ok?'보고서를 글자로 복사했습니다 · 카카오톡 등에 붙여넣으세요':'복사하지 못했습니다 · 브라우저의 복사 권한을 확인하세요', 3500);
 }
+const wlFileName = (u, ds) => `일간업무보고_${ds}_${String(u.name||'').replace(/[^0-9A-Za-z가-힣_-]/g,'')}`;
 /* [보고서 만들기] — 작성 칸의 현재 값으로 한 장을 만들어 보여 줌 (제출은 이 창에서) */
 function repFormVals(){
   const g=id=>document.getElementById(id);
@@ -6148,15 +6201,16 @@ function repMake(){
   if(ds>attToday()){ toast('미래 날짜의 보고는 작성할 수 없습니다'); return; }
   const v=repFormVals(), logs=wl.off?[]:wlOf(me.id,ds);
   if(!v.done && !logs.length){ toast(wl.off?'오늘 한 일을 입력하세요':'업무 히스토리를 추가하거나 오늘 한 일을 입력하세요'); document.getElementById('r_done').focus(); return; }
-  const r=repOf(me.id,'daily',ds), noReason=wlKind(logs,'거절').filter(x=>!x.reason).length;
-  wlText=wlDocText(me, ds, v, logs);
+  const r=repOf(me.id,'daily',ds), noReason=wlKind(logs,'거절').filter(x=>!x.reason).length, pend=wlPending(ds).length;
+  wlCapHtml=wlDocHtml(me, ds, v, logs, true); wlCapName=wlFileName(me, ds);
   openModal(`
   <div class="modal-h"><h3>📄 일간 업무 보고서</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b">
+    ${pend?`<div class="org-note wl-pend" style="margin:0 0 14px"><span>콜 DB에 히스토리로 옮기지 않은 기록이 <b>${pend}건</b> 있습니다.</span><button type="button" class="mini-btn blue" id="wlPendBtn" onclick="wlImport(repMake)">불러와서 다시 만들기</button></div>`:''}
     ${noReason?`<div class="org-note" style="margin:0 0 14px">거절 · 미계약 ${noReason}건에 사유가 비어 있습니다. [닫기]를 누르고 해당 줄의 [수정]에서 사유를 골라 주세요.</div>`:''}
     ${wlDocHtml(me, ds, v, logs)}
   </div>
-  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">닫기</button><button class="btn btn-ghost" onclick="wlCopy()">📋 글자로 복사</button><button class="btn btn-primary" id="repSubmitBtn" onclick="repSave('daily')">${r?'수정 저장':'제출'}</button></div>`, true);
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">닫기</button><button class="btn btn-ghost" id="wlImgBtn" onclick="wlCopyImg(this)">🖼 이미지로 복사</button><button class="btn btn-primary" id="repSubmitBtn" onclick="repSave('daily')">${r?'수정 저장':'제출'}</button></div>`, true);
 }
 /* 관리자 보기 창: 그 직원의 그날 히스토리 */
 async function wlRvLoad(uid, type, date){
@@ -6166,8 +6220,9 @@ async function wlRvLoad(uid, type, date){
   const u=userOf(uid), r=repOf(uid,'daily',date), logs=wlOf(uid,date);
   if(!u) return;
   if(logs.length) el.innerHTML=(r?'':`<div class="rep-sub">작성 중인 업무 히스토리 ${logs.length}건</div>`)+`<div class="wl-doc">${wlSecsHtml(logs)}</div>`;
-  if(r||logs.length){
-    wlText=wlDocText(u, date, {calls:r?r.calls||0:0, consults:r?r.consults||0:0, leads:r?r.leads||0:0, done:r?r.done||'':'', plan:r?r.plan||'':'', issue:r?r.issue||'':''}, logs);
+  if(r){   // 제출된 보고서만 이미지로 (제출 전 숫자는 아직 없음)
+    wlCapHtml=wlDocHtml(u, date, {calls:r.calls||0, consults:r.consults||0, leads:r.leads||0, done:r.done||'', plan:r.plan||'', issue:r.issue||''}, logs, true);
+    wlCapName=wlFileName(u, date);
     const b=document.getElementById('rvCopyBtn'); if(b) b.style.display='';
   }
 }
@@ -6366,17 +6421,18 @@ const GD_SECTIONS=[
 
 @staff
 - 묶음마다 [+ 추가]로 적고, 줄 오른쪽 [수정]·[삭제]로 고칩니다. 여러 건을 이어 적을 때는 [저장 후 계속 추가]를 누릅니다.
-- [콜 기록 불러오기]를 누르면 그날 콜 DB에 남긴 가망·계약·거절 기록과 그날 등록한 주문이 히스토리로 들어옵니다. 같은 건을 두 번 가져오지는 않습니다.
+- [콜 기록 불러오기]를 누르면 그날 콜 DB에 남긴 가망·계약·거절 기록과 그날 등록한 주문이 히스토리로 들어옵니다. 버튼에 아직 옮기지 않은 건수가 표시되고, 같은 건을 두 번 가져오지는 않습니다.
+- 보고서를 만들 때 옮기지 않은 콜 기록이 남아 있으면 알려 주고, [불러와서 다시 만들기]로 바로 넣을 수 있습니다.
 - 불러온 거절 건은 사유가 비어 있으니 [수정]에서 사유를 골라 줍니다.
 - 내일 일정은 불러오지 않으므로 직접 적습니다.
 
 @staff ### 일간 보고 쓰기
 @staff
 1. 콜 수, 상담 수, 가망 고객 수가 콜 DB 기록으로 미리 채워져 있는지 확인합니다. 실제와 다르면 직접 고칩니다.
-2. 히스토리에 적지 않은 업무는 "오늘 한 일"에 씁니다. 히스토리가 하나도 없으면 "오늘 한 일"을 꼭 써야 합니다. [콜 기록으로 채우기]를 누르면 콜 수와 통화 결과 요약이 들어갑니다.
+2. 히스토리에 적지 않은 업무는 "오늘 한 일"에 씁니다. 히스토리가 하나도 없으면 "오늘 한 일"을 꼭 써야 합니다.
 3. "내일 계획"과 "특이사항 · 요청"을 씁니다.
-4. [보고서 만들기]를 누르면 히스토리와 숫자가 한 장으로 정리된 일간 업무 보고서가 열립니다.
-5. 내용을 확인하고 그 창에서 [제출]을 누릅니다. [글자로 복사]를 누르면 카카오톡 등에 붙여넣을 글로 복사됩니다.
+4. [보고서 만들기]를 누르면 숫자, 통화 결과, 히스토리가 한 장으로 정리된 일간 업무 보고서가 열립니다. 콜 수와 통화 결과는 콜 DB에서 자동으로 들어가므로 따로 적지 않습니다.
+5. 내용을 확인하고 그 창에서 [제출]을 누릅니다. [이미지로 복사]를 누르면 보고서가 그림으로 복사되어 카카오톡 등에 바로 붙여넣을 수 있습니다. 이미지 복사를 지원하지 않는 브라우저에서는 그림 파일로 저장됩니다.
 
 @staff
 | 칸 | 자동으로 채워지는 값 |
@@ -6400,7 +6456,7 @@ const GD_SECTIONS=[
 - **직원별 카드:** 근태, 보고 제출 여부, 콜 수와 달성률, 결과 수, 지난 재통화, 마지막 콜 시각, 남은 대기 디비가 나옵니다. 카드를 누르면 그 직원의 그날 콜 기록이 열립니다.
 - **콜 공백 표시:** 근무 중인 직원이 30분 넘게 콜이 없으면 카드가 노란색으로 바뀌고 "40분째 콜 없음"처럼 표시됩니다.
 - **제출 현황 표:** 직원별 제출 시각, 주문, 매출, 콜, 상담, 가망이 나옵니다. 행을 누르면 보고 내용과 콜 DB 기록이 열리고 피드백을 남길 수 있습니다.
-- **직원의 업무 히스토리:** 같은 창에 그 직원이 적은 가망 · 계약 · 거절 · 내일 일정이 함께 나옵니다. 아직 제출 전이어도 작성 중인 히스토리가 보이고, [글자로 복사]로 보고서를 글로 복사할 수 있습니다.
+- **직원의 업무 히스토리:** 같은 창에 그 직원이 적은 가망 · 계약 · 거절 · 내일 일정이 함께 나옵니다. 아직 제출 전이어도 작성 중인 히스토리가 보입니다. 제출된 보고서는 [이미지로 복사]로 그림으로 복사할 수 있습니다.
 - **콜 목표 설정:** 직원별 하루 콜 목표를 정합니다. 목표는 직원 대시보드와 보고 화면에 달성률로 나타납니다.
 `},
 
