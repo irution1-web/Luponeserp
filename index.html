@@ -268,6 +268,15 @@ tr.selected{background:var(--primary-soft)!important}
 .ld-filter{display:flex;align-items:center;gap:8px;padding:14px 16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
 .ld-filter select{width:auto;min-width:130px;max-width:260px}
 .ld-filter input{width:280px}
+.ld-day{display:flex;align-items:center;gap:6px}
+.ld-filter .ld-day input{width:150px}
+.ld-day .mini-btn{padding:6px 10px}
+.ld-daynote{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;padding:10px 16px;font-size:13px;color:var(--muted);border-bottom:1px solid var(--line);background:#FAFBF8}
+.ld-daynote b{color:var(--text);font-weight:800}
+.ld-daynote em{font-style:normal;font-size:12px}
+.ld-carry{font-size:11px;font-weight:700;color:#6B7280;background:#EEF0F4;padding:1px 7px;border-radius:5px;white-space:nowrap}
+.ld-carry.keep{color:var(--green);background:var(--green-soft)}
+@media(max-width:640px){.ld-filter .ld-day{width:100%}.ld-filter .ld-day input{flex:1;width:auto;min-width:0}.ld-filter #ldQ{flex:1;width:auto;min-width:0}}
 .ld-bulk{display:flex;align-items:center;gap:10px;padding:10px 16px;background:var(--primary-soft);font-size:13px;color:var(--primary)}
 .ld-cmt{max-width:300px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
 .ld-cmt.wide{max-width:520px}
@@ -994,7 +1003,7 @@ function logout(){
   currentUser=null; clearSession();
   attRows=[]; attTouch(); attSelUser=null; attMonth=null; attDay=null; attCfg=null; attNet=null;
   repRows=[]; repTab='daily'; repDay=null; repWeek=null; repMineDay=null; repLogged=null;
-  ldTab='list'; ldStatus=null; ldUser='all'; ldBatch=''; ldQ=''; ldPage=0; ldSel=new Set(); ldData={counts:{},total:0,rows:[]}; ldBatches=[]; ldFeedDay=null; ldFeedUser='all'; ldCur=null; ldDraft=null; ldProg={}; ldRcStop(); ldFillReset(); bdReset();
+  ldTab='list'; ldStatus=null; ldUser='all'; ldBatch=''; ldQ=''; ldPage=0; ldSel=new Set(); ldData={counts:{},total:0,rows:[]}; ldBatches=[]; ldFeedDay=null; ldFeedUser='all'; ldDay=null; ldCur=null; ldDraft=null; ldProg={}; ldRcStop(); ldFillReset(); bdReset();
   document.getElementById('appView').style.display='none';
   document.getElementById('loginView').style.display='flex';
   document.getElementById('loginId').value=''; document.getElementById('loginPw').value='';
@@ -4278,8 +4287,9 @@ const LD_RC_BEFORE=10;                                            // 예정 몇 
 const ldRcLate = x => x.status==='재통화' && !!x.recallDate && (x.recallDate<attToday() || (x.recallDate===attToday() && !!x.recallTime && x.recallTime<=attNowHM()));   // 재통화 예정이 지났는가
 const ldRcTag = (x, sp, live) => x.status==='재통화'&&x.recallDate ? `${sp}<span class="ld-rct${live&&ldRcLate(x)?' late':''}">${dayLabel(x.recallDate)}${x.recallTime?' '+esc(x.recallTime):''}${live&&ldRcLate(x)?' 지남':''}</span>` : '';
 let ldReady=true, ldTab='list', ldStatus=null, ldUser='all', ldBatch='', ldQ='', ldPage=0;
-let ldData={counts:{},total:0,rows:[]}, ldBatches=[], ldSel=new Set(), ldDraft=null, ldCur=null;
+let ldData={counts:{},total:0,rows:[],parts:null}, ldBatches=[], ldSel=new Set(), ldDraft=null, ldCur=null;
 let ldFeedDay=null, ldFeedUser='all', ldFeed={total:0,byUser:[],rows:[]};
+let ldDay=null, ldNoDay=false;   // 디비 목록 날짜별 보기 (배정날짜 기준) / 날짜 보기를 못 쓰는 DB (SQL 실행 전)
 const ldSetupNote = () => `<div class="org-note" style="margin:0">콜 DB 기능을 쓰려면 Supabase에서 <b>supabase_콜디비_추가.sql</b>을 먼저 실행해주세요.</div>`;
 const ldSchemaErr = error => SCHEMA_ERR.test(((error&&error.message)||'')+' '+((error&&error.code)||''));
 
@@ -4387,12 +4397,16 @@ function ldCanSee(l){ // 이 디비를 볼 수 있는가
 }
 async function ldLoad(){
   let res;
-  try{ res=await sb.rpc('lead_search',{...ldScope(), p_batch:ldBatch?parseInt(ldBatch):null, p_status:ldStatus||'', p_q:ldQ||'', p_limit:LD_PAGE, p_offset:ldPage*LD_PAGE}); }
+  const args=()=>({...ldScope(), p_batch:ldBatch?parseInt(ldBatch):null, p_status:ldStatus||'', p_q:ldQ||'', p_limit:LD_PAGE, p_offset:ldPage*LD_PAGE, ...(ldNoDay?{}:{p_date:ldDay||attToday()})});
+  try{
+    res=await sb.rpc('lead_search',args());
+    if(res.error && !ldNoDay && /p_date/.test(res.error.message||'')){ ldNoDay=true; res=await sb.rpc('lead_search',args()); }   // SQL 실행 전: 날짜 없이
+  }
   catch(e){ toast('콜 DB를 불러오지 못했습니다. 인터넷 연결을 확인하세요'); return false; }
   if(res.error){ if(ldSchemaErr(res.error)) ldReady=false; else toast('콜 DB를 불러오지 못했습니다'); return false; }
   ldReady=true;
   const d=res.data||{};
-  ldData={counts:d.counts||{}, total:d.total||0, rows:d.rows||[]};
+  ldData={counts:d.counts||{}, total:d.total||0, rows:d.rows||[], parts:d.parts||null};
   ldSel=new Set();
   await ldNgMapLoad();
   return true;
@@ -4420,6 +4434,7 @@ async function ldLoadFeed(){
 async function renderLeads(){
   if(ldStatus===null) ldStatus = isMgr() ? '' : '대기';
   if(!ldFeedDay) ldFeedDay=attToday();
+  if(!ldDay) ldDay=attToday();
   const el=document.getElementById('content');
   if(!document.getElementById('ldBody')) el.innerHTML='<div class="card"><div class="empty">콜 DB를 불러오는 중...</div></div>';
   if(ldTab==='list'){ await ldFillMe(); await Promise.all([ldLoad(), ldLoadBatches(), ldFillLoadRows()]); }
@@ -4434,6 +4449,9 @@ function ldSetUser(v){ ldUser=v; ldPage=0; renderLeads(); }
 function ldSetBatch(v){ ldBatch=v; ldPage=0; renderLeads(); }
 function ldSearch(){ ldQ=document.getElementById('ldQ').value.trim(); ldPage=0; renderLeads(); }
 function ldGoPage(n){ ldPage=Math.max(0,ldPage+n); renderLeads(); }
+function ldSetDay(v){ if(!v) return; const t=attToday(); ldDay=v>t?t:v; ldPage=0; renderLeads(); }
+function ldDayMove(n){ ldSetDay(addDays(ldDay||attToday(), n)); }
+function ldDayClearQ(){ ldQ=''; ldPage=0; renderLeads(); }
 function drawLeads(){
   const el=document.getElementById('content');
   if(!el||currentPage!=='leads') return;
@@ -4456,6 +4474,7 @@ function drawLeads(){
 function ldListHtml(){
   const mgr=isMgr(), rows=ldData.rows, counts=ldData.counts;
   const all=Object.values(counts).reduce((s,n)=>s+n,0);
+  const today=attToday(), day=ldDay||today, pt=ldData.parts;
   const from=ldPage*LD_PAGE;
   const ngCol = mgr && !ldNg.off && rows.some(canNudge);   // 재알림을 보낼 수 있는 재통화 건이 있을 때만 열 표시
   const batchName=id=>{ const b=ldBatches.find(x=>x.id===id); return b?b.name:''; };
@@ -4463,6 +4482,12 @@ function ldListHtml(){
   <div class="card">
     ${ldFillBar()}
     <div class="ld-filter">
+      ${ldNoDay?'':`<div class="ld-day">
+        <button class="mini-btn" onclick="ldDayMove(-1)" title="이전 날">◀</button>
+        <input type="date" id="ldDayInp" value="${day}" max="${today}" onchange="ldSetDay(this.value)">
+        <button class="mini-btn" onclick="ldDayMove(1)" title="다음 날" ${day>=today?'disabled':''}>▶</button>
+        <button class="mini-btn ${day===today?'':'blue'}" onclick="ldSetDay(attToday())" ${day===today?'disabled':''}>오늘</button>
+      </div>`}
       ${mgr?`<select id="ldUserSel" onchange="ldSetUser(this.value)">
         <option value="all" ${ldUser==='all'?'selected':''}>담당자 전체</option>
         <option value="none" ${ldUser==='none'?'selected':''}>미배정</option>
@@ -4476,6 +4501,9 @@ function ldListHtml(){
       <button class="btn btn-ghost" onclick="ldSearch()">검색</button>
       ${mgr&&ldBatch?`<button class="btn btn-ghost" style="color:var(--stamp);margin-left:auto" onclick="ldBatchDelete()">이 묶음의 미통화 건 삭제</button>`:''}
     </div>
+    ${ldNoDay?`<div class="ld-daynote">날짜별 보기를 쓰려면 supabase_콜디비_추가.sql을 다시 실행해주세요. (지금은 날짜 상관없이 모두 보입니다)</div>`
+      : ldQ?`<div class="ld-daynote">🔍 검색은 날짜와 상관없이 모든 날짜에서 찾습니다 · <button class="link" onclick="ldDayClearQ()">검색 지우고 ${dayLabel(day)} 보기</button></div>`
+      : pt?`<div class="ld-daynote" id="ldDayNote"><b>${dayLabel(day)}</b><span>배정 <b>${wonS(pt.day||0)}</b></span><span>이월 대기 <b>${wonS(pt.carry||0)}</b></span><span>진행 중 <b>${wonS(pt.keep||0)}</b> <em>(가망·재통화·계약 — 거절 전까지 계속 표시)</em></span></div>`:''}
     <div class="tabs" style="padding:0 12px;margin-bottom:0">
       <button class="tab ${ldStatus===''?'active':''}" onclick="ldSetStatus('')">전체 <span class="cnt">${wonS(all)}</span></button>
       ${LD_STATUS.map(s=>`<button class="tab ${ldStatus===s?'active':''}" onclick="ldSetStatus('${s}')">${s} <span class="cnt">${wonS(counts[s]||0)}</span></button>`).join('')}
@@ -4498,14 +4526,14 @@ function ldListHtml(){
       <td class="ld-name"><b>${esc(l.name)||'<span style="color:var(--muted)">(상호 없음)</span>'}</b>${l.category||l.region?` <span style="font-size:11px;color:var(--muted)" title="${esc(l.region||'')}">${esc([l.category,l.region].filter(Boolean).join(' · '))}</span>`:''}</td>
       <td>${l.platform?`<span class="ld-pf">${esc(l.platform)}</span>`:'<span style="color:var(--muted)">-</span>'}</td>
       <td class="att-t">${esc(l.phone)}</td>
-      <td>${ldChip(l.status)}${ldRcTag(l,' ',true)}</td>
+      <td>${ldChip(l.status)}${ldRcTag(l,' ',true)}${ldCarryTag(l, day)}</td>
       ${ngCol?`<td onclick="event.stopPropagation()">${ldNgCell(l)}</td>`:''}
       ${mgr?`<td>${l.assigneeId?esc(userOf(l.assigneeId)?.name||'-'):'<span style="color:var(--amber);font-weight:600">미배정</span>'}</td>`:''}
       <td class="num">${l.callCount||0}</td>
       <td>${k?`${dayLabel(k.date)} ${k.hm}`:'<span style="color:var(--muted)">-</span>'}</td>
       <td class="ld-cmt" title="${esc(l.lastComment||'')}">${esc(l.lastComment||'')}</td>
     </tr>`;}).join('')}
-    </tbody></table>`:`<div class="empty">${ldQ||ldStatus||ldBatch||ldUser!=='all' ? '조건에 맞는 디비가 없습니다.' : (mgr?'등록된 디비가 없습니다. [+ 디비 등록]으로 추가하세요.':'배정받은 디비가 없습니다. 관리자가 배정하면 여기에 표시됩니다.')}</div>`}
+    </tbody></table>`:`<div class="empty">${ldQ||ldStatus||ldBatch||ldUser!=='all' ? '조건에 맞는 디비가 없습니다.' : (!ldNoDay&&pt) ? `${dayLabel(day)}에 배정된 디비가 없습니다.${mgr?' [+ 디비 등록]으로 추가하거나 다른 날짜를 보세요.':''}` : (mgr?'등록된 디비가 없습니다. [+ 디비 등록]으로 추가하세요.':'배정받은 디비가 없습니다. 관리자가 배정하면 여기에 표시됩니다.')}</div>`}
     </div>
     ${ldData.total>LD_PAGE||ldPage>0?`<div class="ld-pager">
       <span>${wonS(from+1)}–${wonS(Math.min(from+rows.length,ldData.total))} / ${wonS(ldData.total)}건</span>
@@ -4513,6 +4541,11 @@ function ldListHtml(){
       <button class="mini-btn" onclick="ldGoPage(1)" ${from+rows.length>=ldData.total?'disabled':''}>다음 ▶</button>
     </div>`:''}
   </div>`;
+}
+/* 고른 날짜보다 먼저 배정된 디비 표시: 대기 = 이월 / 가망·재통화·계약 = 배정날짜 */
+function ldCarryTag(l, day){
+  if(ldNoDay || ldQ || !l.dayKey || !day || l.dayKey>=day) return '';
+  return l.status==='대기' ? ` <span class="ld-carry" title="${dayLabel(l.dayKey)} 배정 · 아직 통화 전">이월 · ${dayLabel(l.dayKey)}</span>` : ` <span class="ld-carry keep" title="${dayLabel(l.dayKey)} 배정 · 거절 전까지 계속 표시">${dayLabel(l.dayKey)} 배정</span>`;
 }
 function ldToggle(id, on){ if(on) ldSel.add(id); else ldSel.delete(id); ldSelDraw(); }
 function ldToggleAll(on){ document.querySelectorAll('.ld-chk').forEach(c=>{ c.checked=on; const id=parseInt(c.value); if(on) ldSel.add(id); else ldSel.delete(id); }); ldSelDraw(); }
