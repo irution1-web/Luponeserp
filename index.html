@@ -124,7 +124,7 @@ th.num{text-align:right}
 .stat.warn .v{color:var(--amber)}
 .stat.danger .v{color:var(--stamp)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-@media(max-width:900px){.grid2{grid-template-columns:1fr}.sidebar{width:60px}.side-logo span,.nav-label,.nav .txt,.side-user{display:none}.content,.topbar{padding-left:16px;padding-right:16px}}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
 
 .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .toolbar .filters{display:flex;gap:8px;flex-wrap:wrap}
@@ -554,6 +554,193 @@ tr.selected{background:var(--primary-soft)!important}
   .quote-doc{border:none;box-shadow:none;max-width:100%;padding:20px}
   .no-print{display:none!important}
 }
+
+/* ============================================================
+   휴대폰 화면 (폭 900px 이하) — PC 화면에는 영향 없음
+   1) 메뉴: 위쪽 [☰ 메뉴] 버튼 → 메뉴 이름이 보이는 메뉴판
+   2) 표: 한 건 = 한 칸(카드)으로 요약 (mobile_block.js 가 칸마다 역할을 붙임)
+   3) 화면 폭 밖으로 밀리던 곳 정리
+============================================================ */
+.nav-toggle,.nav-close,.nav-dim,.m-note{display:none}
+.tb-left{display:flex;align-items:center;gap:10px;min-width:0}
+@media(max-width:900px){
+  /* ---- 메뉴판 ---- */
+  .layout{display:block}
+  .sidebar{position:fixed;left:0;top:0;bottom:0;height:auto;width:min(288px,86vw);z-index:500;transform:translateX(-104%);transition:transform .22s ease;visibility:hidden}
+  body.nav-open .sidebar{transform:none;visibility:visible;box-shadow:10px 0 44px rgba(0,0,0,.38)}
+  .nav-dim{display:block;position:fixed;inset:0;background:rgba(23,34,59,.55);z-index:490;opacity:0;pointer-events:none;transition:opacity .22s}
+  body.nav-open .nav-dim{opacity:1;pointer-events:auto}
+  body.nav-open{overflow:hidden}
+  .nav-toggle{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 13px 0 11px;border:1px solid var(--line);border-radius:10px;background:#fff;font-weight:700;font-size:14px;flex-shrink:0;white-space:nowrap;color:var(--text)}
+  .nav-toggle .bars{font-size:19px;line-height:1}
+  .nav-close{display:flex;margin-left:auto;width:40px;height:40px;align-items:center;justify-content:center;color:#B9C2D8;font-size:20px;border-radius:8px}
+  .side-logo{padding:16px 12px 12px 20px;font-size:16px}
+  .nav{padding:6px 12px 12px}
+  .nav button{padding:13px 14px;font-size:15.5px;gap:12px;margin-bottom:3px}
+  .nav .ico{width:22px;font-size:17px}
+  .nav-label{font-size:11.5px;padding:16px 14px 6px}
+  .side-user{font-size:13px;padding:14px 20px 18px}
+  .side-user b{font-size:15px}
+  .side-user button{font-size:14px;margin-top:10px;padding:8px 14px;border:1px solid #3A4868;border-radius:8px;text-decoration:none;color:#D5DBEA}
+  .topbar{padding:10px 12px;gap:8px}
+  .topbar h2{font-size:17px;overflow:hidden;text-overflow:ellipsis}
+  .content{padding:14px 12px 84px;max-width:none}
+  .bell-btn{width:42px;height:42px}
+  .bell-panel{width:min(340px,calc(100vw - 24px))}
+
+  /* ---- 글자 · 버튼 · 입력칸 (손가락으로 누르기 좋게, 아이폰 자동 확대 방지) ---- */
+  input,select,textarea{font-size:16px!important;padding:10px 12px;min-height:44px}
+  input[type=checkbox],input[type=radio],input[type=file]{min-height:0;padding:0}
+  input[type=file]{font-size:14px!important;padding:8px}
+  input[type=date]{min-width:148px}
+  input[type=month]{min-width:188px}
+  .chk,td input[type=checkbox],th input[type=checkbox]{width:20px!important;height:20px!important}
+  .btn{min-height:42px;padding:9px 14px}
+  .mini-btn{min-height:34px;padding:6px 11px;font-size:12.5px}
+  .settle-table .mini-btn{padding:6px 10px;font-size:12px}
+  .act-btn{width:40px;height:34px}
+  .act-menu button{padding:12px 14px;font-size:14.5px}
+  .link{padding:4px 0}
+  .tabs{gap:0}
+  .tab{padding:9px 11px;font-size:13.5px}
+  .modal-x{width:40px;height:40px;font-size:24px}
+
+  /* ---- 화면 폭 밖으로 밀리지 않게 ---- */
+  .grid2{grid-template-columns:minmax(0,1fr);gap:12px}
+  .grid2>*{min-width:0}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+  .stat{padding:13px 14px;min-width:0}
+  .stat .v{font-size:19px;white-space:normal;overflow-wrap:anywhere}
+  .stat .k{white-space:normal}
+  .card-h{padding:13px 14px;flex-wrap:wrap;gap:8px}
+  .card-h h3{white-space:normal}
+  .card-h>div,.card-h>span{flex-wrap:wrap;min-width:0}
+  .card-b{padding:14px}
+  .card-b.flush{padding:0}
+  .empty{padding:28px 16px}
+  .toolbar{gap:10px;margin-bottom:12px}
+  .toolbar>div{flex-wrap:wrap;min-width:0;max-width:100%}
+  .toolbar .filters{width:100%}
+  .toolbar .filters>*{flex:1 1 130px;min-width:0}
+  .toolbar .filters>span{flex:0 0 auto}
+  .toolbar .filters>.mini-btn{flex:0 0 auto}
+  .toolbar .filters>#fBasis{flex:1 1 100%}
+  .toolbar .filters>#fFrom,.toolbar .filters>#fTo{flex:1 1 140px}
+  .ld-filter{padding:12px 14px}
+  .ld-filter .ld-day{width:100%}
+  .ld-filter .ld-day input{flex:1;width:auto;min-width:0}
+  .ld-filter select{flex:1 1 130px;min-width:0;max-width:none}
+  .ld-filter #ldQ{flex:1 1 55%;width:auto;min-width:0}
+  .toolbar .filters input[type=text],.toolbar .filters input[type=search],.toolbar .filters input:not([type]){flex:1 1 100%}
+  .bulk-bar{gap:8px;padding:10px}
+  .bulk-bar .btn{min-height:38px;padding:7px 12px}
+  .field-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:0 10px}
+  .field-row>*{min-width:0}
+  .field-row>.field:first-child:nth-last-child(3){grid-column:1 / -1}
+  .field-row input[type=date],.field-row input[type=month]{padding-left:9px;padding-right:6px}
+  .field label{white-space:normal}
+  .att-hint{white-space:normal}
+  .rep-hint{flex-wrap:wrap;row-gap:6px}
+  .rep-goal{margin-left:0;padding-left:0;border-left:0;flex:1 1 100%}
+  .login-box{width:min(380px,calc(100vw - 24px));padding:34px 24px}
+  #toast{max-width:calc(100vw - 24px);white-space:normal!important;text-align:center}
+
+  /* ---- 팝업 창 ---- */
+  .modal-bg{padding:0 8px}
+  .modal,.modal.wide{max-width:none;margin:8px 0 28px}
+  .modal-h{padding:12px 10px 12px 16px;position:sticky;top:0;background:#fff;z-index:3;border-radius:14px 14px 0 0}
+  .modal-h h3{white-space:normal}
+  .modal-b{padding:16px}
+  .modal-f{padding:12px 14px;flex-wrap:wrap;position:sticky;bottom:0;background:#fff;z-index:3;border-radius:0 0 14px 14px;box-shadow:0 -6px 16px rgba(23,34,59,.06)}
+  .modal-f .btn{flex:1 1 auto}
+  .sample-row{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 40px;gap:6px 8px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px dashed var(--line)}
+  .sample-row.head{display:none}
+  .sample-row>:nth-child(1){grid-column:1 / 3;grid-row:1}
+  .sample-row>:nth-child(5){grid-column:3;grid-row:1;justify-self:end}
+  .sample-row>:nth-child(2){grid-column:1 / 4;grid-row:2}
+  .sample-row>:nth-child(3){grid-column:1;grid-row:3}
+  .sample-row>:nth-child(4){grid-column:2 / 4;grid-row:3}
+
+  /* ---- 주문 등록: 상품 줄을 두 줄로 ---- */
+  .line-head{display:none}
+  .order-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0}
+  .order-row>:nth-child(1){order:1;flex:1 1 0;min-width:0;width:auto}
+  .order-row>:nth-child(6){order:2;flex:0 0 40px;width:40px;height:40px}
+  .order-row>:nth-child(2){order:3;flex:1 1 100%}
+  .order-row>:nth-child(3){order:4;flex:1 1 0;min-width:0}
+  .order-row>:nth-child(4){order:5;flex:0 0 70px;width:70px;padding-left:6px;padding-right:6px}
+  .order-row>:nth-child(5){order:6;flex:0 0 34%;font-size:15px}
+  .acc-h{flex-wrap:wrap;gap:8px 10px;padding:12px 14px;white-space:normal}
+  .acc-h>span{flex-wrap:wrap;min-width:0;row-gap:6px}
+  .acc-h>span:first-child{flex:1 1 auto}
+  .acc-h>span:last-child{margin-left:auto}
+  .acc-item{flex-wrap:wrap;gap:4px 10px;padding:12px 14px;white-space:normal}
+  .acc-item>span{min-width:0}
+  .acc-item .p-name,.acc-item .p-price,.acc-count{white-space:normal}
+  .acc-item>span:last-child{margin-left:auto}
+  .pick-btn,.sup-btn{white-space:normal;min-height:44px;font-size:14.5px}
+  .sec-head{flex-wrap:wrap;gap:8px}
+  .sec-add{min-height:38px}
+  .order-total{justify-content:space-between;gap:8px 16px;flex-wrap:wrap}
+  .order-total span{white-space:nowrap}
+
+  /* ---- 견적서: 종이 한 장을 화면 폭에 맞춰 줄여서 보여 줌 (복사 · 인쇄는 원래 크기) ---- */
+  #printArea .quote-doc{width:760px;max-width:none;margin:0}
+
+  /* ---- 표 → 요약 카드 ---- */
+  .m-pc{display:none!important}
+  .m-note{display:block;font-size:12px;color:var(--muted);padding:10px 14px;white-space:normal;word-break:keep-all;border-top:1px solid var(--line)}
+  table.mkv td{white-space:normal}
+  table.mkv td.num{white-space:nowrap}
+  table.mc,table.mc>tbody,table.mc>tfoot{display:block;width:100%!important;min-width:0!important}
+  table.mc>thead{display:none}
+  table.mc.mc-all>thead{display:block}
+  table.mc.mc-all>thead>tr{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--line);background:#FAFBF8}
+  table.mc.mc-all>thead>tr>th{display:none;padding:0;border:0;width:auto!important}
+  table.mc.mc-all>thead>tr>th.m-c{display:flex;align-items:center;gap:8px;font-size:12.5px;white-space:nowrap}
+  table.mc.mc-all>thead>tr>th.m-c[data-l]::after{content:attr(data-l)}
+  table.mc>tbody>tr,table.mc>tfoot>tr{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;row-gap:0;padding:12px 14px;border-bottom:1px solid var(--line);position:relative}
+  table.mc>tbody>tr:last-child{border-bottom:0}
+  table.mc>tfoot>tr{background:#FAFBF8;border-bottom:1px solid var(--line)}
+  table.mc>*>tr>td{display:block;padding:0!important;border:0!important;white-space:normal!important;text-align:left!important;min-width:0!important;max-width:100%!important;width:auto!important;font-size:13px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;position:static!important;background:none!important;box-shadow:none!important}
+  table.mc>*>tr::before,table.mc>*>tr::after{content:'';flex:0 0 100%;height:0}
+  table.mc>*>tr::before{order:3}
+  table.mc>*>tr::after{order:7}
+  table.mc td.m-c{order:0;flex:0 0 auto;display:flex;align-items:center;margin-right:2px}
+  table.mc td.m-t{order:1;flex:1 1 0;font-weight:700;font-size:15px;line-height:1.35;color:var(--text)}
+  table.mc td.m-t b{font-weight:700}
+  table.mc td.m-r{order:2;flex:0 0 auto;margin-left:auto;font-weight:800;font-size:14.5px;text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums}
+  table.mc td.m-k{order:2;flex:0 0 auto;margin-left:2px}
+  table.mc td.m-s{order:4;flex:0 0 100%;margin-top:4px;color:#5B6274;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important}
+  table.mc td.m-l{order:5;flex:0 0 100%;margin-top:5px;color:#3F4553;font-size:13px}
+  table.mc td.m-m{order:5;flex:0 1 auto;margin-top:6px;color:#3F4553;font-size:12.5px}
+  table.mc td.m-m[data-l]::before,table.mc td.m-l[data-l]::before,table.mc td.m-e[data-l]::before{content:attr(data-l);color:var(--muted);font-weight:500;font-size:11.5px;margin-right:5px}
+  table.mc td.m-e{order:6;flex:0 0 auto;margin-left:auto;margin-top:6px;display:flex;align-items:center;gap:6px}
+  table.mc td.m-a{order:8;flex:0 0 100%;margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+  table.mc td.m-h,table.mc td.m-x{display:none!important}
+  table.mc tr.m-full{justify-content:space-between}
+  table.mc tr.m-full::before,table.mc tr.m-full::after{display:none}
+  table.mc tr.m-full>td{flex:0 1 auto;font-size:13px}
+  table.mc tr.m-full>td:only-child,table.mc tr.m-full>td.empty{flex:1 1 100%;text-align:center!important;padding:22px 8px!important}
+  table.mc tr.m-full>td.num{font-weight:800;margin-left:auto;white-space:nowrap!important}
+  table.mc td input:not([type=checkbox]):not([type=radio]),table.mc td select{width:120px!important;max-width:100%}
+  table.mc td.m-m input:not([type=checkbox]):not([type=radio]){display:inline-block;vertical-align:middle}
+  table.mc tr[onclick]:active{background:var(--primary-soft)}
+  .card-b.flush,.card-b.flush>div,div:has(>table.mc){overflow-x:visible}
+  /* 이용 가이드의 2~3칸 표는 그대로 두되 화면 폭에 맞춤 */
+  .gd-tbl table:not(.mc){min-width:0!important}
+  .gd-tbl table:not(.mc) td{white-space:normal!important}
+  .gd-tbl table:not(.mc) th{white-space:normal}
+  .gd-tbl{overflow-x:visible}
+}
+@media(max-width:340px){
+  .field-row{grid-template-columns:minmax(0,1fr)!important}
+  .stat .v{font-size:17px}
+}
+@media print{
+  #printArea{zoom:1!important}
+  .nav-toggle,.nav-dim{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -575,8 +762,9 @@ tr.selected{background:var(--primary-soft)!important}
 <!-- ===================== 앱 ===================== -->
 <div id="appView">
 <div class="layout">
+  <div class="nav-dim" id="navDim" onclick="navClose()"></div>
   <aside class="sidebar">
-    <div class="side-logo"><div class="stamp-mark">루</div><span>루폰스 정산관리</span></div>
+    <div class="side-logo"><div class="stamp-mark">루</div><span>루폰스 정산관리</span><button class="nav-close" onclick="navClose()" aria-label="메뉴 닫기">✕</button></div>
     <nav class="nav" id="navMenu">
       <div class="nav-label">업무</div>
       <button data-page="dashboard" onclick="go('dashboard')"><span class="ico">▦</span><span class="txt">대시보드</span></button>
@@ -606,7 +794,7 @@ tr.selected{background:var(--primary-soft)!important}
 
   <div class="main">
     <div class="topbar">
-      <h2 id="pageTitle">대시보드</h2>
+      <div class="tb-left"><button class="nav-toggle" id="navToggle" onclick="navToggle()" aria-label="메뉴 열기"><span class="bars">☰</span><span>메뉴</span></button><h2 id="pageTitle">대시보드</h2></div>
       <div style="display:flex;align-items:center;gap:8px">
       <button class="bell-btn" onclick="refreshData()" title="최신 데이터 불러오기" aria-label="새로고침">⟳</button>
       <div class="bell-wrap">
@@ -2525,6 +2713,7 @@ async function copyQuoteImage(){
   btn.disabled=true; btn.textContent='복사 중...';
   try{
     // 견적서 영역만 딱 맞게 캡처 (2배 해상도)
+    mQuoteHold(true);   // 휴대폰: 화면에 맞춰 줄여 보이던 견적서를 원래 크기로 되돌려 캡처
     const capture = () => html2canvas(doc,{scale:2, backgroundColor:'#ffffff', useCORS:true,
       onclone:(d)=>{ const q=d.querySelector('.quote-doc'); if(q){ q.style.boxShadow='none'; q.style.border='none'; q.style.margin='0'; } }
     });
@@ -2545,7 +2734,7 @@ async function copyQuoteImage(){
     console.error(e);
     toast('복사에 실패했습니다. 다시 시도해주세요');
   }finally{
-    btn.disabled=false; btn.textContent='📋 견적서 복사';
+    btn.disabled=false; btn.textContent='📋 견적서 복사'; mQuoteHold(false);
   }
 }
 
@@ -5695,8 +5884,8 @@ const GD_SECTIONS=[
 @member - 비밀번호를 바꾸거나 잊었을 때는 관리자에게 요청합니다.
 @midmgr - 계정은 직접 가입할 수 없고 관리자가 만듭니다. 내 비밀번호 변경은 상위 관리자에게 요청합니다.
 @admin - 계정은 직접 가입할 수 없고 계정 관리에서 만듭니다. 비밀번호도 계정 관리의 [정보수정]에서 바꿉니다.
-@member - 휴대폰에서도 열립니다. 화면이 좁으면 왼쪽 메뉴가 아이콘만 보입니다. 단, 출근과 퇴근은 사무실 인터넷에서만 찍힐 수 있습니다.
-@mgr - 휴대폰에서도 열립니다. 화면이 좁으면 왼쪽 메뉴가 아이콘만 보입니다.
+@member - 휴대폰에서도 열립니다. 위쪽 [☰ 메뉴]를 누르면 메뉴가 열리고, 목록은 한 건씩 요약해서 보여 줍니다. 단, 출근과 퇴근은 사무실 인터넷에서만 찍힐 수 있습니다.
+@mgr - 휴대폰에서도 열립니다. 위쪽 [☰ 메뉴]를 누르면 메뉴가 열리고, 목록은 한 건씩 요약해서 보여 줍니다. 한 달 날짜별 근태표처럼 넓은 표는 PC 화면에서만 보입니다.
 
 ### 화면 구성
 - **왼쪽 메뉴:** 업무 · 주문 · 기준 정보 · 경영 묶음으로 나뉩니다. 맨 아래에 이 가이드와 내 이름·권한, 로그아웃이 있습니다.
@@ -6339,6 +6528,169 @@ function gdSearch(v){ // 낱말이 들어 있는 항목만 남김
   const none=document.getElementById('gdNone'); if(none) none.style.display=n?'none':'';
   gdSpy();
 }
+/* ============================================================
+   휴대폰 화면 (폭 900px 이하) — 모양은 mobile.css
+   · 메뉴: 위쪽 [☰ 메뉴] 버튼 → 메뉴 이름이 보이는 메뉴판
+   · 표: 한 건 = 한 칸(카드)으로 요약. 표의 제목 줄 글자를 보고 칸마다 역할을 붙임 (M_TABLES)
+       T 제목 · R 첫 줄 오른쪽(금액 · 상태) · S 둘째 줄(긴 글, 두 줄까지) · L 한 줄 전체(이름표 붙임)
+       M 작은 글(이름표 붙임) · m 작은 글(이름표 없음) · E 작은 글 줄 오른쪽 끝 · A 맨 아래 버튼 줄 · K 첫 줄 맨 끝(⋯ 버튼)
+       Z 작은 글(이름표 붙임, 값이 0이면 숨김) · H 휴대폰에서 숨김 · C 체크박스        ※ 'M:등록' 처럼 쓰면 이름표를 바꿈
+   · PC 화면에서는 아무것도 건드리지 않음
+============================================================ */
+const M_MQ = window.matchMedia('(max-width:900px)');
+const mIsMobile = () => M_MQ.matches;
+
+/* ---- 메뉴판 ---- */
+function navToggle(){ document.body.classList.toggle('nav-open'); }
+function navClose(){ document.body.classList.remove('nav-open'); }
+document.addEventListener('click', e=>{
+  if(!document.body.classList.contains('nav-open')) return;
+  if(e.target.closest('#navMenu button, .side-user button')) navClose();   // 메뉴를 고르면 닫힘
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape') navClose(); });
+
+/* ---- 표별 요약 방법 ---- */
+const mHas = (h, ...names) => names.every(n => h.includes(n));
+const M_TABLES = [
+  // 주문 목록
+  [(t,h)=>t.classList.contains('orders-table'), {'등록일':'m','마감':'m','상태':'m','거래처':'T','품목':'S','합계(VAT)':'R','마진':'M','시작일':'H','마감일':'H','담당':'M','':'K'}],
+  // 매출 ERP · 정산 상세 내역
+  [(t,h)=>t.classList.contains('settle-table'), {'등록일':'m','거래처':'T','품목':'S','매출':'M','원가':'H','마진':'H','정산율':'M','구분':'M','정산금 / 현금차감':'R','상태':'m','입금':'E'}],
+  // 콜 DB
+  [(t,h)=>t.id==='ldTable', {'상호':'T','플랫폼':'m','전화번호':'m','상태':'R','재알림':'E:','담당자':'M','콜':'M','최근 통화':'M:최근','최근 코멘트':'S'}],
+  [(t,h)=>t.id==='ldSumTable', {'직원':'T','소속':'H','콜':'R','*':'Z'}],
+  [(t,h)=>t.id==='ldFeedTable', {'시각':'m','직원':'M','상호':'T','플랫폼':'H','전화번호':'m','결과':'R','코멘트':'S'}],
+  [(t,h)=>t.id==='ldPrev', {'상호명':'T','플랫폼':'m','주소':'S','번호':'m','기타':'H'}],
+  // 견적서 목록
+  [(t,h)=>mHas(h,'견적일자','견적번호'), {'견적일자':'m','견적번호':'H','거래처':'T','품목':'S','합계(VAT포함)':'R','담당':'M','구분':'m','':'E'}],
+  // 거래처
+  [(t,h)=>mHas(h,'상호명','사업자등록번호'), {'상호명':'T','사업자등록번호':'H','대표자':'M','연락처':'M','담당자':'M','정산율':'M','판매상품':'M','':'A'}],
+  [(t,h)=>mHas(h,'상품','기본가','전용 단가'), {'상품':'T','기본가':'M','전용 단가':'M','':'E'}],
+  // 주문 상세
+  [(t,h)=>mHas(h,'품목','단가','수량','합계'), {'품목':'T','메모':'S','단가':'M','수량':'M','합계':'R'}],
+  [(t,h)=>mHas(h,'공급사 상품','원가'), {'공급사 상품':'T','메모':'S','원가':'M','수량':'M','합계':'R'}],
+  // 견적서 양식
+  [(t,h)=>mHas(h,'양식명','안내 문구'), {'양식명':'T','안내 문구':'S','기본':'m','':'A'}],
+  // 매출 ERP
+  [(t,h)=>mHas(h,'순위','거래처','점유율'), {'순위':'m','거래처':'T','담당자':'M','매출':'R','건수':'M','점유율':'H'}],
+  [(t,h)=>mHas(h,'직원','누적 합계'), {'직원':'T','누적 합계':'R','*':'M'}],
+  [(t,h)=>mHas(h,'관리자','수당 기준'), {'관리자':'T','수당 기준':'M:기준','수당율':'M','대상 직원':'M:대상','대상 주문':'H','기준 금액':'M','관리자 수당':'M:수당','본인 정산':'H','합계':'R','':'A'}],
+  [(t,h)=>mHas(h,'직원','실지급액'), {'직원':'T','주문':'M','매출':'M','원가':'H','마진':'H','정산율':'M','정산금':'M','현금 수령':'H','현금 차감':'M','실지급액':'R','':'E'}],
+  [(t,h)=>mHas(h,'등록일','품목','공급가액','기간'), {'등록일':'m','품목':'T','공급가액':'R','기간':'M','상태':'m','담당':'M','':'A'}],
+  // 출퇴근
+  [(t,h)=>mHas(h,'이름','출근','퇴근','근무시간'), {'이름':'T','소속':'H','출근':'M','퇴근':'M','근무시간':'M:근무','상태':'R','메모':'S','':'E'}],
+  [(t,h)=>mHas(h,'직원','출근일','지각'), {'직원':'T','소속':'H','출근일':'M','지각':'Z','조퇴':'Z','퇴근 미기록':'Z','휴가·외근 등':'Z','평일 기록 없음':'Z','총 근무시간':'R'}],
+  [(t,h)=>mHas(h,'날짜','출근','퇴근'), {'날짜':'T','출근':'M','퇴근':'M','근무시간':'M:근무','상태':'R','메모':'S','':'E'}],
+  // 업무 보고
+  [(t,h)=>mHas(h,'이름','제출','피드백'), {'이름':'T','소속':'H','제출':'R','피드백':'M','*':'Z'}],
+  [(t,h)=>mHas(h,'이름','주간 보고'), {'이름':'T','소속':'H','주간 보고':'R','일간 보고':'M','피드백':'M','*':'Z'}],
+  [(t,h)=>mHas(h,'날짜','일간 보고'), {'날짜':'T','일간 보고':'R','*':'Z'}],
+  [(t,h)=>mHas(h,'마감일','거래처','품목','공급가'), {'마감일':'m','거래처':'T','품목':'S','공급가':'R'}],
+  [(t,h)=>mHas(h,'직원','하루 콜 목표 (건)'), {'직원':'T','소속':'H','하루 콜 목표 (건)':'M:콜 목표','디비 자동 채움':'M:자동 채움'}],
+  // 대시보드 · 마감 알림
+  [(t,h)=>mHas(h,'마감','거래처','마감일'), {'마감':'m','거래처':'T','품목':'S','담당':'M','금액':'R','마감일':'M','':'A'}],
+  [(t,h)=>mHas(h,'등록일','거래처','금액','상태'), {'등록일':'m','거래처':'T','금액':'R','상태':'m'}],
+  // 계정 관리
+  [(t,h)=>mHas(h,'이름','아이디','권한'), {'이름':'T','아이디':'M','권한':'R','소속':'m','연락처':'H','kakao':'H','정산율':'M','관리자 수당':'M:수당','등록 주문':'M:주문','':'A'}],
+];
+function mHeadKey(th){   // 제목 줄 글자 (괄호 속 작은 글은 뺌)
+  let s=''; th.childNodes.forEach(n=>{ if(n.nodeType===3) s+=n.nodeValue; });
+  s=s.replace(/\s+/g,' ').trim();
+  if(!s) s=th.textContent.replace(/\s+/g,' ').trim();
+  return s;
+}
+const M_CLS={T:'m-t',R:'m-r',S:'m-s',L:'m-l',M:'m-m',m:'m-m',E:'m-e',A:'m-a',H:'m-h',C:'m-c',K:'m-k'};
+function mPlan(t){
+  const ths=[...t.tHead.rows[0].cells];
+  const heads=ths.map(mHeadKey);
+  const guide=!!t.closest('.gd-tbl');
+  if(guide&&ths.length<4) return null;                      // 가이드의 2~3칸 표는 그대로
+  const rule=guide?null:M_TABLES.find(r=>r[0](t,heads));
+  const map=rule?rule[1]:{};
+  const body=[...t.tBodies].flatMap(b=>[...b.rows]).slice(0,30);
+  let hasT=false, hasR=false;
+  const plan=ths.map((th,i)=>{
+    const key=heads[i];
+    const onlyChk=!key&&th.querySelector('input[type=checkbox]');
+    const colChk=!key&&body.length&&body.every(r=>r.cells.length!==ths.length||(r.cells[i].querySelector('input[type=checkbox]')&&!r.cells[i].textContent.trim()));
+    let code = (onlyChk||colChk) ? 'C' : (key in map ? map[key] : (map['*']||''));
+    if(!code){                                              // 정해 두지 않은 표: 첫 칸 = 제목, 나머지 = 작은 글
+      if(guide) code = i===0 ? 'T' : (body.some(r=>r.cells[i]&&r.cells[i].textContent.trim().length>12) ? 'L' : 'M');
+      else if(!key) code = body.some(r=>r.cells[i]&&r.cells[i].querySelector('button')) ? 'A' : 'M';
+      else code='M';
+    }
+    let [role,label]=code.split(':'), zero=false;
+    if(role==='Z'){ role='M'; zero=true; }
+    if(role==='T'){ if(hasT) role='M'; hasT=true; }
+    if(role==='R'){ if(hasR) role='M'; hasR=true; }
+    if(label===undefined&&(role==='M'||role==='L'||(role==='E'&&key))) label=key;
+    return {role, label:(role==='m'||role==='T'||role==='R'||role==='S'||role==='A'||role==='C'||role==='H'||role==='K')?'':(label||''), th, zero};
+  });
+  if(!hasT){ const p=plan.find(x=>x.role!=='C'&&x.role!=='H'); if(p){ p.role='T'; p.label=''; } }
+  return plan;
+}
+const M_BLANK=new Set(['','-','—','–']);
+const M_ZERO=/^[-−]?0(\.0+)?\s*(건|일|명|개|원|곳|회|콜|%)?$/;
+function mTable(t){
+  if(t._mSkip) return;
+  if(!t._mPlan){
+    if(t.closest('.quote-doc')){ t._mSkip=true; return; }
+    if(!t.tHead||!t.tHead.rows.length){ t._mSkip=true; t.classList.add('mkv'); return; }
+    if(t.classList.contains('att-grid')){                   // 한 달 날짜 표: 휴대폰에서는 아래 직원별 합계로 대신함
+      t._mSkip=true; const w=t.parentElement; w.classList.add('m-pc');
+      if(!w.nextElementSibling||!w.nextElementSibling.classList.contains('m-note')) w.insertAdjacentHTML('afterend','<div class="m-note">날짜별 표는 PC 화면에서 보입니다. 아래 직원을 누르면 날짜별 기록이 열립니다.</div>');
+      return;
+    }
+    const plan=mPlan(t);
+    if(!plan){ t._mSkip=true; return; }
+    t._mPlan=plan; t.classList.add('mc');
+    plan.forEach(p=>{ if(p.role==='C'||p.th.querySelector('input[type=checkbox]')){ p.th.classList.add('m-c'); if(!p.th.textContent.trim()) p.th.dataset.l='전체 선택'; t.classList.add('mc-all'); } });
+  }
+  const plan=t._mPlan, n=plan.length;
+  const rows=[...t.tBodies].flatMap(b=>[...b.rows]); if(t.tFoot) rows.push(...t.tFoot.rows);
+  rows.forEach(r=>{
+    if(r.dataset.m) return;
+    r.dataset.m='1';
+    const cells=[...r.cells];
+    if(cells.length!==n||cells.some(c=>c.colSpan>1)){        // 합계 줄 · 안내 줄
+      r.classList.add('m-full');
+      cells.forEach(c=>{ if(!c.textContent.trim()&&!c.querySelector('input,button,select')) c.classList.add('m-x'); });
+      return;
+    }
+    cells.forEach((c,i)=>{
+      const p=plan[i];
+      c.classList.add(M_CLS[p.role]||'m-m');
+      if(p.label) c.dataset.l=p.label;
+      const tx=c.textContent.trim();
+      if(p.role!=='T'&&p.role!=='C'&&(M_BLANK.has(tx)||(p.zero&&M_ZERO.test(tx)))&&!c.querySelector('input,button,select,textarea,img')) c.classList.add('m-x');
+    });
+  });
+}
+/* 견적서: 종이 한 장(760px)을 화면 폭에 맞춰 줄여서 보여 줌 */
+let mQHold=false;
+function mQuoteHold(on){   // 이미지로 복사하는 동안은 원래 크기로
+  mQHold=on; const a=document.getElementById('printArea'); if(!a) return;
+  if(on){ if(a.style.zoom) a.style.zoom=''; } else mQuoteFit();
+}
+function mQuoteFit(){
+  if(mQHold) return;
+  const a=document.getElementById('printArea'); if(!a) return;
+  const doc=a.querySelector('.quote-doc');
+  if(!doc||!mIsMobile()){ if(a.style.zoom) a.style.zoom=''; return; }
+  const w=a.parentElement.clientWidth-(parseFloat(getComputedStyle(a.parentElement).paddingLeft)||0)-(parseFloat(getComputedStyle(a.parentElement).paddingRight)||0);
+  const z=Math.min(1, Math.floor(w/762*1000)/1000);
+  if(a.style.zoom!==String(z)) a.style.zoom=String(z);
+}
+function mScan(){
+  if(!mIsMobile()){ mQuoteFit(); return; }
+  document.querySelectorAll('#appView table, .modal table').forEach(mTable);
+  mQuoteFit();
+}
+new MutationObserver(mScan).observe(document.body, {childList:true, subtree:true});
+const mOnMq=()=>{ if(!mIsMobile()) navClose(); mScan(); };
+if(M_MQ.addEventListener) M_MQ.addEventListener('change', mOnMq); else if(M_MQ.addListener) M_MQ.addListener(mOnMq);
+window.addEventListener('resize', mQuoteFit);
+mScan();
 /* ============================================================
    계정 · 조직 관리 (팀관리자 이상)
    - 최고관리자: 본부·팀 생성, 모든 계정 관리, 정산율 지정
