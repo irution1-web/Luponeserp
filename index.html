@@ -611,6 +611,7 @@ tr.selected{background:var(--primary-soft)!important}
 #rvHist .wl-doc{margin-bottom:6px}
 #rvHist .wl-sec:first-child{margin-top:10px}
 .wl-week .wl-rs{font-size:12px;color:#B23B30;white-space:normal}
+.ld-carry.done{background:#EEF1F6;color:#5B6274}
 /* ---- 콜 기록 필터 ---- */
 .lf-bar .ld-day input{width:150px}
 .lf-tilde{color:var(--muted);font-weight:700}
@@ -4871,7 +4872,7 @@ function ldListHtml(){
     </div>
     ${ldNoDay?`<div class="ld-daynote">날짜별 보기를 쓰려면 supabase_콜디비_추가.sql을 다시 실행해주세요. (지금은 날짜 상관없이 모두 보입니다)</div>`
       : ldQ?`<div class="ld-daynote">🔍 검색은 날짜와 상관없이 모든 날짜에서 찾습니다 · <button class="link" onclick="ldDayClearQ()">검색 지우고 ${dayLabel(day)} 보기</button></div>`
-      : pt?`<div class="ld-daynote" id="ldDayNote"><b>${dayLabel(day)}</b><span>배정 <b>${wonS(pt.day||0)}</b></span><span>이월 대기 <b>${wonS(pt.carry||0)}</b></span><span>진행 중 <b>${wonS(pt.keep||0)}</b> <em>(가망·재통화·계약 — 거절 전까지 계속 표시)</em></span></div>`:''}
+      : pt?`<div class="ld-daynote" id="ldDayNote"><b>${dayLabel(day)}</b><span>배정 <b>${wonS(pt.day||0)}</b></span><span>이월 대기 <b>${wonS(pt.carry||0)}</b></span><span>진행 중 <b>${wonS(pt.keep||0)}</b> <em>(가망·재통화·계약 — 거절 전까지 계속 표시)</em></span>${pt.done?`<span>이날 통화 <b>${wonS(pt.done)}</b> <em>(거절·부재·결번 — 다음 날부터는 배정날짜에만)</em></span>`:''}</div>`:''}
     <div class="tabs" style="padding:0 12px;margin-bottom:0">
       <button class="tab ${ldStatus===''?'active':''}" onclick="ldSetStatus('')">전체 <span class="cnt">${wonS(all)}</span></button>
       ${LD_STATUS.map(s=>`<button class="tab ${ldStatus===s?'active':''}" onclick="ldSetStatus('${s}')">${s} <span class="cnt">${wonS(counts[s]||0)}</span></button>`).join('')}
@@ -4913,7 +4914,9 @@ function ldListHtml(){
 /* 고른 날짜보다 먼저 배정된 디비 표시: 대기 = 이월 / 가망·재통화·계약 = 배정날짜 */
 function ldCarryTag(l, day){
   if(ldNoDay || ldQ || !l.dayKey || !day || l.dayKey>=day) return '';
-  return l.status==='대기' ? ` <span class="ld-carry" title="${dayLabel(l.dayKey)} 배정 · 아직 통화 전">이월 · ${dayLabel(l.dayKey)}</span>` : ` <span class="ld-carry keep" title="${dayLabel(l.dayKey)} 배정 · 거절 전까지 계속 표시">${dayLabel(l.dayKey)} 배정</span>`;
+  if(l.status==='대기') return ` <span class="ld-carry" title="${dayLabel(l.dayKey)} 배정 · 아직 통화 전">이월 · ${dayLabel(l.dayKey)}</span>`;
+  if(['재통화','가망','계약'].includes(l.status)) return ` <span class="ld-carry keep" title="${dayLabel(l.dayKey)} 배정 · 거절 전까지 계속 표시">${dayLabel(l.dayKey)} 배정</span>`;
+  return ` <span class="ld-carry done" title="${dayLabel(l.dayKey)} 배정 · 이날 통화해서 이날 목록에도 보임">${dayLabel(l.dayKey)} 배정</span>`;   // 거절 · 부재 · 결번
 }
 function ldToggle(id, on){ if(on) ldSel.add(id); else ldSel.delete(id); ldSelDraw(); }
 function ldToggleAll(on){ document.querySelectorAll('.ld-chk').forEach(c=>{ c.checked=on; const id=parseInt(c.value); if(on) ldSel.add(id); else ldSel.delete(id); }); ldSelDraw(); }
@@ -6633,10 +6636,9 @@ const GD_SECTIONS=[
 | 그날 배정된 디비 | 그날 |
 | 대기 (전날까지 못 친 것) | 통화할 때까지 매일. "이월 · 12/12(토)"처럼 따로 표시 |
 | 가망 · 재통화 · 계약 | 배정날짜부터 계속. "12/12(토) 배정" 초록 표시 |
-| 거절 | 배정날짜에만 (거절로 바뀌면 배정날짜로 돌아감) |
-| 부재 · 결번 | 배정날짜에만 |
+| 거절 · 부재 · 결번 | 배정날짜, 그리고 그 결과를 기록한(통화한) 날. 다음 날부터는 배정날짜에만 |
 
-- 날짜 아래 요약 줄에 "배정 250 · 이월 대기 50 · 진행 중 12"처럼 이월은 별도 숫자로 나옵니다.
+- 날짜 아래 요약 줄에 "배정 250 · 이월 대기 50 · 진행 중 12 · 이날 통화 3"처럼 이월과 그날 통화한 거절·부재·결번은 별도 숫자로 나옵니다.
 - 며칠 전 업체를 찾을 때는 검색창에 상호, 플랫폼, 주소, 전화번호를 넣습니다. 검색은 날짜와 상관없이 모든 날짜에서 찾습니다.
 @mgr - 담당자를 바꾸면 바꾼 날이 새 배정날짜가 됩니다. 미배정 디비는 등록일 기준입니다.
 
@@ -6962,7 +6964,7 @@ const GD_SECTIONS=[
 | 재통화 알림이 안 뜸 | 재통화에 시각을 넣었는지, 정산관리 창이 열려 있는지, 브라우저 알림을 허용했는지 확인 |
 @member | 오늘 디비가 없거나 모자람 | 관리자에게 디비 배정을 요청 |
 @mgr | 직원의 오늘 디비가 들어오지 않음 | 자동 채움이 켜져 있고 콜 목표가 있는지, 미배정 디비가 남아 있는지 확인 |
-| 어제 통화한 디비가 목록에 없음 | 부재·거절·결번은 배정날짜에만 보임. 날짜를 옮기거나 검색창에서 찾음 |
+| 지난 통화한 디비가 목록에 없음 | 부재·거절·결번은 배정날짜와 통화한 날에만 보임. 그날로 날짜를 옮기거나 검색창에서 찾음 |
 @member | 디비 목록이 비어 보임 | 위쪽 상태 탭이 "대기"로 돼 있음. "전체"나 다른 상태 탭을 누름 |
 | 주문 등록에서 거래처가 안 나옴 | 거래처 관리에서 먼저 등록 |
 @staff | 주문 등록에서 상품을 고를 수 없음 | 거래처를 먼저 선택. 필요한 상품이 없으면 최고관리자에게 요청 |
