@@ -612,6 +612,15 @@ tr.selected{background:var(--primary-soft)!important}
 #rvHist .wl-sec:first-child{margin-top:10px}
 .wl-week .wl-rs{font-size:12px;color:#B23B30;white-space:normal}
 .ld-carry.done{background:#EEF1F6;color:#5B6274}
+/* ---- 거래처 담당자: 본부 → 팀 → 담당자 ---- */
+.op-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.3fr);gap:8px}
+.op-row select{width:100%;min-width:0}
+.op-hint{font-weight:500;color:var(--muted);font-size:11.5px;margin-left:8px;white-space:normal}
+.op-chain{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;color:var(--muted);margin-top:7px;white-space:normal}
+.op-chain b{color:var(--text);font-weight:700}
+.op-chain em{font-style:normal;color:var(--amber)}
+.org-note.ov-def{display:flex;align-items:center;justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.org-note.ov-def span{white-space:normal;flex:1 1 320px}
 /* ---- 콜 기록 필터 ---- */
 .lf-bar .ld-day input{width:150px}
 .lf-tilde{color:var(--muted);font-weight:700}
@@ -639,6 +648,9 @@ tr.selected{background:var(--primary-soft)!important}
 .wl-cap .wl-sum.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .wl-cap .wl-tile b{font-size:17px}
 @media(max-width:900px){
+  .op-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .op-row #f_owner{grid-column:1 / -1}
+  .op-hint{display:block;margin:2px 0 0}
   .lf-bar .ld-day input{flex:1 1 0;width:auto;min-width:0}
   .lf-bar .ld-day .mini-btn{display:none}   /* 휴대폰: 날짜 칸을 넓게 (앞뒤 이동은 빠른 선택으로) */
   .lf-quick{width:100%}
@@ -1041,8 +1053,11 @@ function dChip(o){
    - 원가·마진: 본부관리자 이상만 열람
    - 계정 생성: 팀관리자 이상 (자기보다 아래 직급만)
 ============================================================ */
-const ROLE_LV={member:1, lead:2, hq:3, admin:4};
-const ROLE_NAME={admin:'최고관리자', hq:'본부관리자', lead:'팀관리자', member:'팀원'};
+const ROLE_LV={member:1, manager:2, lead:2, hq:3, admin:4};     // 할 수 있는 일의 단계 (매니저는 팀관리자와 같음)
+const ROLE_RANK={member:1, manager:2, lead:3, hq:4, admin:5};   // 서열: 최고관리자 > 본부관리자 > 팀관리자 > 매니저 > 팀원
+const ROLE_NAME={admin:'최고관리자', hq:'본부관리자', lead:'팀관리자', manager:'매니저', member:'팀원'};
+const roleRank = r => ROLE_RANK[r]||1;
+const isTeamRole = r => r==='lead'||r==='manager';             // 팀 단위 관리자 (팀관리자 · 매니저)
 const roleLv = r => ROLE_LV[r]||1;
 const roleName = r => ROLE_NAME[r]||'팀원';
 const amAdmin = () => currentUser?.role==='admin';
@@ -1065,7 +1080,7 @@ function scopeUsers(){
   let list=[];
   if(me.role==='admin') list=users;
   else if(me.role==='hq'){ const d=userDivId(me); if(d) list=users.filter(u=>u.role!=='admin'&&userDivId(u)===d); }
-  else if(me.role==='lead'){ if(me.teamId) list=users.filter(u=>u.teamId===me.teamId&&roleLv(u.role)<=2); }
+  else if(isTeamRole(me.role)){ if(me.teamId) list=users.filter(u=>u.teamId===me.teamId&&roleRank(u.role)<=roleRank(me.role)); }   // 같은 팀의 내 직급 이하
   if(!list.some(u=>u.id===me.id)) list=[userOf(me.id)||me, ...list];
   return list;
 }
@@ -1075,7 +1090,7 @@ function scopeLabel(){
   const me=currentUser;
   if(me.role==='admin') return '전사';
   if(me.role==='hq') return divOf(userDivId(me))?.name||'본부 미지정';
-  if(me.role==='lead') return teamOf(me.teamId)?.name||'팀 미지정';
+  if(isTeamRole(me.role)) return teamOf(me.teamId)?.name||'팀 미지정';
   return '내 담당';
 }
 function myOrders(){ if(amAdmin()) return orders; const ids=scopeIds(); return orders.filter(o=>ids.has(o.userId)); }
@@ -1534,12 +1549,7 @@ function clientForm(id){
       <div class="field"><label>연락처 <span class="req">*</span></label><input id="f_phone" value="${esc(c.phone)}" placeholder="02-0000-0000"></div>
     </div>
     <div class="field"><label>이메일</label><input id="f_email" value="${esc(c.email)}" placeholder="name@company.com"></div>
-    <div class="field"><label>담당자 <span class="req">*</span></label>
-      <select id="f_owner" ${isMgr()?'':'disabled'}>
-        ${ownerOptions(c.userId)}
-      </select>
-      ${isMgr()?'':'<div style="font-size:11px;color:var(--muted);margin-top:4px">담당자 변경은 관리자만 가능합니다</div>'}
-    </div>
+    ${ownerPickHtml(c.userId)}
     ${currentUser.role==='admin'?`<div class="field"><label>거래처 정산율 (%)</label>
       <input id="f_crate" type="number" min="0" max="100" value="${hasVal(c.settleRate)?c.settleRate:''}" placeholder="비워두면 담당자 기본 정산율 적용">
       <div style="font-size:11px;color:var(--muted);margin-top:4px">이 거래처의 모든 주문(기존 포함)에 적용됩니다. 주문별 개별 지정(✎)이 있으면 그 값이 우선합니다.</div>
@@ -1550,8 +1560,10 @@ function clientForm(id){
 async function saveClient(id){
   const v=k=>document.getElementById('f_'+k).value.trim();
   if(!v('biz')||!v('name')||!v('ceo')||!v('phone')){ toast('필수 항목을 입력하세요'); return; }
-  const userId=parseInt(document.getElementById('f_owner').value)||currentUser.id;
-  if(!inScope(userId)){ toast('담당자는 내 조회 범위의 직원만 지정할 수 있습니다'); return; }
+  const ownerRaw=document.getElementById('f_owner').value;
+  if(isMgr() && !ownerRaw){ toast('담당자를 선택하세요'); document.getElementById('f_owner').focus(); return; }
+  const userId=parseInt(ownerRaw)||currentUser.id;
+  if(!inScope(userId) && !(id && clientOf(id)?.userId===userId)){ toast('담당자는 내 조회 범위의 직원만 지정할 수 있습니다'); return; }
   const data={bizNo:v('biz'),name:v('name'),ceo:v('ceo'),phone:v('phone'),email:v('email'),userId};
   if(currentUser.role==='admin'){
     const rv=document.getElementById('f_crate').value.trim();
@@ -3009,7 +3021,7 @@ function renderErpUI(){
     <div class="card-b flush" id="erpSettle"></div>
   </div>
   <div class="card" style="margin-top:16px;display:none" id="erpOvCard">
-    <div class="card-h"><h3>👔 관리자 수당</h3><span style="font-size:12px;color:var(--muted)">관리자별 개별 설정 · 대상 직원 주문의 기준 금액 × 수당율 · 회사 몫에서 지급 (직원 정산금과 별도)</span></div>
+    <div class="card-h"><h3>👔 관리자 수당</h3><span style="font-size:12px;color:var(--muted)">관리자별 개별 설정 · 기준 금액 × 수당율 · 회사 몫에서 지급 (직원 정산금과 별도) · 팀관리자·매니저 기본값: 팀 순수익 5%</span></div>
     <div class="card-b flush" id="erpOv"></div>
   </div>
   <div class="card" style="margin-top:16px"><div class="card-h"><h3 id="settleDetailTitle">정산 상세 내역</h3></div><div class="card-b flush" id="settleDetail"><div class="empty">위 정산 표에서 직원을 선택하면 주문 건별 정산 내역이 표시됩니다.</div></div></div>
@@ -3050,8 +3062,9 @@ function erpFiltered(){
     }
   }
   let list=myOrders().filter(o=>(o[basis]||o.date)>=fromStr && (o[basis]||o.date)<=toStr);
-  if(st) list=list.filter(o=>o.status===st);
-  return {list, chartKeys, chartMode, basis};
+  let ovList=orders.filter(o=>(o[basis]||o.date)>=fromStr && (o[basis]||o.date)<=toStr);
+  if(st){ list=list.filter(o=>o.status===st); ovList=ovList.filter(o=>o.status===st); }
+  return {list, chartKeys, chartMode, basis, ovList};
 }
 function drawErp(){
   const {list, chartKeys, chartMode, basis}=erpFiltered();
@@ -3102,7 +3115,7 @@ function drawErp(){
   </tbody></table>` : '<div class="empty">기간 내 매출 데이터가 없습니다.</div>';
 
   drawSettle(list);
-  drawOverride(list);
+  drawOverride(erpFiltered().ovList);
   drawMonthlySettle();
   if(settleSelUser && inScope(settleSelUser)) settleDetail(settleSelUser);
 }
@@ -3160,17 +3173,21 @@ const settleCls = v => v<0 ? 'margin-neg' : '';
    - 대상: 팀관리자 = 소속 팀 팀원의 주문, 본부관리자 = 소속 본부 팀관리자·팀원의 주문
    - 회사 몫에서 지급: 직원 정산금(실지급액)은 줄지 않음
 ============================================================ */
-const OV_BASIS={margin:'마진', sales:'매출', settle:'직원 정산금'};
+const OV_BASIS={margin:'마진', sales:'매출', settle:'직원 정산금', team:'팀 순수익'};
 const ovReady = () => users.some(u=>Object.prototype.hasOwnProperty.call(u,'ovRate')); // DB에 수당 항목이 있는지 (SQL 적용 여부)
 const ovRateOf = u => { const v=parseFloat(u?.ovRate); return isNaN(v)?0:v; };
 const ovBasisOf = u => OV_BASIS[u?.ovBasis] ? u.ovBasis : 'margin';
-const isOvRole = u => !!u && (u.role==='hq'||u.role==='lead');
+const isOvRole = u => !!u && (u.role==='hq'||isTeamRole(u.role));
 /* 이 관리자의 수당 대상 직원 */
 function ovTargets(m){
   if(!isOvRole(m)) return [];
+  if(ovBasisOf(m)==='team'){   // 팀 순수익: 소속 팀(본부관리자는 소속 본부) 전원의 주문 — 본인 · 위 직급 포함
+    if(m.role==='hq') return userDivId(m) ? users.filter(u=>u.role!=='admin' && userDivId(u)===userDivId(m)) : [];
+    return m.teamId ? users.filter(u=>u.role!=='admin' && u.teamId===m.teamId) : [];
+  }
   const below = m.role==='hq'
     ? (userDivId(m) ? users.filter(u=>u.id!==m.id && roleLv(u.role)<3 && userDivId(u)===userDivId(m)) : [])
-    : (m.teamId ? users.filter(u=>u.id!==m.id && roleLv(u.role)<2 && u.teamId===m.teamId) : []);
+    : (m.teamId ? users.filter(u=>u.id!==m.id && roleRank(u.role)<roleRank(m.role) && u.teamId===m.teamId) : []);
   return m.ovSelf ? [m, ...below] : below;
 }
 const ovBaseAmt = (o, basis) => basis==='sales' ? orderTotal(o) : basis==='settle' ? orderSettleBase(o) : orderMargin(o);
@@ -3182,8 +3199,8 @@ function ovCalc(m, list){
   const base=mine.reduce((s,o)=>s+ovBaseAmt(o,basis),0);
   return {people:tg.length, count:mine.length, base, basis, rate, amount:Math.round(base*rate/100)};
 }
-const ovLabel = m => ovRateOf(m)>0 ? `${OV_BASIS[ovBasisOf(m)]} ${ovRateOf(m)}%${m.ovSelf?' · 본인 포함':''}` : '미설정';
-function ovManagers(){ return scopeUsers().filter(isOvRole); }
+const ovLabel = m => ovRateOf(m)>0 ? `${ovBasisName(m)} ${ovRateOf(m)}%${m.ovSelf&&!ovIsTeam(m)?' · 본인 포함':''}` : '미설정';
+function ovManagers(){ return scopeUsers().filter(m=>isOvRole(m)&&ovCanSee(m)); }   // 본인 + 아래 직급
 function drawOverride(list){
   const card=document.getElementById('erpOvCard'); if(!card) return;
   const mgrs=ovReady()?ovManagers():[];
@@ -3194,14 +3211,14 @@ function drawOverride(list){
     const c=ovCalc(m,list);
     const own=list.filter(o=>o.userId===m.id).reduce((s,o)=>s+orderNet(o),0);
     return {m,c,own};
-  }).sort((a,b)=>roleLv(b.m.role)-roleLv(a.m.role) || b.c.amount-a.c.amount);
+  }).sort((a,b)=>roleRank(b.m.role)-roleRank(a.m.role) || b.c.amount-a.c.amount);
   document.getElementById('erpOv').innerHTML=`
   <table><thead><tr>
     <th>관리자</th><th>수당 기준</th><th class="num">수당율</th><th class="num">대상 직원</th><th class="num">대상 주문</th>${showCost?'<th class="num">기준 금액</th>':''}<th class="num">관리자 수당</th><th class="num">본인 정산<br><span style="font-weight:500">(실지급액)</span></th><th class="num">합계</th>${admin?'<th style="width:90px"></th>':''}
   </tr></thead><tbody>
   ${rows.map(({m,c,own})=>`<tr>
     <td><b>${esc(m.name)}</b> <span style="font-size:11px;color:var(--muted)">${roleName(m.role)}${orgLabel(m)?' · '+esc(orgLabel(m)):''}</span></td>
-    <td>${c.rate>0 ? OV_BASIS[c.basis]+(m.ovSelf?' <span style="font-size:11px;color:var(--muted)">본인 주문 포함</span>':'') : '<span style="color:var(--amber);font-weight:600">미설정</span>'}</td>
+    <td>${c.rate>0 ? ovBasisHtml(m) : '<span style="color:var(--amber);font-weight:600">미설정</span>'}</td>
     <td class="num"><b>${c.rate}%</b></td>
     <td class="num">${c.people}명</td>
     <td class="num">${c.count}건</td>
@@ -3217,31 +3234,32 @@ function drawOverride(list){
 function ovForm(uid){
   if(!amAdmin()){ toast('관리자 수당 설정은 최고관리자만 가능합니다'); return; }
   const m=userOf(uid);
-  if(!isOvRole(m)){ toast('본부관리자·팀관리자 계정만 수당을 설정할 수 있습니다'); return; }
+  if(!isOvRole(m)){ toast('본부관리자·팀관리자·매니저 계정만 수당을 설정할 수 있습니다'); return; }
   if(!ovReady()){ toast('DB 업데이트가 필요합니다 — Supabase에서 최신 SQL을 먼저 실행해주세요', 6000); return; }
-  const below=ovTargets({...m, ovSelf:false});
-  const basis=ovBasisOf(m);
+  const basis=(isTeamRole(m.role)&&ovRateOf(m)<=0) ? 'team' : ovBasisOf(m);   // 아직 수당이 없는 팀관리자 · 매니저: 팀 순수익을 먼저 보여 줌
   openModal(`
   <div class="modal-h"><h3>관리자 수당 설정 · ${esc(m.name)}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b">
     <div style="display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:13px;margin-bottom:16px">
       <b style="color:var(--muted)">직급 · 소속</b><span>${roleName(m.role)}${orgLabel(m)?' · '+esc(orgLabel(m)):' · <span style="color:var(--amber)">소속 미배정</span>'}</span>
-      <b style="color:var(--muted)">대상 직원</b><span style="white-space:normal">${below.length?below.map(u=>esc(u.name)).join(', ')+` (${below.length}명)`:'<span style="color:var(--amber)">아직 없음</span>'}</span>
+      <b style="color:var(--muted)">대상 직원</b><span style="white-space:normal" id="ovTargets"></span>
     </div>
     <div class="field"><label>수당 기준</label>
-      <select id="f_ovbasis">
+      <select id="f_ovbasis" onchange="ovFormSync(${uid})">
+        <option value="team" ${basis==='team'?'selected':''}>${ovOrgWord(m)} 순수익 — ${ovOrgWord(m)} 전원 주문의 마진 합계 (본인 포함)</option>
         <option value="margin" ${basis==='margin'?'selected':''}>마진 (판매가 − 원가)</option>
         <option value="sales" ${basis==='sales'?'selected':''}>매출 (공급가액 · 부가세 제외)</option>
         <option value="settle" ${basis==='settle'?'selected':''}>직원 정산금 (대상 직원이 받는 정산금)</option>
       </select>
     </div>
     <div class="field"><label>수당율 (%)</label><input id="f_ovrate" type="number" min="0" max="100" step="0.1" value="${ovRateOf(m)}"></div>
-    <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:14px">
+    <label id="ovSelfWrap" style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-bottom:14px">
       <input type="checkbox" id="f_ovself" ${m.ovSelf?'checked':''} style="width:16px;height:16px"> 본인이 직접 등록한 주문도 수당 대상에 포함
     </label>
-    <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:normal;word-break:keep-all">수당 = 대상 직원 주문의 기준 금액 합계 × 수당율<br>회사 몫에서 지급되며 직원 정산금은 줄지 않습니다. 수당율이 0이면 수당이 없습니다.</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:normal;word-break:keep-all">수당 = 대상 직원 주문의 기준 금액 합계 × 수당율<br>팀 순수익 = 그 팀 전원(팀관리자 · 매니저 · 팀원) 주문의 마진(판매가 − 원가) 합계입니다. 팀관리자 · 매니저의 기본값은 팀 순수익 5%입니다.<br>회사 몫에서 지급되며 직원 정산금은 줄지 않습니다. 수당율이 0이면 수당이 없습니다.</div>
   </div>
   <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="saveOv(${uid})">저장</button></div>`);
+  ovFormSync(uid);
 }
 async function saveOv(uid){
   if(!amAdmin()) return;
@@ -3543,7 +3561,8 @@ function exportExcel(){
   const xb=document.getElementById('xl_basis').value||'date';
   let list=myOrders().filter(o=>(o[xb]||o.date)>=from&&(o[xb]||o.date)<=to);
   if(st) list=list.filter(o=>o.status===st);
-  const listAll=list; // 관리자 수당 계산용 (직원 필터 적용 전)
+  let listAll=orders.filter(o=>(o[xb]||o.date)>=from&&(o[xb]||o.date)<=to);   // 관리자 수당 계산용: 직원 필터 · 조회 범위와 상관없이 대상 직원의 주문 전체
+  if(st) listAll=listAll.filter(o=>o.status===st);
   if(staffId) list=list.filter(o=>o.userId===staffId);
   if(!list.length){ toast('해당 기간에 주문이 없습니다'); return; }
   list=[...list].sort((a,b)=>a.date.localeCompare(b.date));
@@ -3599,7 +3618,7 @@ function exportExcel(){
     ovM.forEach(m=>{
       const c=ovCalc(m,listAll);
       const own=listAll.filter(o=>o.userId===m.id).reduce((sum,o)=>sum+orderNet(o),0);
-      rows3.push([m.name, roleName(m.role), orgLabel(m), c.rate>0?OV_BASIS[c.basis]+(m.ovSelf?' (본인 주문 포함)':''):'미설정', c.rate, c.count, c.base, c.amount, own, c.amount+own]);
+      rows3.push([m.name, roleName(m.role), orgLabel(m), c.rate>0?ovBasisText(m):'미설정', c.rate, c.count, c.base, c.amount, own, c.amount+own]);
     });
     const ws3=XLSX.utils.aoa_to_sheet(cut(rows3,6));
     ws3['!cols']=[{wch:10},{wch:11},{wch:18},{wch:22},{wch:10},{wch:13},{wch:13},{wch:13},{wch:17},{wch:13}].filter((_,i)=>!(hideCost&&i===6));
@@ -3806,13 +3825,13 @@ async function attCheckOut(force){
 /* 근태 목록에 넣을 직원: 내 조회 범위 (최고관리자 계정은 기록이 있을 때만) */
 function attStaff(from, to){
   return scopeUsers().filter(u=>u.role!=='admin' || attRows.some(r=>r.userId===u.id&&r.date>=from&&r.date<=to))
-    .sort((a,b)=>orgLabel(a).localeCompare(orgLabel(b),'ko') || roleLv(b.role)-roleLv(a.role) || a.id-b.id);
+    .sort((a,b)=>orgLabel(a).localeCompare(orgLabel(b),'ko') || roleRank(b.role)-roleRank(a.role) || a.id-b.id);
 }
 /* 기록을 수정할 수 있는 대상: 최고관리자는 전원, 관리자는 범위 안의 아래 직급 */
 function canEditAtt(u){
   if(!u) return false;
   if(amAdmin()) return true;
-  return isMgr() && u.id!==currentUser.id && roleLv(u.role)<roleLv(currentUser.role) && inScope(u.id);
+  return isMgr() && u.id!==currentUser.id && roleRank(u.role)<roleRank(currentUser.role) && inScope(u.id);
 }
 async function renderAttendance(){
   const today=attToday();
@@ -4021,7 +4040,7 @@ function attCfgBar(){
   const n=attIpList().length;
   return `<div class="att-cfgbar">
     <span>🔒 사무실 IP 제한 <b style="color:${n?'var(--primary)':'var(--muted)'}">${n?'사용 중':'꺼짐'}</b>${n
-      ? ` · 등록 IP ${n}개 · 팀원만 적용 (팀관리자 이상은 어디서나 가능) · ${attCfg.lockOut===false?'출근만 제한':'출근·퇴근 제한'}`
+      ? ` · 등록 IP ${n}개 · 팀원만 적용 (매니저 이상은 어디서나 가능) · ${attCfg.lockOut===false?'출근만 제한':'출근·퇴근 제한'}`
       : ' · 사무실 IP를 등록하면 팀원은 사무실 인터넷에서만 출근할 수 있습니다'}</span>
     <button class="mini-btn blue" onclick="attCfgForm()">설정</button>
   </div>`;
@@ -4035,7 +4054,7 @@ async function attCfgForm(){
   <div class="modal-h"><h3>출퇴근 설정 · 사무실 IP 제한</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b">
     <div style="background:var(--primary-soft);color:var(--primary);font-size:12.5px;font-weight:600;padding:10px 12px;border-radius:8px;margin-bottom:14px;white-space:normal;word-break:keep-all;line-height:1.7">
-      팀원은 아래에 등록한 사무실 인터넷에서만 출근을 기록할 수 있습니다. 팀관리자 이상은 어디서나(모바일 포함) 가능합니다.
+      팀원은 아래에 등록한 사무실 인터넷에서만 출근을 기록할 수 있습니다. 매니저 이상은 어디서나(모바일 포함) 가능합니다.
     </div>
     <div style="display:flex;align-items:center;gap:10px;font-size:13px;margin-bottom:14px;flex-wrap:wrap">
       <b style="color:var(--muted)">지금 접속한 IP</b><b id="attMyIp">${mine?esc(mine):'확인 불가'}</b>
@@ -4271,7 +4290,7 @@ const weekLabel = ws => `${dayLabel(ws)} ~ ${dayLabel(addDays(ws,6))}`;
 /* ---- 공통 표시 ---- */
 function repStaff(){
   return scopeUsers().filter(u=>u.role!=='admin')
-    .sort((a,b)=>orgLabel(a).localeCompare(orgLabel(b),'ko') || roleLv(b.role)-roleLv(a.role) || a.id-b.id);
+    .sort((a,b)=>orgLabel(a).localeCompare(orgLabel(b),'ko') || roleRank(b.role)-roleRank(a.role) || a.id-b.id);
 }
 const canComment = u => !!u && u.id!==currentUser.id && canEditAtt(u); // 내 범위의 아래 직급 (최고관리자는 전원)
 function repSubmitLabel(r, due){ // due: 일간 = 그 날짜 (그 뒤에 내면 '지연'), 주간 = 표시만
@@ -4713,7 +4732,7 @@ function ldParse(grid){
 }
 
 /* ---- 조회 범위 ---- */
-const ldStaff = () => scopeUsers().filter(u=>u.role!=='admin').sort((a,b)=>orgLabel(a).localeCompare(orgLabel(b),'ko') || roleLv(b.role)-roleLv(a.role) || a.id-b.id);
+const ldStaff = () => scopeUsers().filter(u=>u.role!=='admin').sort((a,b)=>orgLabel(a).localeCompare(orgLabel(b),'ko') || roleRank(b.role)-roleRank(a.role) || a.id-b.id);
 function ldScope(){ // 내가 볼 수 있는 디비 → 서버 검색 조건
   const me=currentUser;
   if(!isMgr()) return {p_users:[me.id], p_pool:[], p_pool_all:false};
@@ -5506,7 +5525,7 @@ async function ldFillTeam(quiet, only){
 /* 이 직원에게 줄 수 있는 미배정 디비의 등록자 (서버 규칙과 같음): 최고관리자 / 같은 본부의 본부관리자 / 같은 팀의 팀관리자 / 본인 */
 function fillCreators(u){
   const div=userDivId(u);
-  return users.filter(c=>c.role==='admin' || c.id===u.id || (c.role==='hq' && div!=null && userDivId(c)===div) || (c.role==='lead' && u.teamId!=null && c.teamId===u.teamId)).map(c=>c.id);
+  return users.filter(c=>c.role==='admin' || c.id===u.id || (c.role==='hq' && div!=null && userDivId(c)===div) || (isTeamRole(c.role) && u.teamId!=null && c.teamId===u.teamId)).map(c=>c.id);   // 같은 팀의 팀관리자 · 매니저
 }
 /* 대상 직원들이 받을 수 있는 미배정(대기) 디비 수 */
 async function ldFillPool(targets){
@@ -6364,12 +6383,128 @@ function wlWeekLine(uid){
   return `<div class="rep-auto wl-week"><span>업무 히스토리</span><b>가망 ${wlKind(logs,'가망').length}곳</b><b>계약 ${win.length}건${amt?' · '+won(amt):''}</b><b>거절 · 미계약 ${lost.length}건</b>${tally.length?`<span class="wl-rs">${tally.map(([k,n])=>`${esc(k)} ${n}`).join(' · ')}</span>`:''}</div>`;
 }
 /* ============================================================
+   매니저 직급 · 팀 인센티브 · 거래처 담당자 단계 선택
+   · 직급: 최고관리자 > 본부관리자 > 팀관리자 > 매니저 > 팀원
+     매니저 = 팀 담당. 할 수 있는 일은 팀관리자와 같고(ROLE_LV), 서열만 그 아래(ROLE_RANK)
+     → 매니저는 같은 팀의 매니저 · 팀원을 보고 관리함. 팀관리자의 자료는 보지 못함
+   · 팀 인센티브: 팀관리자 · 매니저에게 '팀 순수익'(팀 전원 주문의 마진 합계)의 일정 비율을 회사 몫에서 지급
+     기본 5%, 사람마다 최고관리자가 따로 지정 (관리자 수당 설정의 수당 기준 '팀 순수익')
+   · 거래처 담당자: 본부 → 팀 → 담당자 순으로 좁혀서 한 명을 고름
+============================================================ */
+const OV_DEFAULT={basis:'team', rate:5};
+const ovIsTeam = m => ovBasisOf(m)==='team';
+const ovOrgWord = m => m&&m.role==='hq' ? '본부' : '팀';
+const ovBasisName = m => ovIsTeam(m) ? ovOrgWord(m)+' 순수익' : OV_BASIS[ovBasisOf(m)];
+const ovBasisText = m => ovIsTeam(m) ? `${ovBasisName(m)} (${ovOrgWord(m)} 전체 마진)` : OV_BASIS[ovBasisOf(m)]+(m.ovSelf?' (본인 주문 포함)':'');
+const ovBasisHtml = m => ovIsTeam(m) ? `${ovBasisName(m)} <span style="font-size:11px;color:var(--muted)">${ovOrgWord(m)} 전체 마진</span>` : OV_BASIS[ovBasisOf(m)]+(m.ovSelf?' <span style="font-size:11px;color:var(--muted)">본인 주문 포함</span>':'');
+/* 수당을 볼 수 있는 사람: 본인 것과 아래 직급 것만 (최고관리자는 전원) */
+const ovCanSee = m => amAdmin() || m.id===currentUser.id || roleRank(m.role)<roleRank(currentUser.role);
+
+/* 인센티브가 아직 없는 팀관리자 · 매니저 → 기본값(팀 순수익 5%) 한 번에 넣기 (최고관리자) */
+/* 아직 한 번도 정하지 않은 사람만 (수당 설정 창에서 팀 순수익 0%로 저장한 사람은 '지급 안 함'으로 보고 뺌) */
+const ovUnset = () => users.filter(u=>isTeamRole(u.role) && ovRateOf(u)<=0 && !ovIsTeam(u));
+function ovDefNoteHtml(){
+  if(!amAdmin() || !ovReady()) return '';
+  const list=ovUnset(); if(!list.length) return '';
+  return `<div class="org-note ov-def" id="ovDefNote"><span>팀 인센티브가 설정되지 않은 팀관리자 · 매니저 <b>${list.length}명</b>: ${list.map(u=>esc(u.name)).join(', ')} — 기본값은 팀 순수익(팀 전체 마진)의 ${OV_DEFAULT.rate}%입니다. 지급하지 않을 사람은 [수당]에서 0%로 저장하면 이 안내에서 빠집니다.</span><button class="mini-btn blue" onclick="ovApplyDefault()">기본값 일괄 적용</button></div>`;
+}
+async function ovApplyDefault(){
+  if(!amAdmin() || !ovReady()) return;
+  const list=ovUnset(); if(!list.length) return;
+  if(!confirm(`${list.map(u=>u.name).join(', ')} ${list.length}명에게 팀 인센티브 기본값(팀 순수익 ${OV_DEFAULT.rate}%)을 적용할까요?\n적용 후에도 계정마다 [수당]에서 비율을 바꿀 수 있습니다.`)) return;
+  const patch={ovBasis:OV_DEFAULT.basis, ovRate:OV_DEFAULT.rate, ovSelf:false};
+  let n=0;
+  for(const u of list){
+    try{ await dbUpd('users',u.id,patch); Object.assign(u,patch); n++; }catch(e){ break; }
+  }
+  if(currentPage==='users') renderUsers();
+  if(n) toast(`${n}명에게 팀 인센티브 기본값을 적용했습니다`);
+}
+/* 수당 설정 창: 기준을 바꾸면 대상 직원 · 안내를 다시 그림 */
+function ovFormSync(uid){
+  const m=userOf(uid), sel=document.getElementById('f_ovbasis'); if(!m||!sel) return;
+  const team=sel.value==='team';
+  const tg=ovTargets({...m, ovBasis:sel.value, ovSelf:false});
+  const box=document.getElementById('ovTargets');
+  if(box) box.innerHTML=(tg.length?tg.map(u=>esc(u.name)).join(', ')+` (${tg.length}명)`:'<span style="color:var(--amber)">아직 없음</span>')+(team?` <span style="color:var(--muted)">· ${ovOrgWord(m)} 전원 (본인 포함)</span>`:'');
+  const self=document.getElementById('f_ovself'), wrap=document.getElementById('ovSelfWrap');
+  if(self&&wrap){ self.disabled=team; wrap.style.opacity=team?'.45':''; }
+}
+
+/* ---- 거래처 담당자: 본부 → 팀 → 담당자 ---- */
+let opBase=null;   // 창을 열 때의 담당자 (내 범위 밖이어도 목록에 남김)
+function opPool(){
+  const list=scopeUsers().slice(), sel=opBase?userOf(opBase):null;
+  if(sel && !list.some(u=>u.id===sel.id)) list.unshift(sel);
+  return list;
+}
+const opDivKey = u => { const d=userDivId(u); return d?String(d):'none'; };
+const opTeamKey = u => u.teamId?String(u.teamId):'direct';
+function opLists(divKey, teamKey){
+  const pool=opPool(), divs=[], teamsL=[];
+  pool.forEach(u=>{ const k=opDivKey(u); if(!divs.some(d=>d.k===k)) divs.push({k, label:k==='none'?'전사 · 소속 없음':(divOf(parseInt(k))?.name||'본부')}); });
+  divs.sort((a,b)=>(a.k==='none')-(b.k==='none') || a.label.localeCompare(b.label,'ko'));
+  if(!divs.some(d=>d.k===divKey)) divKey=divs[0]?divs[0].k:'none';
+  const inDiv=pool.filter(u=>opDivKey(u)===divKey);
+  inDiv.forEach(u=>{ const k=opTeamKey(u); if(!teamsL.some(t=>t.k===k)) teamsL.push({k, label:k==='direct'?(divKey==='none'?'팀 없음':'본부 직속 (팀 없음)'):(teamOf(parseInt(k))?.name||'팀')}); });
+  teamsL.sort((a,b)=>(a.k==='direct')-(b.k==='direct') || a.label.localeCompare(b.label,'ko'));
+  if(!teamsL.some(t=>t.k===teamKey)) teamKey=teamsL[0]?teamsL[0].k:'direct';
+  const owners=inDiv.filter(u=>opTeamKey(u)===teamKey).sort((a,b)=>roleRank(b.role)-roleRank(a.role) || a.name.localeCompare(b.name,'ko') || a.id-b.id);
+  return {divs, teams:teamsL, owners, divKey, teamKey};
+}
+function opChainHtml(divKey, teamKey){   // 고른 팀의 윗선 (본부관리자 · 팀관리자 · 매니저)
+  const dv=divKey!=='none'?parseInt(divKey):null, tm=teamKey!=='direct'?parseInt(teamKey):null;
+  if(!dv) return '';
+  const nm=a=>a.length?`<b>${a.map(x=>esc(x.name)).join(', ')}</b>`:'<em>없음</em>';
+  const hq=users.filter(u=>u.role==='hq'&&userDivId(u)===dv);
+  let h=`<span>본부관리자 ${nm(hq)}</span>`;
+  if(tm) h+=`<span>팀관리자 ${nm(users.filter(u=>u.role==='lead'&&u.teamId===tm))}</span><span>매니저 ${nm(users.filter(u=>u.role==='manager'&&u.teamId===tm))}</span>`;
+  return h;
+}
+function opParts(divKey, teamKey, ownerId){
+  const L=opLists(divKey, teamKey);
+  if(!L.owners.some(u=>u.id===ownerId)) ownerId = L.owners.length===1 ? L.owners[0].id : null;
+  const opt=(v,label,on)=>`<option value="${v}" ${on?'selected':''}>${esc(label)}</option>`;
+  return {
+    div: L.divs.map(d=>opt(d.k,d.label,d.k===L.divKey)).join(''), divOne: L.divs.length<=1,
+    team: L.teams.map(t=>opt(t.k,t.label,t.k===L.teamKey)).join(''), teamOne: L.teams.length<=1,
+    owner: (ownerId?'':'<option value="" selected>담당자 선택</option>')+L.owners.map(u=>opt(u.id, `${u.name} (${roleName(u.role)})`, u.id===ownerId)).join(''),
+    chain: opChainHtml(L.divKey, L.teamKey),
+  };
+}
+function ownerPickHtml(selId){
+  if(!isMgr()) return `<div class="field"><label>담당자 <span class="req">*</span></label>
+      <select id="f_owner" disabled>
+        ${ownerOptions(selId)}
+      </select>
+      <div style="font-size:11px;color:var(--muted);margin-top:4px">담당자 변경은 관리자만 가능합니다</div>
+    </div>`;
+  opBase=selId||null;
+  const u=userOf(selId)||userOf(currentUser.id)||currentUser;
+  const p=opParts(opDivKey(u), opTeamKey(u), u.id);
+  return `<div class="field"><label>담당자 <span class="req">*</span><span class="op-hint">본부 → 팀 → 담당자 순으로 고릅니다</span></label>
+      <div class="op-row">
+        <select id="f_odiv" title="본부" onchange="ownerPickSync(true)" ${p.divOne?'disabled':''}>${p.div}</select>
+        <select id="f_oteam" title="팀" onchange="ownerPickSync()" ${p.teamOne?'disabled':''}>${p.team}</select>
+        <select id="f_owner" title="담당자">${p.owner}</select>
+      </div>
+      <div class="op-chain" id="f_ochain">${p.chain}</div>
+    </div>`;
+}
+function ownerPickSync(divChanged){   // 본부 · 팀을 바꾸면 아래 단계를 다시 채움 (본부를 바꾸면 그 본부의 첫 팀부터)
+  const g=id=>document.getElementById(id), d=g('f_odiv'), t=g('f_oteam'), o=g('f_owner'); if(!d||!t||!o) return;
+  const p=opParts(d.value, divChanged?null:t.value, parseInt(o.value)||null);
+  t.innerHTML=p.team; t.disabled=p.teamOne;
+  o.innerHTML=p.owner;
+  const c=g('f_ochain'); if(c) c.innerHTML=p.chain;
+}
+/* ============================================================
    이용 가이드 — 왼쪽 메뉴 맨 아래 [이용 가이드]
-   · 로그인한 권한에서 쓸 수 있는 기능만 보여 줌 (팀원 / 팀관리자 / 본부관리자 / 최고관리자)
+   · 로그인한 권한에서 쓸 수 있는 기능만 보여 줌 (팀원 / 매니저 · 팀관리자 / 본부관리자 / 최고관리자)
    · 내용은 아래 GD_SECTIONS 에 글로 적음. 줄 맨 앞의 @표시 = 그 줄을 볼 수 있는 권한
      (@표시만 있는 줄은 빈 줄이 나올 때까지 아래 문단 전체에 적용)
-       @member 팀원만 · @mgr 팀관리자 이상 · @hq 본부관리자 이상 · @admin 최고관리자만
-       @staff 최고관리자 제외 · @nohq 팀관리자·팀원 (원가를 보지 못하는 권한) · @midmgr 팀관리자·본부관리자
+       @member 팀원만 · @mgr 매니저 이상 · @hq 본부관리자 이상 · @admin 최고관리자만
+       @staff 최고관리자 제외 · @nohq 팀관리자·매니저·팀원 (원가를 보지 못하는 권한) · @midmgr 매니저·팀관리자·본부관리자
    · 글 형식: ### 소제목 / - 목록 / 1. 순서 / | 표 | (첫 줄이 제목 줄) / **굵게** / [버튼 이름]
 ============================================================ */
 const GD_ROLE={
@@ -6433,7 +6568,7 @@ const GD_SECTIONS=[
 `},
 
 {id:'roles', title:'권한 단계', role:'mgr', text:`
-권한은 최고관리자 > 본부관리자 > 팀관리자 > 팀원 4단계이고, 단계에 따라 보이는 데이터 범위가 달라집니다. 내 권한과 소속은 왼쪽 메뉴 맨 아래에 표시됩니다.
+권한은 최고관리자 > 본부관리자 > 팀관리자 > 매니저 > 팀원 5단계이고, 단계에 따라 보이는 데이터 범위가 달라집니다. 매니저는 팀 담당으로, 할 수 있는 일은 팀관리자와 같고 서열만 그 아래입니다. 내 권한과 소속은 왼쪽 메뉴 맨 아래에 표시됩니다.
 
 ### 보이는 범위
 주문, 거래처, 매출, 콜 DB, 업무 보고, 근태 모두 같은 범위를 따릅니다.
@@ -6441,23 +6576,34 @@ const GD_SECTIONS=[
 | 권한 | 보이는 범위 |
 | 최고관리자 | 전사 |
 | 본부관리자 | 자기 본부 전체 |
-| 팀관리자 | 자기 팀 |
+| 팀관리자 | 자기 팀 전체 |
+| 매니저 | 자기 팀의 매니저 · 팀원 (팀관리자의 자료는 보이지 않음) |
 | 팀원 | 본인 것만 |
 
 ### 할 수 있는 일
-| 하는 일 | 최고관리자 | 본부관리자 | 팀관리자 | 팀원 |
-| 원가·마진·공급사 보기 | 가능 | 가능 | 불가 | 불가 |
-| 계정 만들기 | 모든 권한 | 팀관리자·팀원 | 팀원 | 불가 |
-| 정산율·관리자 수당 설정 | 가능 | 불가 | 불가 | 불가 |
-| 상품·견적서 양식 관리 | 가능 | 불가 | 불가 | 불가 |
-| 콜 디비 등록·배정, 재알림 보내기 | 가능 | 본부 안 | 팀 안 | 불가 |
-| 콜 목표·자동 채움 설정 | 전 직원 | 본부 안 아래 직급 | 팀원 | 불가 |
-| 출퇴근 기록 수정, 보고 피드백 | 전 직원 | 본부 안 아래 직급 | 팀원 | 불가 |
-| 일간·주간 보고 제출 | 제출 안 함 | 제출 | 제출 | 제출 |
-| 출근 시 사무실 IP 제한 | 없음 | 없음 | 없음 | 적용 |
+| 하는 일 | 최고관리자 | 본부관리자 | 팀관리자 | 매니저 | 팀원 |
+| 원가·마진·공급사 보기 | 가능 | 가능 | 불가 | 불가 | 불가 |
+| 계정 만들기 | 모든 권한 | 팀관리자·매니저·팀원 | 팀원 | 팀원 | 불가 |
+| 정산율·관리자 수당 설정 | 가능 | 불가 | 불가 | 불가 | 불가 |
+| 상품·견적서 양식 관리 | 가능 | 불가 | 불가 | 불가 | 불가 |
+| 콜 디비 등록·배정, 재알림 보내기 | 가능 | 본부 안 | 팀 안 | 팀 안 (매니저·팀원) | 불가 |
+| 콜 목표·자동 채움 설정 | 전 직원 | 본부 안 아래 직급 | 매니저·팀원 | 팀원 | 불가 |
+| 출퇴근 기록 수정, 보고 피드백 | 전 직원 | 본부 안 아래 직급 | 매니저·팀원 | 팀원 | 불가 |
+| 일간·주간 보고 제출 | 제출 안 함 | 제출 | 제출 | 제출 | 제출 |
+| 출근 시 사무실 IP 제한 | 없음 | 없음 | 없음 | 없음 | 적용 |
+| 팀 인센티브 | 없음 | 개별 설정 시 | 기본 5% | 기본 5% | 없음 |
+
+### 팀 인센티브
+팀관리자와 매니저에게는 팀 순수익의 일정 비율을 회사 몫에서 추가로 지급합니다. 기본값은 5%이고, 최고관리자가 사람마다 따로 정합니다.
+
+- **팀 순수익:** 그 팀 전원(팀관리자 · 매니저 · 팀원)이 담당한 주문의 마진(판매가 − 원가) 합계입니다. 매출처럼 주문일이 속한 달에 잡힙니다.
+- **계산:** 인센티브 = 팀 순수익 × 수당율입니다. 팀 순수익이 1,000만 원이고 5%면 50만 원이며, 팀관리자와 매니저가 각각 받습니다.
+- **정산금과 별도:** 회사 몫에서 지급되어 팀원 정산금은 줄지 않습니다. 본인이 담당한 주문의 정산금은 그대로 따로 받습니다.
+- **확인하는 곳:** 매출 ERP의 관리자 수당 칸에 내 인센티브와 아래 직급 관리자의 인센티브가 나옵니다.
+@nohq - **보이는 숫자:** 기준 금액(팀 순수익)은 원가를 볼 수 있는 본부관리자 이상에게만 보이고, 내 화면에는 인센티브 금액만 나옵니다.
 
 @nohq
-팀관리자와 팀원 화면에는 원가와 마진 칸이 나오지 않습니다. 주문을 넣으면 원가는 상품에 연결된 공급사 기준으로 자동 계산됩니다.
+팀관리자 · 매니저 · 팀원 화면에는 원가와 마진 칸이 나오지 않습니다. 주문을 넣으면 원가는 상품에 연결된 공급사 기준으로 자동 계산됩니다.
 `},
 
 {id:'dash', title:'대시보드와 알림', page:'dashboard', text:`
@@ -6492,7 +6638,7 @@ const GD_SECTIONS=[
 
 @member - **사무실에서만 가능:** 사무실 IP가 등록돼 있으면 사무실 인터넷에서만 찍을 수 있습니다. 버튼 옆에 "지금 사무실 인터넷입니다" 또는 "지금은 사무실 인터넷이 아닙니다"가 표시됩니다.
 @member - **잘못 찍었거나 빠뜨렸을 때:** 직접 고칠 수 없습니다. 관리자에게 수정을 요청합니다.
-@mgr - **찍는 장소:** 팀관리자 이상은 휴대폰을 포함해 어디서나 찍을 수 있습니다. 팀원은 사무실 IP가 등록돼 있으면 사무실 인터넷에서만 찍을 수 있습니다.
+@mgr - **찍는 장소:** 매니저 이상은 휴대폰을 포함해 어디서나 찍을 수 있습니다. 팀원은 사무실 IP가 등록돼 있으면 사무실 인터넷에서만 찍을 수 있습니다.
 - **외근 · 반차 · 휴가 · 병가:** 관리자가 그날을 해당 구분으로 지정하면 지각·조퇴로 보지 않습니다.
 
 ### 상태 표시
@@ -6684,7 +6830,7 @@ const GD_SECTIONS=[
 - **켜는 법:** 콜 DB의 [자동 채움 설정]에서 직원별 하루 콜 목표를 넣고 "디비 자동 채움"을 체크해 저장합니다. 저장하는 즉시 채워집니다.
 - **채우는 규칙:** 그날 처음 접속할 때, 못 친 대기 디비는 그대로 넘기고 "목표 − 이월"만큼만 새로 배정합니다. 목표 300에 250콜을 쳤다면 다음 날은 이월 50 + 신규 250입니다.
 - **하루 한도:** 같은 날 대기 디비를 다 쳐도 더 채워지지 않고 다음 날 채워집니다.
-- **신규 디비 출처:** 그 직원의 팀관리자, 본부관리자, 최고관리자가 미배정으로 올린 디비를 등록 순서대로 가져옵니다. 다른 팀 팀관리자가 올린 디비는 넘어가지 않습니다.
+- **신규 디비 출처:** 그 직원의 팀관리자 · 매니저, 본부관리자, 최고관리자가 미배정으로 올린 디비를 등록 순서대로 가져옵니다. 다른 팀에서 올린 디비는 넘어가지 않습니다.
 - **미배정이 모자랄 때:** 있는 만큼만 주고 "부족 N건"으로 표시합니다. 디비를 미배정으로 올리면 부족분이 바로 채워지고, [지금 채우기]로 직접 채울 수도 있습니다.
 - **이월 기준:** "대기" 상태만 셉니다. 부재나 재통화처럼 한 번이라도 통화한 디비는 목표 수에 넣지 않습니다.
 
@@ -6720,7 +6866,7 @@ const GD_SECTIONS=[
 @member - **담당자:** 본인으로 고정되며 바꿀 수 없습니다.
 @mgr - **담당자:** 그 거래처의 담당자로 자동 지정되고, 내 범위 직원으로 바꿀 수 있습니다. 직원의 거래처로 주문을 넣으면 그 직원의 실적과 정산으로 잡힙니다.
 @nohq - **원가:** 입력하지 않습니다. 상품에 연결된 공급사 기준으로 자동 계산되며, 원가와 마진은 화면에 표시되지 않습니다.
-@hq - **원가(매입):** [＋ 공급사 주문 추가]로 매입을 넣으면 원가 합계와 마진이 함께 보입니다. 팀관리자와 팀원이 넣은 주문은 상품에 연결된 공급사 기준으로 원가가 자동 계산됩니다.
+@hq - **원가(매입):** [＋ 공급사 주문 추가]로 매입을 넣으면 원가 합계와 마진이 함께 보입니다. 팀관리자 · 매니저 · 팀원이 넣은 주문은 상품에 연결된 공급사 기준으로 원가가 자동 계산됩니다.
 
 ### 주문 목록
 새로 등록한 주문이 맨 위에 나옵니다. 위쪽 필터로 기준(주문일·시작일·마감일)과 기간, 거래처를 고릅니다.
@@ -6805,6 +6951,7 @@ const GD_SECTIONS=[
 
 @member - **담당자:** 본인으로 고정됩니다. 담당자를 바꾸려면 관리자에게 요청합니다.
 @mgr - **보이는 범위와 담당자:** 내 범위 직원의 거래처가 모두 보이고, 담당자를 내 범위 직원으로 지정할 수 있습니다. 팀원에게는 본인 거래처만 보입니다.
+@mgr - **담당자 고르기:** 본부 → 팀 → 담당자 순으로 좁혀서 한 명을 고릅니다. 이름 옆에 직급(팀관리자 · 매니저 · 팀원)이 붙고, 아래에 그 팀의 본부관리자 · 팀관리자 · 매니저가 표시됩니다.
 @admin - **거래처 정산율:** 넣어 두면 그 거래처 주문은 직원 기본 정산율 대신 이 값으로 정산됩니다. 비워 두면 담당자 기본 정산율이 적용됩니다.
 - **삭제 제한:** 주문 이력이 있는 거래처는 삭제되지 않습니다.
 - **전용 단가를 미리 안 넣었을 때:** 주문 등록에서 전체 상품 중에 고르면 기본 판매가로 그 거래처 판매 상품에 자동 등록됩니다.
@@ -6869,7 +7016,7 @@ const GD_SECTIONS=[
 | 월별 매출 추이 · 거래처별 매출 순위 | 거래처를 누르면 맨 아래에 그 거래처의 주문 내역이 열림 |
 | 월별 적립 정산금 | 최근 6개월의 달별 실지급 정산금 |
 | 직원별 정산 관리 | 주문 수, 매출, 정산율, 정산금, 현금 차감, 실지급액. 이름을 누르면 건별 내역이 열림 |
-@admin | 관리자 수당 | 수당이 설정된 관리자의 기준 금액과 수당 |
+@mgr | 관리자 수당 (팀 인센티브) | 내 수당과 아래 직급 관리자의 수당. 수당 기준, 수당율, 대상 주문, 수당 금액 |
 | 정산 상세 내역 | 주문별 매출, 정산율, 구분(계좌·현금), 정산금, 상태, 입금 체크. 행을 누르면 주문 상세가 열림 |
 
 @nohq 원가와 마진은 표시되지 않습니다.
@@ -6891,12 +7038,12 @@ const GD_SECTIONS=[
 계정과 조직은 계정 관리 메뉴에서 만들고, 나머지 설정은 각 기능 화면에 있습니다. 관리자는 자기보다 아래 직급이면서 내 범위에 있는 직원만 설정할 수 있습니다.
 
 | 설정 | 위치 | 할 수 있는 사람 |
-| 계정 생성 · 수정 · 삭제 | 계정 관리 | 팀관리자 이상 |
+| 계정 생성 · 수정 · 삭제 | 계정 관리 | 매니저 이상 |
 | 본부 추가 · 수정 | 계정 관리의 조직 관리 | 최고관리자 |
 | 팀 추가 · 수정 | 계정 관리의 조직 관리 | 최고관리자, 그 본부의 본부관리자 |
 | 직원 기본 정산율 | 계정 관리의 [정산율] | 최고관리자 |
-| 관리자 수당 | 계정 관리의 [수당] | 최고관리자 |
-| 콜 목표 · 디비 자동 채움 | 업무 보고 또는 콜 DB의 설정 버튼 | 팀관리자 이상 |
+| 관리자 수당 · 팀 인센티브 | 계정 관리의 [수당] | 최고관리자 |
+| 콜 목표 · 디비 자동 채움 | 업무 보고 또는 콜 DB의 설정 버튼 | 매니저 이상 |
 | 사무실 IP 제한 | 출퇴근의 [설정] | 최고관리자 |
 | 공급자 정보 · 견적서 문구 | 견적서 양식 | 최고관리자 |
 | 상품 · 공급사 · 원가 | 상품 관리, 공급사 관리 | 최고관리자 |
@@ -6907,8 +7054,9 @@ const GD_SECTIONS=[
 @admin 3. [정산율]로 그 직원의 기본 정산율을 넣습니다.
 @midmgr 3. 최고관리자에게 그 직원의 정산율 설정을 요청합니다.
 
-- **만들 수 있는 권한:** 최고관리자는 모든 권한, 본부관리자는 자기 본부의 팀관리자와 팀원, 팀관리자는 자기 팀의 팀원입니다.
-- **정산율:** 본부관리자나 팀관리자가 만든 계정은 정산율 0%로 시작합니다. 최고관리자가 정산율을 넣기 전에는 정산금이 0원으로 계산됩니다.
+- **만들 수 있는 권한:** 최고관리자는 모든 권한, 본부관리자는 자기 본부의 팀관리자 · 매니저 · 팀원, 팀관리자와 매니저는 자기 팀의 팀원입니다.
+- **팀 인센티브 기본값:** 팀관리자나 매니저 계정을 만들면 팀 순수익 5%가 기본으로 들어갑니다. 비율은 최고관리자가 [수당]에서 사람마다 바꿉니다.
+- **정산율:** 최고관리자가 아닌 관리자가 만든 계정은 정산율 0%로 시작합니다. 최고관리자가 정산율을 넣기 전에는 정산금이 0원으로 계산됩니다.
 - **연락처와 kakao:** 견적서의 담당자 칸에 그대로 표시됩니다.
 - **비밀번호 변경:** [정보수정]에서 새 비밀번호를 넣습니다. 비워 두면 기존 비밀번호가 유지됩니다.
 - **삭제 제한:** 주문 이력이 있는 계정은 삭제되지 않습니다.
@@ -6918,31 +7066,32 @@ const GD_SECTIONS=[
 @admin 조직 관리에서 [+ 본부 추가]로 본부를 만들고, 본부 안에 [+ 팀]으로 팀을 만듭니다.
 @hq 직원의 소속이 보이는 범위를 정하므로, 소속을 옮기면 그 직원을 볼 수 있는 관리자도 바뀝니다. 디비 자동 채움에서 어느 관리자가 올린 디비를 받는지도 소속을 따릅니다.
 
-@admin ### 관리자 수당
+@admin ### 관리자 수당 · 팀 인센티브
 @admin
-관리자 수당은 관리자마다 따로 정합니다. 계정 관리에서 그 관리자의 [수당]을 눌러 아래 세 가지를 넣습니다.
+관리자 수당은 관리자마다 따로 정합니다. 계정 관리에서 그 관리자의 [수당]을 눌러 아래를 넣습니다. 팀관리자와 매니저의 기본값은 팀 순수익 5%입니다.
 
 @admin
-- **수당 기준:** 마진(판매가 − 원가), 매출(부가세 제외 공급가액), 직원 정산금 중 하나입니다.
+- **수당 기준:** 팀 순수익(팀 전원 주문의 마진 합계 · 본인 포함), 마진(판매가 − 원가), 매출(부가세 제외 공급가액), 직원 정산금 중 하나입니다.
 - **수당율:** 수당은 대상 직원 주문의 기준 금액 합계에 수당율을 곱한 금액입니다. 0이면 수당이 없습니다.
-- **본인 주문 포함 여부:** 관리자 본인이 담당한 주문도 수당 계산에 넣을지 정합니다.
+- **본인 주문 포함 여부:** 관리자 본인이 담당한 주문도 수당 계산에 넣을지 정합니다. 팀 순수익 기준에서는 항상 포함되어 고를 수 없습니다.
+- **기본값 일괄 적용:** 인센티브가 없는 팀관리자 · 매니저가 있으면 계정 관리 위쪽에 안내가 뜹니다. [기본값 일괄 적용]을 누르면 팀 순수익 5%가 한 번에 들어갑니다. 이미 수당이 정해진 사람은 바뀌지 않고, 인센티브를 주지 않을 사람은 [수당]에서 0%로 저장해 두면 안내에서 빠집니다.
 
 @admin
-대상 직원은 팀관리자는 자기 팀 팀원, 본부관리자는 본부 안 팀관리자와 팀원입니다. 수당은 회사 몫에서 지급되어 직원 정산금은 줄지 않으며, 매출 ERP의 관리자 수당 칸과 엑셀에서 확인합니다.
+대상 직원은 팀 순수익 기준이면 그 팀 전원(본부관리자는 본부 전원)이고, 그 밖의 기준이면 아래 직급입니다(팀관리자: 매니저 · 팀원 / 매니저: 팀원 / 본부관리자: 본부 안 팀관리자 · 매니저 · 팀원). 수당은 회사 몫에서 지급되어 직원 정산금은 줄지 않으며, 매출 ERP의 관리자 수당 칸과 엑셀에서 확인합니다. 수당율을 바꾸면 지난달을 조회할 때도 바뀐 비율로 계산됩니다.
 
 ### 콜 목표와 자동 채움
 직원별 하루 콜 목표는 업무 보고의 콜 목표 설정이나 콜 DB의 [자동 채움 설정]에서 넣습니다. 같은 창에서 "디비 자동 채움"을 체크하면 그 목표 수만큼 매일 디비가 채워집니다. 주말에는 목표 달성률을 계산하지 않습니다.
 `},
 
 {id:'ask', title:'관리자에게 요청할 일', role:'member', text:`
-아래 일은 팀원 계정으로 직접 할 수 없어 관리자에게 요청합니다. 팀관리자가 할 수 있는 일은 팀관리자에게 먼저 요청하면 됩니다.
+아래 일은 팀원 계정으로 직접 할 수 없어 관리자에게 요청합니다. 매니저나 팀관리자가 할 수 있는 일은 그쪽에 먼저 요청하면 됩니다.
 
 | 필요한 일 | 할 수 있는 사람 |
-| 비밀번호 변경, 내 연락처·카카오톡 ID 수정 | 팀관리자 이상 |
-| 출퇴근 기록 수정, 외근·반차·휴가·병가 지정 | 팀관리자 이상 |
-| 디비 추가 배정, 디비 담당자 변경 | 팀관리자 이상 |
-| 하루 콜 목표 변경, 디비 자동 채움 켜기 | 팀관리자 이상 |
-| 거래처 담당자 변경, 주문 담당자 변경 | 팀관리자 이상 |
+| 비밀번호 변경, 내 연락처·카카오톡 ID 수정 | 매니저 이상 |
+| 출퇴근 기록 수정, 외근·반차·휴가·병가 지정 | 매니저 이상 |
+| 디비 추가 배정, 디비 담당자 변경 | 매니저 이상 |
+| 하루 콜 목표 변경, 디비 자동 채움 켜기 | 매니저 이상 |
+| 거래처 담당자 변경, 주문 담당자 변경 | 매니저 이상 |
 | 상품 추가, 기본 판매가 변경 | 최고관리자 |
 | 정산율 변경 | 최고관리자 |
 | 견적서의 회사 정보, 입금 계좌, 하단 문구 변경 | 최고관리자 |
@@ -6971,7 +7120,7 @@ const GD_SECTIONS=[
 @admin | 주문 등록에서 상품을 고를 수 없음 | 거래처를 먼저 선택. 상품이 없으면 상품 관리에 등록 |
 @staff | 정산금이 0원으로 나옴 | 정산율이 설정됐는지 최고관리자에게 확인 요청 |
 @admin | 정산금이 0원으로 나옴 | 그 직원의 기본 정산율이 0%인지 계정 관리에서 확인 |
-@nohq | 원가와 마진이 안 보임 | 팀관리자와 팀원에게는 보이지 않는 것이 정상 |
+@nohq | 원가와 마진이 안 보임 | 팀관리자 · 매니저 · 팀원에게는 보이지 않는 것이 정상 |
 | 주문을 지난달 매출로 넣어야 함 | 주문 수정에서 주문일을 그 달 날짜로 바꿈 |
 @member | 거래처가 삭제되지 않음 | 주문 이력이 있는 거래처는 삭제되지 않음 |
 @mgr | 거래처, 계정, 디비가 삭제되지 않음 | 주문 이력이 있는 거래처·계정과 통화 기록이 있는 디비는 삭제되지 않음 |
@@ -7243,14 +7392,14 @@ mScan();
 function canManageUser(t){
   if(!t||!currentUser) return false;
   if(amAdmin()) return true;
-  return t.id!==currentUser.id && roleLv(t.role)<roleLv(currentUser.role) && inScope(t.id);
+  return t.id!==currentUser.id && roleRank(t.role)<roleRank(currentUser.role) && inScope(t.id);
 }
 /* 내가 만들 수 있는 직급 */
 function creatableRoles(){
-  if(amAdmin()) return orgReady ? ['member','lead','hq','admin'] : ['member','admin'];
+  if(amAdmin()) return orgReady ? ['member','manager','lead','hq','admin'] : ['member','admin'];
   if(!orgReady) return [];
-  if(currentUser.role==='hq') return ['member','lead'];
-  if(currentUser.role==='lead') return ['member'];
+  if(currentUser.role==='hq') return ['member','manager','lead'];
+  if(isTeamRole(currentUser.role)) return ['member'];   // 팀관리자 · 매니저: 팀원만
   return [];
 }
 /* 본부를 관리(팀 추가·수정)할 수 있는가 */
@@ -7259,7 +7408,7 @@ function canManageDiv(divId){ return amAdmin() || (currentUser.role==='hq' && us
 function orgChoices(role){
   if(role==='admin'||!orgReady) return [];
   const me=currentUser, out=[];
-  if(me.role==='lead'){
+  if(isTeamRole(me.role)){
     const t=teamOf(me.teamId);
     if(t && role==='member') out.push({v:'t:'+t.id, label:[divOf(t.divisionId)?.name,t.name].filter(Boolean).join(' · ')});
     return out;
@@ -7272,16 +7421,16 @@ function orgChoices(role){
   });
   return out;
 }
-const rolePill = r => `<span class="status-pill ${{admin:'st-done',hq:'st-ing',lead:'st-ing',member:'st-wait'}[r]||'st-wait'}">${roleName(r)}</span>`;
+const rolePill = r => `<span class="status-pill ${{admin:'st-done',hq:'st-ing',lead:'st-ing',manager:'st-ing',member:'st-wait'}[r]||'st-wait'}">${roleName(r)}</span>`;
 
 function renderUsers(){
-  if(!canManageUsers()){ document.getElementById('content').innerHTML='<div class="card"><div class="empty">팀관리자 이상만 접근할 수 있습니다.</div></div>'; return; }
+  if(!canManageUsers()){ document.getElementById('content').innerHTML='<div class="card"><div class="empty">매니저 이상만 접근할 수 있습니다.</div></div>'; return; }
   const me=currentUser;
-  const noOrg = orgReady && ((me.role==='hq'&&!userDivId(me))||(me.role==='lead'&&!me.teamId));
+  const noOrg = orgReady && ((me.role==='hq'&&!userDivId(me))||(isTeamRole(me.role)&&!me.teamId));
   const canCreate = creatableRoles().length>0 && !noOrg;
-  const list=[...scopeUsers()].sort((a,b)=>roleLv(b.role)-roleLv(a.role) || orgLabel(a).localeCompare(orgLabel(b),'ko') || a.id-b.id);
+  const list=[...scopeUsers()].sort((a,b)=>roleRank(b.role)-roleRank(a.role) || orgLabel(a).localeCompare(orgLabel(b),'ko') || a.id-b.id);
   const desc = amAdmin() ? '본부·팀을 만들고 직급별 계정을 관리합니다. 정산율은 최고관리자만 지정할 수 있습니다.'
-    : me.role==='hq' ? '소속 본부의 팀과 팀관리자·팀원 계정을 관리합니다.'
+    : me.role==='hq' ? '소속 본부의 팀과 팀관리자·매니저·팀원 계정을 관리합니다.'
     : '소속 팀의 팀원 계정을 관리합니다.';
   document.getElementById('content').innerHTML=`
   <div class="toolbar">
@@ -7292,6 +7441,7 @@ function renderUsers(){
   ${orgReady&&amAdmin()&&users.length&&!ovReady()?`<div class="org-note">관리자 수당·출퇴근 기능을 쓰려면 Supabase에서 <b>supabase_수당_출퇴근_추가.sql</b>을 먼저 실행해주세요.</div>`:''}
   ${noOrg?`<div class="org-note">아직 소속 ${me.role==='hq'?'본부':'팀'}가 지정되지 않아 계정을 만들 수 없습니다. 최고관리자에게 소속 지정을 요청하세요.</div>`:''}
   ${orgReady&&roleLv(me.role)>=3 ? orgCardHtml() : ''}
+  ${ovDefNoteHtml()}
   <div class="card">
     <div class="card-h"><h3>계정 목록</h3><span style="font-size:12px;color:var(--muted)">${esc(scopeLabel())} · ${list.length}명</span></div>
     <div class="card-b flush">
@@ -7342,9 +7492,10 @@ function orgCardHtml(){
           </div>
           ${ts.length ? ts.map(t=>{
             const leads=users.filter(u=>u.role==='lead'&&u.teamId===t.id);
+            const mgrs=users.filter(u=>u.role==='manager'&&u.teamId===t.id);
             const mem=users.filter(u=>u.role==='member'&&u.teamId===t.id).length;
             return `<div class="org-team">
-              <span class="org-name">└ <b>${esc(t.name)}</b><span class="acc-count">팀관리자 ${names(leads)} · 팀원 ${mem}명</span></span>
+              <span class="org-name">└ <b>${esc(t.name)}</b><span class="acc-count">팀관리자 ${names(leads)} · 매니저 ${mgrs.length?mgrs.map(x=>esc(x.name)).join(', '):'없음'} · 팀원 ${mem}명</span></span>
               <span class="org-act">
                 <button class="mini-btn" onclick="teamForm(${d.id},${t.id})">이름 수정</button>
                 <button class="mini-btn red" onclick="delTeam(${t.id})">삭제</button>
@@ -7418,7 +7569,7 @@ async function delTeam(id){
 /* ---- 계정 생성 · 수정 ---- */
 let userFormOrg='';
 function userForm(uid){
-  if(!canManageUsers()){ toast('계정 관리는 팀관리자 이상만 가능합니다'); return; }
+  if(!canManageUsers()){ toast('계정 관리는 매니저 이상만 가능합니다'); return; }
   const u=uid?userOf(uid):{name:'',username:'',phone:'',kakao:'',role:'member',rate:amAdmin()?30:0,divisionId:null,teamId:null};
   if(uid && !canManageUser(u)){ toast('이 계정을 수정할 권한이 없습니다'); return; }
   const roles=creatableRoles();
@@ -7448,7 +7599,7 @@ function userForm(uid){
       <input id="f_urate" type="number" min="0" max="100" value="${u.rate||0}" ${amAdmin()?'':'disabled'}>
       ${amAdmin()?'':'<div style="font-size:11px;color:var(--muted);margin-top:4px">정산율은 최고관리자만 지정할 수 있습니다. 새 계정은 0%로 만들어집니다.</div>'}
     </div>
-    <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:normal;word-break:keep-all">조회 범위 — 본부관리자: 소속 본부 / 팀관리자: 소속 팀 / 팀원: 본인<br>원가·마진은 본부관리자 이상만 볼 수 있습니다.<br>연락처·kakao는 이 담당자의 견적서에 표시됩니다.</div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.8;white-space:normal;word-break:keep-all">조회 범위 — 본부관리자: 소속 본부 / 팀관리자: 소속 팀 / 매니저: 소속 팀의 매니저·팀원 / 팀원: 본인<br>원가·마진은 본부관리자 이상만 볼 수 있습니다.<br>팀관리자·매니저 계정에는 팀 인센티브 기본값(팀 순수익 5%)이 들어가며, 최고관리자가 [수당]에서 바꿀 수 있습니다.<br>연락처·kakao는 이 담당자의 견적서에 표시됩니다.</div>
   </div>
   <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" onclick="saveUser(${uid||0})">${uid?'저장':'생성'}</button></div>`);
   renderOrgSel();
@@ -7496,14 +7647,17 @@ async function saveUser(uid){
     if(ov.startsWith('t:')){ teamId=parseInt(ov.slice(2)); divisionId=teamOf(teamId)?.divisionId||null; }
     else if(ov.startsWith('d:')){ divisionId=parseInt(ov.slice(2)); }
     if(role==='hq'){ teamId=null; if(!divisionId){ toast('본부관리자는 소속 본부를 선택하세요'); return; } }
-    if(role==='lead' && !teamId){ toast('팀관리자는 소속 팀을 선택하세요'); return; }
+    if(isTeamRole(role) && !teamId){ toast(roleName(role)+'는 소속 팀을 선택하세요'); return; }
     if(role==='member' && !amAdmin() && !divisionId){ toast('소속을 선택하세요'); return; }
     if(!amAdmin()){
       if(divisionId!==userDivId(currentUser)){ toast('소속 본부 안에서만 지정할 수 있습니다'); return; }
-      if(currentUser.role==='lead' && teamId!==currentUser.teamId){ toast('소속 팀 안에서만 지정할 수 있습니다'); return; }
+      if(isTeamRole(currentUser.role) && teamId!==currentUser.teamId){ toast('소속 팀 안에서만 지정할 수 있습니다'); return; }
     }
   }
   const data={name, role, phone, kakao};
+  /* 팀관리자 · 매니저가 되는 계정: 팀 인센티브 기본값 (팀 순수익 5%). 이미 수당이 있는 계정은 그대로 둠 */
+  const ovDef = ovReady() && isTeamRole(role) && !(target && isTeamRole(target.role)) && !(target && ovRateOf(target)>0);
+  if(ovDef) Object.assign(data, {ovBasis:OV_DEFAULT.basis, ovRate:OV_DEFAULT.rate, ovSelf:false});
   if(amAdmin()) data.rate=Math.min(100,Math.max(0,parseInt(document.getElementById('f_urate').value)||0)); // 정산율은 최고관리자만
   if(orgReady){ data.divisionId=divisionId; data.teamId=teamId; }
   try{
@@ -7512,13 +7666,13 @@ async function saveUser(uid){
       if(pw) patch.pw=pw;
       await dbUpd('users',uid,patch);
       Object.assign(target,patch);
-      toast('계정 정보를 수정했습니다');
+      toast('계정 정보를 수정했습니다'+(ovDef?` · 팀 인센티브 기본값(팀 순수익 ${OV_DEFAULT.rate}%) 적용`:''), ovDef?4000:undefined);
     }else{
       if(!id2||!pw){ toast('아이디와 비밀번호를 입력하세요'); return; }
       if(users.some(u=>u.username===id2)){ toast('이미 사용 중인 아이디입니다'); return; }
       const row=await dbIns('users',{username:id2, pw, rate:0, ...data});
       users.push(row);
-      toast('계정을 생성했습니다');
+      toast('계정을 생성했습니다'+(ovDef?` · 팀 인센티브 기본값(팀 순수익 ${OV_DEFAULT.rate}%) 적용`:''), ovDef?4000:undefined);
     }
   }catch(e){ return; }
   closeModal(); applyRoleUI(); renderUsers();
