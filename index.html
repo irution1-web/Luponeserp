@@ -672,6 +672,16 @@ tr.selected{background:var(--primary-soft)!important}
   .wl-tile b{font-size:16px}
 }
 
+/* 17일 보완: 매입 수량 경고 · 입금 잠금 · 현금 표시 · 마이너스 매출 */
+.buy-warn{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 2px;padding:9px 12px;border-radius:8px;background:var(--amber-soft);color:#92400e;font-size:12.5px;line-height:1.5}
+.buy-warn span{flex:1;min-width:220px}
+.paid-note{margin:16px 20px 0;background:var(--amber-soft);color:#92400e;font-size:13px;font-weight:600;padding:11px 14px;border-radius:8px}
+.act-menu .act-lock{color:var(--muted)!important;cursor:not-allowed;font-size:12px}
+.paid-lock-note{display:inline-flex;align-items:center;font-size:12.5px;color:var(--muted);padding:0 8px}
+.cash-tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;color:var(--amber);background:var(--amber-soft);white-space:nowrap}
+.cash-tag.acct{color:var(--muted);background:var(--paper)}
+.stat-sub{font-size:11.5px;color:var(--muted);margin-top:4px;font-weight:500}
+
 /* ============================================================
    휴대폰 화면 (폭 900px 이하) — PC 화면에는 영향 없음
    1) 메뉴: 위쪽 [☰ 메뉴] 버튼 → 메뉴 이름이 보이는 메뉴판
@@ -975,7 +985,7 @@ async function dbDel(t,id){
 }
 async function loadAll(){
   const tables=['users','clients','suppliers','supCategories','supProducts','categories','products','orders','notifications','quoteForms','samples','clientProducts'];
-  const res=await Promise.all(tables.map(t=>sb.from(t).select('*').order('id')));
+  const res=await Promise.all(tables.map(t=>t==='users'?fetchUsers():sb.from(t).select('*').order('id')));
   for(let i=0;i<res.length;i++){
     if(res[i].error){ console.error(tables[i],res[i].error); toast('데이터를 불러오지 못했습니다: '+tables[i]); return false; }
   }
@@ -1131,7 +1141,7 @@ async function doLogin(){
   const btn=document.querySelector('#loginView .btn-block');
   btn.disabled=true; btn.textContent='로그인 중...';
   try{
-    const {data:u,error}=await sb.from('users').select('*').eq('username',id).eq('pw',pw).maybeSingle();
+    const {data:u,error}=await appLogin(id,pw);
     if(error){ err.textContent='서버 연결에 실패했습니다. 잠시 후 다시 시도하세요.'; err.style.display='block'; return; }
     if(!u){ err.textContent='아이디 또는 비밀번호가 올바르지 않습니다.'; err.style.display='block'; return; }
     currentUser=u;
@@ -1267,7 +1277,7 @@ async function restoreSession(){
   let u=null, confirmed=false;
   for(let i=0;i<5 && !confirmed;i++){
     try{
-      const {data,error}=await sb.from('users').select('*').eq('id',sess.id).maybeSingle();
+      const {data,error}=await fetchUserById(sess.id);
       if(!error){ confirmed=true; u=data; }
       else { connBanner(true,'서버 연결 중... 잠시만 기다려주세요'); await sleep(2000*(i+1)); }
     }catch(e){ await sleep(2000*(i+1)); }
@@ -1406,15 +1416,17 @@ function closeModal(){ document.getElementById('modalBg').classList.remove('open
 function renderDashboard(){
   const list=myOrders();
   const thisMonth=ymd(today).slice(0,7);
-  const monthSales=list.filter(o=>o.date.startsWith(thisMonth)).reduce((s,o)=>s+orderTotal(o),0);
-  const ing=list.filter(o=>o.status==='진행중');
+  const monthList=list.filter(o=>o.date.startsWith(thisMonth));
+  const monthSales=monthList.reduce((s,o)=>s+orderTotal(o),0);
+  const monthNeg=monthList.filter(o=>orderTotal(o)<0).reduce((s,o)=>s+orderTotal(o),0);
+  const ing=list.filter(o=>orderState(o)==='진행중');
   const alerts=alertOrders();
   const recent=[...list].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
 
   document.getElementById('content').innerHTML=`
   <div class="card" id="attWidgetCard" style="margin-bottom:16px"><div class="card-b" id="attWidget" style="padding:16px 20px"><div style="color:var(--muted);font-size:13px;min-height:54px;display:flex;align-items:center">출퇴근 정보를 불러오는 중...</div></div></div>
   <div class="stats">
-    <div class="stat"><div class="k">이번 달 매출</div><div class="v">${wonS(monthSales)}<small> 원</small></div></div>
+    <div class="stat"><div class="k">이번 달 매출${monthNeg?' (순매출)':''}</div><div class="v">${wonS(monthSales)}<small> 원</small></div>${monthNeg?`<div class="stat-sub">매출 ${wonS(monthSales-monthNeg)} · 마이너스 <span style="color:var(--stamp)">${wonS(monthNeg)}</span></div>`:''}</div>
     <div class="stat"><div class="k">전체 주문</div><div class="v">${list.length}<small> 건</small></div></div>
     <div class="stat"><div class="k">진행중 주문</div><div class="v">${ing.length}<small> 건</small></div></div>
     <div class="stat ${alerts.length?'danger':''}"><div class="k">마감 임박 · 초과</div><div class="v">${alerts.length}<small> 건</small></div></div>
@@ -1922,6 +1934,7 @@ function renderOrderNew(orderId, mode){
   editOrderId = (orderId && !isRenew) ? orderId : null;
   renewFromId = isRenew ? orderId : null;
   const src = orderId ? orders.find(o=>o.id===orderId) : null;
+  if(editOrderId && paidLocked(src)){ document.getElementById('content').innerHTML=paidLockHtml(src); return; }
   const eo = src ? {...src} : null;
   draftSell = eo ? eo.items.map(i=>({...i})) : [];
   draftBuy  = eo ? (eo.buyItems||[]).map(i=>({...i})) : [];
@@ -1938,6 +1951,7 @@ function renderOrderNew(orderId, mode){
     ${isRenew?`<div style="margin:16px 20px 0;background:var(--primary-soft);color:var(--primary);font-size:13px;font-weight:600;padding:11px 14px;border-radius:8px">
       이전 주문서 내용이 그대로 복사됐어요. 기간·수량·단가 등 필요한 부분만 수정하고 저장하면 새 주문으로 등록됩니다.
     </div>`:''}
+    ${(!isRenew&&eo&&eo.paid)?`<div class="paid-note">💰 입금 완료된 주문입니다. 금액·수량·담당자를 바꾸면 이미 확인한 정산금도 바뀝니다.</div>`:''}
     <div class="card-b">
       <div class="field-row" style="grid-template-columns:1.6fr 1fr .9fr;margin-bottom:8px">
         <div class="field"><label>거래처 <span class="req">*</span></label>
@@ -1975,7 +1989,7 @@ function renderOrderNew(orderId, mode){
         <span class="t buy">🚚 공급사 주문 (매입)</span>
         <button class="sec-add buy" onclick="addBuyLine()">＋ 공급사 주문 추가</button>
       </div>
-      <div id="buyLines"></div>`:''}
+      <div id="buyLines"></div><div id="buyWarn"></div>`:''}
 
       <div class="order-total" style="flex-wrap:wrap">
         <span>공급가액 <b id="tSupply">0원</b></span>
@@ -1993,7 +2007,7 @@ function renderOrderNew(orderId, mode){
       </div>
     </div>
   </div>`;
-  renderSellLines(); renderBuyLines();
+  buyLinkSnap=linkedQty(draftSell.filter(l=>l.productId&&l.qty>0)); renderSellLines(); renderBuyLines();
 }
 /* 작업 일수 ↔ 마감일 자동 계산 (시작일 포함) */
 /* 거래처 선택 시 그 거래처 담당자를 주문 담당자로 자동 지정 (어드민만 변경 가능) */
@@ -2002,7 +2016,7 @@ function syncOrderOwner(){
   const eo=editOrderId?orders.find(o=>o.id===editOrderId):null;
   if(!(eo&&eo.clientId===cidNow) && draftSell.some(l=>l.productId)){
     draftSell=draftSell.map(l=>l.productId?{...l,productId:null,name:'',price:0}:l);
-    renderSellLines(); toast('거래처가 변경되어 선택한 상품이 초기화되었습니다');
+    renderSellLines(); syncLinkedBuy(true); toast('거래처가 변경되어 선택한 상품이 초기화되었습니다');
   }
   if(!isMgr()) return;
   const cid=parseInt(document.getElementById('o_client').value)||0;
@@ -2043,8 +2057,8 @@ function renderSellLines(){
   updTotal();
 }
 function addSellLine(){ draftSell.push({productId:null,name:'',memo:'',price:0,qty:1}); renderSellLines(); }
-function rmSellLine(i){ draftSell.splice(i,1); renderSellLines(); }
-function updSell(i){ document.getElementById('sellSum'+i).textContent=wonS(draftSell[i].price*draftSell[i].qty); updTotal(); }
+function rmSellLine(i){ draftSell.splice(i,1); renderSellLines(); syncLinkedBuy(true); }
+function updSell(i){ document.getElementById('sellSum'+i).textContent=wonS(draftSell[i].price*draftSell[i].qty); syncLinkedBuy(false); updTotal(); }
 
 /* ---- 공급사 주문(매입) 섹션 ---- */
 function renderBuyLines(){
@@ -2084,6 +2098,7 @@ function updTotal(){
   }
   document.getElementById('tVat').textContent=won(vat);
   document.getElementById('tGrand').textContent=won(supply+vat);
+  buyWarnDraw();
 }
 
 /* 아코디언 상품 선택 모달 (판매) */
@@ -2152,6 +2167,7 @@ function pickProduct(lineIdx, pid, cpPrice){
   draftSell[lineIdx]={...draftSell[lineIdx], productId:p.id, name:p.name, price};
   closeModal(); renderSellLines();
   autoLinkBuy(p, draftSell[lineIdx].qty||1);
+  syncLinkedBuy(true);
 }
 /* 판매 상품에 연결된 공급사 상품이 있으면 매입 줄 자동 추가 */
 function autoLinkBuy(p, qty){
@@ -2164,7 +2180,7 @@ function autoLinkBuy(p, qty){
   const cat=supCategories.find(c=>c.id===sp.supCatId);
   const label=`${sup?.name||''}${cat?' · '+cat.name:''} · ${sp.name}`;
   const empty=draftBuy.findIndex(l=>!l.spId&&!l.cost);
-  const row={spId:sp.id, spName:label, memo:'', cost:sp.cost, qty:qty||1};
+  const row={spId:sp.id, spName:label, memo:'', cost:sp.cost, qty:qty||1, auto:true};
   if(empty>=0) draftBuy[empty]=row; else draftBuy.push(row);
   renderBuyLines();
   toast('연결된 공급사 매입이 자동 입력되었습니다');
@@ -2253,6 +2269,7 @@ function deriveBuyItems(items, src){
   return out.filter(l=>l.qty>0);
 }
 async function saveOrder(){
+  if(editOrderId && paidLocked(orders.find(o=>o.id===editOrderId))){ toast(PAID_LOCK_MSG); return; }
   const clientId=parseInt(document.getElementById('o_client').value);
   const startDate=document.getElementById('o_start').value;
   const dueDate=document.getElementById('o_due').value;
@@ -2261,6 +2278,8 @@ async function saveOrder(){
   if(dueDate<startDate){ toast('마감일은 시작일 이후여야 합니다'); return; }
   const items=draftSell.filter(l=>l.productId&&l.qty>0);
   if(!items.length){ toast('판매 상품을 1개 이상 추가하세요'); return; }
+  const mis=buyMismatch();
+  if(mis.length && !confirm('판매 수량과 매입 수량이 다른 상품이 있습니다.\n'+mis.map(x=>`· ${x.name}: 판매 ${x.q} / 매입 ${x.bq}`).join('\n')+'\n\n이대로 저장할까요? (취소하면 화면의 [판매 수량에 맞추기]로 맞출 수 있습니다)')) return;
   const srcOrder=orders.find(o=>o.id===(editOrderId||renewFromId))||null;
   const buyItems = canSeeCost()
     ? draftBuy.filter(l=>(l.spId||l.cost>0)&&l.qty>0).map(l=>({spId:l.spId==='direct'?null:l.spId,spName:l.spName||'직접 매입',memo:l.memo,cost:l.cost||0,qty:l.qty}))
@@ -2323,8 +2342,8 @@ function renderOrders(){
     <span style="flex:1"></span>
     <button class="btn btn-ghost" onclick="bulkStatus('완료')">✓ 완료 처리</button>
     <button class="btn btn-ghost" onclick="bulkStatus('진행중')">↺ 진행중으로</button>
-    <button class="btn btn-ghost" onclick="bulkPaid(true)">💰 입금 완료</button>
-    <button class="btn btn-ghost" onclick="bulkPaid(false)">입금 해제</button>
+    ${amAdmin()?`<button class="btn btn-ghost" onclick="bulkPaid(true)">💰 입금 완료</button>
+    <button class="btn btn-ghost" onclick="bulkPaid(false)">입금 해제</button>`:''}
     ${isMgr()?`<button class="btn btn-ghost" onclick="bulkAssign()">👤 담당자 변경</button>`:''}
     <button class="btn btn-danger" onclick="bulkDelete()">🗑 삭제</button>
     <button class="btn btn-ghost" onclick="clearSel()">선택 해제</button>
@@ -2374,15 +2393,18 @@ function bulkStatus(st){
     `async()=>bulkRun(async o=>{ await dbUpd('orders',o.id,{status:'${st}'}); o.status='${st}'; }, '${st} 처리했습니다')`);
 }
 function bulkPaid(p){
+  if(!amAdmin()){ toast('입금 확인은 최고관리자만 할 수 있습니다'); return; }
   bulkConfirm(p?'일괄 입금 완료':'일괄 입금 해제', `선택한 ${selectedIds.size}건을 <b>${p?'입금완료':'입금대기'}</b>로 표시할까요?`, 'blue',
     `async()=>bulkRun(async o=>{ await dbUpd('orders',o.id,{paid:${p}}); o.paid=${p}; }, '${p?'입금 완료':'입금 해제'} 처리했습니다')`);
 }
 function bulkDelete(){
+  if(!amAdmin()){ const n=selList().filter(o=>o.paid).length; if(n){ toast(`선택한 주문 중 입금 완료 ${n}건이 있습니다. 입금 완료 주문은 최고관리자만 삭제할 수 있습니다`, 5000); return; } }
   bulkConfirm('일괄 삭제', `선택한 ${selectedIds.size}건을 <b>삭제</b>할까요? 삭제 후에는 복구할 수 없습니다.`, 'red',
     `async()=>{ toast('삭제 중...'); let ok=0; for(const o of selList()){ try{ await dbDel('orders',o.id); orders=orders.filter(x=>x.id!==o.id); ok++; }catch(e){} } selectedIds=new Set(); renderOrderTable(); renderBell(); toast(ok+'건 삭제했습니다'); }`);
 }
 function bulkAssign(){
   if(!isMgr()){ toast('담당자 변경은 관리자만 가능합니다'); return; }
+  if(!amAdmin()){ const n=selList().filter(o=>o.paid).length; if(n){ toast(`선택한 주문 중 입금 완료 ${n}건이 있습니다. 입금 완료 주문의 담당자는 최고관리자만 바꿀 수 있습니다`, 5000); return; } }
   openModal(`
   <div class="modal-h"><h3>일괄 담당자 변경</h3><button class="modal-x" onclick="closeModal()">×</button></div>
   <div class="modal-b">
@@ -2431,7 +2453,7 @@ function renderOrderTable(){
       <td><b>${esc(c?.name||'-')}</b>${o.renewedFrom?' <span class="dchip d-ok" style="font-size:10px;padding:1px 6px" title="연장 주문">연장</span>':''}</td>
       <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${esc(o.items.map(i=>i.name).join(', '))}">${itemLabel}</td>
       <td class="num"><b>${wonS(grand)}</b></td>
-      ${showCost?`<td class="num ${margin>=0?'margin-pos':'margin-neg'}" style="font-weight:700">${wonS(margin)}<span style="font-size:11px;color:var(--muted);font-weight:500"> (${total>0?Math.round(margin/total*100):0}%)</span>${orderCost(o)===0?' <span class="dchip d-soon" style="font-size:10px;padding:1px 6px" title="매입(원가)이 등록되지 않은 주문입니다. 주문 수정에서 원가를 확인하세요">원가 미입력</span>':''}</td>`:''}
+      ${showCost?`<td class="num ${margin>=0?'margin-pos':'margin-neg'}" style="font-weight:700">${wonS(margin)}<span style="font-size:11px;color:var(--muted);font-weight:500"> (${total?Math.round(margin/total*100):0}%)</span>${orderCost(o)===0?' <span class="dchip d-soon" style="font-size:10px;padding:1px 6px" title="매입(원가)이 등록되지 않은 주문입니다. 주문 수정에서 원가를 확인하세요">원가 미입력</span>':''}</td>`:''}
       <td>${o.startDate}</td><td>${o.dueDate}</td>
       <td>${esc(userOf(o.userId)?.name||'-')}</td>
       <td onclick="event.stopPropagation()">
@@ -2439,11 +2461,11 @@ function renderOrderTable(){
           <button class="act-btn" onclick="toggleActMenu(event,${o.id})">⋯</button>
           <div class="act-menu" id="act-${o.id}">
             <button onclick="closeActMenus();orderDetail(${o.id})">상세 보기</button>
-            <button class="blue" onclick="closeActMenus();go('orderEdit',${o.id})">주문 수정</button>
+            ${paidLocked(o)?`<button class="act-lock" disabled title="${PAID_LOCK_MSG}">🔒 입금 완료 · 수정 불가</button>`:`<button class="blue" onclick="closeActMenus();go('orderEdit',${o.id})">주문 수정</button>`}
             <button class="blue" onclick="closeActMenus();go('quote',${o.id})">견적서</button>
             <button class="blue" onclick="closeActMenus();go('orderRenew',${o.id})">🔁 연장 처리</button>
             <button onclick="closeActMenus();toggleStatus(${o.id})">${o.status==='완료'?'진행중으로 변경':'완료 처리'}</button>
-            <button class="red" onclick="closeActMenus();delOrder(${o.id})">삭제</button>
+            ${paidLocked(o)?'':`<button class="red" onclick="closeActMenus();delOrder(${o.id})">삭제</button>`}
           </div>
         </div>
       </td></tr>`;
@@ -2514,7 +2536,8 @@ function orderDetail(id){
   <div class="modal-f">
     <button class="btn btn-ghost" onclick="closeModal();go('quote',${o.id})">견적서 보기</button>
     <button class="btn btn-ghost" onclick="closeModal();go('orderRenew',${o.id})">🔁 연장 처리</button>
-    <button class="btn btn-primary" onclick="closeModal();go('orderEdit',${o.id})">주문 수정</button>
+    ${amAdmin()?`<button class="btn btn-ghost" onclick="closeModal();cashForm(${o.id})">💵 ${isCash(o)?'현금 수령 수정':'현금 수령 등록'}</button>`:''}
+    ${paidLocked(o)?`<span class="paid-lock-note" title="${PAID_LOCK_MSG}">🔒 입금 완료 · 수정은 최고관리자만</span>`:`<button class="btn btn-primary" onclick="closeModal();go('orderEdit',${o.id})">주문 수정</button>`}
   </div>`, true);
 }
 
@@ -2527,6 +2550,7 @@ async function toggleStatus(id){
   toast(next==='완료'?'완료 처리했습니다':'진행중으로 변경했습니다');
 }
 async function delOrder(id){
+  if(paidLocked(orders.find(o=>o.id===id))){ toast(PAID_LOCK_MSG); return; }
   if(!confirm('이 주문을 삭제할까요?')) return;
   try{ await dbDel('orders',id); }catch(e){ return; }
   orders=orders.filter(o=>o.id!==id); renderOrderTable(); renderBell(); toast('삭제했습니다');
@@ -2999,7 +3023,7 @@ function renderErpUI(){
       <span id="erpTilde" style="color:var(--muted);align-self:center;display:none">~</span>
       <input type="date" id="erpTo" value="${ymd(today)}" onchange="drawErp()" style="width:140px;display:none">
       <select id="erpStatus" onchange="drawErp()" style="width:150px">
-        <option value="">전체 주문</option><option value="완료">완료 주문만</option><option value="진행중">진행중만</option>
+        <option value="">전체 주문</option><option value="대기">대기</option><option value="진행중">진행중</option><option value="기간초과">기간초과</option><option value="완료">완료</option>
       </select>
     </div>
     <div style="display:flex;align-items:center;gap:12px">
@@ -3063,19 +3087,21 @@ function erpFiltered(){
   }
   let list=myOrders().filter(o=>(o[basis]||o.date)>=fromStr && (o[basis]||o.date)<=toStr);
   let ovList=orders.filter(o=>(o[basis]||o.date)>=fromStr && (o[basis]||o.date)<=toStr);
-  if(st){ list=list.filter(o=>o.status===st); ovList=ovList.filter(o=>o.status===st); }
+  if(st){ list=list.filter(o=>orderState(o)===st); ovList=ovList.filter(o=>orderState(o)===st); }
   return {list, chartKeys, chartMode, basis, ovList};
 }
 function drawErp(){
   const {list, chartKeys, chartMode, basis}=erpFiltered();
   const total=list.reduce((s,o)=>s+orderTotal(o),0);
-  const avg=list.length?Math.round(total/list.length):0;
+  const posList=list.filter(o=>orderTotal(o)>0), negList=list.filter(o=>orderTotal(o)<0);
+  const posTotal=posList.reduce((s,o)=>s+orderTotal(o),0), negTotal=negList.reduce((s,o)=>s+orderTotal(o),0);
+  const avg=posList.length?Math.round(posTotal/posList.length):0;   // 마이너스 주문은 평균에서 뺌
   const clientIds=[...new Set(list.map(o=>o.clientId))];
 
   document.getElementById('erpStats').innerHTML=`
-    <div class="stat"><div class="k">기간 총 매출</div><div class="v">${wonS(total)}<small> 원</small></div></div>
-    <div class="stat"><div class="k">주문 건수</div><div class="v">${list.length}<small> 건</small></div></div>
-    <div class="stat"><div class="k">건당 평균</div><div class="v">${wonS(avg)}<small> 원</small></div></div>
+    <div class="stat"><div class="k">기간 총 매출${negList.length?' (순매출)':''}</div><div class="v">${wonS(total)}<small> 원</small></div>${negList.length?`<div class="stat-sub">매출 ${wonS(posTotal)} · 마이너스 <span style="color:var(--stamp)">${wonS(negTotal)}</span></div>`:''}</div>
+    <div class="stat"><div class="k">주문 건수</div><div class="v">${list.length}<small> 건</small></div>${negList.length?`<div class="stat-sub">마이너스 주문 ${negList.length}건 포함</div>`:''}</div>
+    <div class="stat"><div class="k">건당 평균</div><div class="v">${wonS(avg)}<small> 원</small></div>${negList.length?'<div class="stat-sub">마이너스 주문 제외</div>':''}</div>
     <div class="stat"><div class="k">거래 거래처</div><div class="v">${clientIds.length}<small> 곳</small></div></div>`;
 
   /* 매출 추이 차트 (일별/월별 자동) */
@@ -3102,14 +3128,15 @@ function drawErp(){
   document.getElementById('erpRank').innerHTML = byClient.length ? `
   <table><thead><tr><th style="width:44px">순위</th><th>거래처</th><th>담당자</th><th class="num">매출</th><th class="num">건수</th><th style="width:110px">점유율</th></tr></thead><tbody>
   ${byClient.map((r,i)=>{
-    const share=total?Math.round(r.total/total*100):0;
+    const shareBase=byClient.reduce((t,x)=>t+Math.max(x.total,0),0);   // 점유율 기준: 순매출이 플러스인 거래처들의 합 (마이너스 거래처는 빼고 표시)
+    const share=(r.total>0&&shareBase>0)?Math.round(r.total/shareBase*100):0;
     const cl=clientOf(r.cid);
     return `<tr style="cursor:pointer" onclick="erpDetail(${r.cid})">
       <td><span class="rank-num ${i===0?'top':''}">${i+1}</span></td>
       <td><b>${esc(cl?.name||'-')}</b></td>
       <td>${cl?.userId?esc(userOf(cl.userId)?.name||'-'):'<span style="color:var(--muted)">미지정</span>'}</td>
       <td class="num">${wonS(r.total)}</td><td class="num">${r.count}</td>
-      <td><span style="font-size:12px;font-weight:700">${share}%</span><div class="share-bar"><i style="width:${share}%"></i></div></td>
+      <td>${r.total<0?'<span class="dchip d-over" style="font-size:11px">마이너스</span>':`<span style="font-size:12px;font-weight:700">${share}%</span><div class="share-bar"><i style="width:${share}%"></i></div>`}</td>
     </tr>`;
   }).join('')}
   </tbody></table>` : '<div class="empty">기간 내 매출 데이터가 없습니다.</div>';
@@ -3127,7 +3154,7 @@ function drawMonthlySettle(){
   const months=[];
   for(let i=5;i>=0;i--){ const d=new Date(today); d.setDate(1); d.setMonth(d.getMonth()-i); months.push(ymd(d).slice(0,7)); }
   const rows=staff.map(u=>{
-    const mine=orders.filter(o=>o.userId===u.id && (!st||o.status===st));
+    const mine=orders.filter(o=>o.userId===u.id && (!st||orderState(o)===st));
     const vals=months.map(m=>{
       const b=erpBasis(); const mo=mine.filter(o=>(o[b]||o.date).startsWith(m));
       return mo.reduce((sum,o)=>sum+orderNet(o),0);
@@ -3338,13 +3365,17 @@ function settleDetail(userId){
         :`<span style="font-weight:700${src!=='user'?';color:var(--primary)':''}">${orderRate(o)}%${srcLbl}</span>`}
     </td>
     <td onclick="event.stopPropagation()">
-      ${isCash(o)
+      ${!amAdmin()
+        ?(isCash(o)?`<span class="cash-tag" title="${esc(o.cashMemo||'')} · 수령 ${wonS(orderCash(o))}원">💵 현금</span>`:`<span class="cash-tag acct">계좌</span>`)
+        :isCash(o)
         ?`<button class="mini-btn" style="color:var(--amber);border-color:var(--amber);background:var(--amber-soft)" onclick="cashForm(${o.id})" title="${esc(o.cashMemo||'')} · 수령 ${wonS(orderCash(o))}원">💵 현금</button>`
         :`<button class="mini-btn" onclick="cashForm(${o.id})" title="현금 수령으로 전환">계좌</button>`}
     </td>
     <td class="num" style="font-weight:800;${isCash(o)?'color:var(--stamp)':'color:var(--primary)'}">${isCash(o)?'−'+wonS(orderCashDue(o)):wonS(orderSettle(o))}</td>
     <td><span class="status-pill ${o.status==='완료'?'st-done':'st-ing'}">${o.status}</span></td>
-    <td style="text-align:center" onclick="event.stopPropagation()"><input type="checkbox" style="width:17px;height:17px;cursor:pointer" ${o.paid?'checked':''} onclick="event.preventDefault();confirmPaid(${o.id},${o.paid?'false':'true'})"></td>
+    <td style="text-align:center" onclick="event.stopPropagation()">${amAdmin()
+      ?`<input type="checkbox" style="width:17px;height:17px;cursor:pointer" ${o.paid?'checked':''} onclick="event.preventDefault();confirmPaid(${o.id},${o.paid?'false':'true'})">`
+      :`<input type="checkbox" class="paid-lock" style="width:17px;height:17px;cursor:not-allowed" ${o.paid?'checked':''} disabled title="입금 확인은 최고관리자만 할 수 있습니다">`}</td>
   </tr>`;}).join('')}
   </tbody><tfoot>
   <tr style="background:#FBFBF7;font-weight:700">
@@ -3366,6 +3397,7 @@ function settleDetail(userId){
 }
 /* 입금 체크 확인 팝업 (실수 방지) */
 function confirmPaid(id, checked){
+  if(!amAdmin()){ toast('입금 확인은 최고관리자만 할 수 있습니다'); return; }
   const o=orders.find(x=>x.id===id); if(!o) return;
   const u=userOf(o.userId);
   const amt=orderSettle(o);
@@ -3389,6 +3421,7 @@ function confirmPaid(id, checked){
 }
 /* 현금 수령 등록: 직원이 거래처에서 직접 받은 현금 → 정산금에서 차감 */
 function cashForm(id){
+  if(!amAdmin()){ toast(CASH_LOCK_MSG); return; }
   const o=orders.find(x=>x.id===id); if(!o) return;
   const u=userOf(o.userId);
   if(!inScope(o.userId)){ toast('담당 범위의 주문만 등록할 수 있습니다'); return; }
@@ -3445,6 +3478,7 @@ function cashRecalc(sales,cost,empShare){
   el.textContent=won(res); el.style.color=res>0?'var(--stamp)':'var(--primary)';
 }
 async function saveCash(id, reset){
+  if(!amAdmin()){ toast(CASH_LOCK_MSG); return; }
   let amt, memo='';
   if(reset===0){ amt=0; }
   else{
@@ -3454,7 +3488,7 @@ async function saveCash(id, reset){
   }
   try{ await dbUpd('orders',id,{cashReceived:amt, cashMemo:memo}); }catch(e){ return; }
   const o=orders.find(x=>x.id===id); if(o){ o.cashReceived=amt; o.cashMemo=memo; }
-  closeModal(); drawErp();
+  closeModal(); cashAfterSave();
   toast(amt?'현금 수령으로 등록했습니다 (정산금에서 분리)':'현금 수령을 해제했습니다 (계좌 건으로 전환)');
 }
 
@@ -3494,6 +3528,7 @@ async function saveOrderRate(id, reset){
   toast(rate===null?'기본 정산율로 되돌렸습니다':'이 주문의 정산율을 '+rate+'%로 설정했습니다');
 }
 async function togglePaid(id, checked){
+  if(!amAdmin()){ toast('입금 확인은 최고관리자만 할 수 있습니다'); return; }
   try{ await dbUpd('orders',id,{paid:checked}); }catch(e){ drawErp(); return; }
   const o=orders.find(x=>x.id===id); if(o) o.paid=checked;
   if(settleSelUser) settleDetail(settleSelUser);
@@ -3534,7 +3569,7 @@ function excelForm(){
     </div>
     <div class="field-row">
       <div class="field"><label>주문 상태</label>
-        <select id="xl_status"><option value="">전체 주문</option><option value="완료">완료 주문만</option><option value="진행중">진행중만</option></select>
+        <select id="xl_status"><option value="">전체 주문</option><option value="대기">대기</option><option value="진행중">진행중</option><option value="기간초과">기간초과</option><option value="완료">완료</option></select>
       </div>
       <div class="field"><label>직원</label>
         <select id="xl_staff" ${isMgr()?'':'disabled'}>
@@ -3560,9 +3595,9 @@ function exportExcel(){
   if(typeof XLSX==='undefined'){ toast('엑셀 기능을 불러오지 못했습니다. 인터넷 연결을 확인하세요'); return; }
   const xb=document.getElementById('xl_basis').value||'date';
   let list=myOrders().filter(o=>(o[xb]||o.date)>=from&&(o[xb]||o.date)<=to);
-  if(st) list=list.filter(o=>o.status===st);
+  if(st) list=list.filter(o=>orderState(o)===st);
   let listAll=orders.filter(o=>(o[xb]||o.date)>=from&&(o[xb]||o.date)<=to);   // 관리자 수당 계산용: 직원 필터 · 조회 범위와 상관없이 대상 직원의 주문 전체
-  if(st) listAll=listAll.filter(o=>o.status===st);
+  if(st) listAll=listAll.filter(o=>orderState(o)===st);
   if(staffId) list=list.filter(o=>o.userId===staffId);
   if(!list.length){ toast('해당 기간에 주문이 없습니다'); return; }
   list=[...list].sort((a,b)=>a.date.localeCompare(b.date));
@@ -4991,7 +5026,9 @@ async function ldFeedMore(){
 function ldCallsHtml(){
   const mgr=isMgr(), f=ldFeed, today=attToday(), from=ldFeedDay, to=ldFeedOld?ldFeedDay:(ldFeedTo||ldFeedDay), one=from===to;
   const by=uid=>f.byUser.find(x=>x.userId===uid)||{total:0, st:{}};
-  const staff=mgr?ldStaff().filter(u=>ldFeedTeamOk(u)&&(ldFeedUser==='all'||String(u.id)===String(ldFeedUser))):[];
+  const staffIds=new Set(ldStaff().map(u=>u.id));
+  const staff=mgr?ldStaff().filter(u=>ldFeedTeamOk(u)&&(ldFeedUser==='all'||String(u.id)===String(ldFeedUser)))
+    .concat(ldFeedUser==='all'&&ldFeedTeam==='all' ? f.byUser.filter(x=>x.total>0&&!staffIds.has(x.userId)).map(x=>userOf(x.userId)).filter(Boolean) : []):[];   // 최고관리자 콜도 표에 (총계와 맞게)
   const teams=mgr?ldFeedTeams():[];
   const range=one?dayLabel(from):`${dayLabel(from)} ~ ${dayLabel(to)}`;
   const goalOf=u=>{ let g=0; for(let d=from; d<=to; d=addDays(d,1)) if(!isWeekend(d)) g+=goalFor(u.id,d)||0; return g; };
@@ -4999,7 +5036,7 @@ function ldCallsHtml(){
   const quick=[['today','오늘',today,today],['yday','어제',y,y],...(ldFeedOld?[]:[['week','최근 7일',addDays(today,-6),today],['month','이번 달',today.slice(0,8)+'01',today]])];
   const changed = ldFeedQ || ldFeedSt || ldFeedUser!=='all' || ldFeedTeam!=='all' || from!==today || to!==today;
   const all=f.searched;
-  const pick=(u,s,v)=>`<td class="num lf-pick" onclick="ldFeedPick(${u.id},'${s}')" title="아래 목록을 ${esc(u.name)}${s?' · '+s:''}(으)로 거르기">${v}</td>`;
+  const pick=(u,s,v)=>staffIds.has(u.id)?`<td class="num lf-pick" onclick="ldFeedPick(${u.id},'${s}')" title="아래 목록을 ${esc(u.name)}${s?' · '+s:''}(으)로 거르기">${v}</td>`:`<td class="num">${v}</td>`;
   return `
   <div class="card" style="margin-bottom:16px">
     <div class="card-h"><h3>📞 ${range} 콜 ${wonS(f.total)}건</h3>${mgr&&staff.length?'<span class="lf-hint">숫자를 누르면 아래 목록이 그 직원 · 결과로 걸러집니다</span>':''}</div>
@@ -5535,8 +5572,17 @@ async function ldFillPool(targets){
   return error ? null : ((data&&data.total)||0);
 }
 /* 관리자 화면용: 오늘 채움 기록 + 남은 미배정 수 */
+/* 오늘 아직 안 채운 직원들이 채울 신규 수 = 목표 − 이미 배정된 대기(이월) */
+async function ldFillNeed(list){
+  if(!list.length) return 0;
+  try{
+    const r=await Promise.all(list.map(u=>sb.rpc('lead_search',{p_users:[u.id], p_pool:[], p_pool_all:false, p_batch:null, p_status:'대기', p_q:'', p_limit:1, p_offset:0})));
+    if(r.some(x=>x.error)) return null;
+    return list.reduce((s,u,i)=>s+Math.max(goalOfUser(u)-((r[i].data&&r[i].data.total)||0),0),0);
+  }catch(e){ return null; }
+}
 async function ldFillLoadRows(){
-  ldFill.rows=[]; ldFill.pool=null;
+  ldFill.rows=[]; ldFill.pool=null; ldFill.need=null;
   if(!isMgr() || !fillReady() || ldFill.off) return;
   const ids=fillTargets().map(u=>u.id);
   if(!ids.length) return;
@@ -5544,6 +5590,7 @@ async function ldFillLoadRows(){
     const [a,p]=await Promise.all([sb.from('lead_refills').select('*').eq('date',attToday()).in('userId',ids), ldFillPool(fillTargets())]);
     if(a.error){ if(ldSchemaErr(a.error)) ldFill.off=true; return; }
     ldFill.rows=a.data||[]; ldFill.pool=p;
+    ldFill.need=await ldFillNeed(fillTargets().filter(u=>!ldFill.rows.some(r=>r.userId===u.id)));
   }catch(e){}
 }
 function ldFillBar(){
@@ -5551,12 +5598,12 @@ function ldFillBar(){
   if(isMgr()){
     const t=fillTargets(); if(!t.length) return '';
     const rows=ldFill.rows.filter(r=>t.some(u=>u.id===r.userId));
-    const sum=k=>rows.reduce((a,r)=>a+Math.max(r[k]||0,0),0), need=t.reduce((a,u)=>a+goalOfUser(u),0), sh=sum('short'), low=ldFill.pool!=null&&ldFill.pool<need;
+    const sum=k=>rows.reduce((a,r)=>a+Math.max(r[k]||0,0),0), need=t.reduce((a,u)=>a+goalOfUser(u),0), sh=sum('short'), low=ldFill.pool!=null&&ldFill.need!=null&&ldFill.pool<ldFill.need;
     return `<div class="ld-fill" id="ldFillBar"><span class="ld-fill-t">자동 채움</span>
       <span><b>${t.length}명</b> · 하루 ${wonS(need)}건</span>
       <span>${rows.length?`오늘 ${rows.length}명: 이월 ${wonS(sum('carried'))} + 신규 ${wonS(sum('added'))}`:'오늘 아직 채운 직원 없음'}</span>
       ${sh?`<span style="color:var(--stamp);font-weight:700">부족 ${wonS(sh)}건</span>`:''}
-      ${ldFill.pool!=null?`<span ${low?'style="color:var(--amber);font-weight:700"':''}>미배정 ${wonS(ldFill.pool)}건${low?' · 하루치보다 적음':''}</span>`:''}
+      ${ldFill.pool!=null?`<span ${low?'style="color:var(--amber);font-weight:700"':''}>미배정 ${wonS(ldFill.pool)}건${low?` · 오늘 채울 신규 ${wonS(ldFill.need)}건보다 적음`:''}</span>`:''}
       <button class="mini-btn blue" style="margin-left:auto" onclick="ldFillTeam()">지금 채우기</button></div>`;
   }
   const d=ldFill.me;
@@ -6379,8 +6426,8 @@ function wlWeekLine(uid){
   if(wl.off) return '';
   const to=addDays(repWeek,6), logs=wl.rows.filter(x=>x.userId===uid&&x.date>=repWeek&&x.date<=to);
   if(!logs.length) return '';
-  const win=wlKind(logs,'계약'), lost=wlKind(logs,'거절'), amt=wlAmt(win), tally=wlReasonTally(lost).slice(0,3);
-  return `<div class="rep-auto wl-week"><span>업무 히스토리</span><b>가망 ${wlKind(logs,'가망').length}곳</b><b>계약 ${win.length}건${amt?' · '+won(amt):''}</b><b>거절 · 미계약 ${lost.length}건</b>${tally.length?`<span class="wl-rs">${tally.map(([k,n])=>`${esc(k)} ${n}`).join(' · ')}</span>`:''}</div>`;
+  const win=wlKind(logs,'계약'), lost=wlKind(logs,'거절'), amt=wlAmt(win), tallyAll=wlReasonTally(lost), tally=tallyAll.slice(0,3), tallyRest=tallyAll.slice(3).reduce((s,[,n])=>s+n,0);
+  return `<div class="rep-auto wl-week"><span>업무 히스토리</span><b>가망 ${wlKind(logs,'가망').length}곳</b><b>계약 ${win.length}건${amt?' · '+won(amt):''}</b><b>거절 · 미계약 ${lost.length}건</b>${tally.length?`<span class="wl-rs">${tally.map(([k,n])=>`${esc(k)} ${n}`).join(' · ')}${tallyRest?` · 그 외 ${tallyRest}`:''}</span>`:''}</div>`;
 }
 /* ============================================================
    매니저 직급 · 팀 인센티브 · 거래처 담당자 단계 선택
@@ -6499,6 +6546,122 @@ function ownerPickSync(divChanged){   // 본부 · 팀을 바꾸면 아래 단�
   const c=g('f_ochain'); if(c) c.innerHTML=p.chain;
 }
 /* ============================================================
+   17일 보완 묶음
+   1) 판매 ↔ 매입 수량 동기화 · 수량 차이 경고
+   2) 입금 완료 주문 잠금 · 현금 수령은 최고관리자만
+   3) 비밀번호 보호: 로그인 · 직원 목록은 서버 함수로 (SQL 실행 전에는 예전 방식으로 자동 전환)
+============================================================ */
+
+/* ---------- 1) 판매 ↔ 매입 수량 ---------- */
+let buyLinkSnap = new Map();   // 직전 판매 수량 (공급사 상품 id → 수량)
+/* 판매 수량이 바뀌면, 판매와 같이 움직이던 매입 줄(수량이 직전 판매 수량과 같던 줄)만 따라 바꿈.
+   allowRemove: 판매 줄을 지우거나 상품을 바꿨을 때 — 자동으로 들어온 매입 줄도 같이 뺌 */
+function syncLinkedBuy(allowRemove){
+  if(!canSeeCost()) return;
+  const now=linkedQty(draftSell.filter(l=>l.productId&&l.qty>0)), before=buyLinkSnap;
+  let changed=false;
+  for(const [spId,q] of now){
+    const lines=draftBuy.filter(l=>l.spId===spId);
+    if(lines.length===1 && before.has(spId) && lines[0].qty===before.get(spId) && lines[0].qty!==q){ lines[0].qty=q; changed=true; }
+  }
+  const next=new Map(now);
+  for(const [spId,q0] of before){
+    if(now.has(spId)) continue;
+    if(allowRemove){
+      const i=draftBuy.findIndex(l=>l.spId===spId && l.auto && l.qty===q0);
+      if(i>=0){ draftBuy.splice(i,1); changed=true; }
+    }else next.set(spId,q0);   // 수량을 지우는 중(0) — 다시 입력하면 이어서 맞춤
+  }
+  buyLinkSnap=next;
+  if(changed) renderBuyLines();
+}
+/* 판매 수량과 매입 수량이 다른 공급사 상품 */
+function buyMismatch(){
+  if(!canSeeCost()) return [];
+  const now=linkedQty(draftSell.filter(l=>l.productId&&l.qty>0)), out=[];
+  for(const [spId,q] of now){
+    const lines=draftBuy.filter(l=>l.spId===spId), bq=lines.reduce((s,l)=>s+(l.qty||0),0);
+    if(bq!==q) out.push({spId, q, bq, n:lines.length, name:spLabel(supProducts.find(x=>x.id===spId))});
+  }
+  return out;
+}
+function buyWarnDraw(){
+  const el=document.getElementById('buyWarn'); if(!el) return;
+  const m=buyMismatch();
+  el.innerHTML = m.length ? `<div class="buy-warn">
+    <span>⚠ 판매 수량과 매입 수량이 다릅니다 — ${m.map(x=>`<b>${esc(x.name)}</b> 판매 ${wonS(x.q)} / 매입 ${wonS(x.bq)}`).join(' · ')}</span>
+    <button class="mini-btn" onclick="buyFixQty()">판매 수량에 맞추기</button></div>` : '';
+}
+function buyFixQty(){
+  let left=0;
+  for(const x of buyMismatch()){
+    if(x.n===0){ const sp=supProducts.find(s=>s.id===x.spId); draftBuy.push({spId:x.spId, spName:spLabel(sp), memo:'', cost:sp?sp.cost:0, qty:x.q, auto:true}); }
+    else if(x.n===1){ draftBuy.find(l=>l.spId===x.spId).qty=x.q; }
+    else left++;   // 같은 공급사 상품 줄이 여러 개면 어느 줄을 바꿀지 알 수 없어 그대로 둠
+  }
+  buyLinkSnap=linkedQty(draftSell.filter(l=>l.productId&&l.qty>0));
+  renderBuyLines();
+  toast(left?'같은 공급사 상품 줄이 여러 개인 항목은 직접 맞춰주세요':'매입 수량을 판매 수량에 맞췄습니다');
+}
+
+/* ---------- 2) 입금 완료 주문 · 현금 수령 ---------- */
+const PAID_LOCK_MSG='입금 완료된 주문은 최고관리자만 수정·삭제할 수 있습니다';
+const CASH_LOCK_MSG='현금 수령 등록·해제는 최고관리자만 할 수 있습니다';
+const paidLocked = o => !!o && !!o.paid && !amAdmin();
+function paidLockHtml(o){
+  return `<div class="card" style="max-width:640px"><div class="card-b" style="padding:28px">
+    <div style="font-size:16px;font-weight:800;margin-bottom:8px">🔒 수정할 수 없는 주문입니다</div>
+    <div style="color:var(--muted);font-size:13.5px;line-height:1.7">${esc(clientOf(o.clientId)?.name||'')} · ${o.date} 주문은 <b>입금 완료</b> 처리되어 최고관리자만 수정할 수 있습니다.<br>금액이나 내용을 바꿔야 하면 최고관리자에게 요청하세요.</div>
+    <div style="margin-top:18px;display:flex;gap:8px"><button class="btn btn-ghost" onclick="orderDetail(${o.id})">주문 상세 보기</button><button class="btn btn-primary" onclick="go('orders')">주문 목록으로</button></div>
+  </div></div>`;
+}
+/* 현금 수령 저장 뒤: 보고 있던 화면만 다시 그림 */
+function cashAfterSave(){
+  if(currentPage==='erp') drawErp();
+  else if(currentPage==='orders') renderOrderTable();
+}
+
+/* ---------- 3) 비밀번호 보호 ---------- */
+const stripPw = u => { if(!u||typeof u!=='object') return u; const {pw, ...r}=u; return r; };
+const fnMissing = e => !!e && (e.code==='PGRST202' || /Could not find the function/i.test(e.message||''));
+const permDenied = e => !!e && (e.code==='42501' || /permission denied/i.test(e.message||''));
+let usersViaRpc=true;   // 비밀번호 보호 SQL 실행 후: 서버 함수 / 실행 전: 예전 방식
+async function fetchUsers(){
+  for(let k=0;k<2;k++){
+    if(usersViaRpc){
+      const r=await sb.rpc('app_user_list');
+      if(!r.error) return {data:(r.data||[]).map(stripPw).sort((a,b)=>a.id-b.id), error:null};
+      if(!fnMissing(r.error)) return r;
+      usersViaRpc=false;
+    }else{
+      const r=await sb.from('users').select('*').order('id');
+      if(!r.error) return {data:(r.data||[]).map(stripPw), error:null};
+      if(!permDenied(r.error)) return r;
+      usersViaRpc=true;
+    }
+  }
+  return {data:null, error:{message:'직원 목록을 불러오지 못했습니다'}};
+}
+async function fetchUserById(id){
+  const r=await fetchUsers();
+  if(r.error) return r;
+  return {data:(r.data||[]).find(u=>u.id===id)||null, error:null};
+}
+async function appLogin(id, pw){
+  const r=await sb.rpc('app_login',{p_username:id, p_pw:pw});
+  if(!r.error) return {data:r.data?stripPw(r.data):null, error:null};
+  if(!fnMissing(r.error)) return r;
+  const q=await sb.from('users').select('*').eq('username',id).eq('pw',pw).maybeSingle();   // SQL 실행 전
+  return q.error ? q : {data:q.data?stripPw(q.data):null, error:null};
+}
+/* 계정 생성: 비밀번호 열은 읽을 수 없으므로 id만 돌려받고 목록에서 다시 가져옴 */
+async function dbInsUser(row){
+  const {data,error}=await sb.from('users').insert(row).select('id').single();
+  if(error){ console.error('users',error); toast('저장 실패: '+dbErrMsg(error), 6000); throw error; }
+  const r=await fetchUsers();
+  return ((r.data||[]).find(u=>u.id===data.id)) || {...stripPw(row), id:data.id};
+}
+/* ============================================================
    이용 가이드 — 왼쪽 메뉴 맨 아래 [이용 가이드]
    · 로그인한 권한에서 쓸 수 있는 기능만 보여 줌 (팀원 / 매니저 · 팀관리자 / 본부관리자 / 최고관리자)
    · 내용은 아래 GD_SECTIONS 에 글로 적음. 줄 맨 앞의 @표시 = 그 줄을 볼 수 있는 권한
@@ -6585,6 +6748,7 @@ const GD_SECTIONS=[
 | 원가·마진·공급사 보기 | 가능 | 가능 | 불가 | 불가 | 불가 |
 | 계정 만들기 | 모든 권한 | 팀관리자·매니저·팀원 | 팀원 | 팀원 | 불가 |
 | 정산율·관리자 수당 설정 | 가능 | 불가 | 불가 | 불가 | 불가 |
+| 입금 체크 · 현금 수령 등록 · 입금된 주문 수정 | 가능 | 불가 | 불가 | 불가 | 불가 |
 | 상품·견적서 양식 관리 | 가능 | 불가 | 불가 | 불가 | 불가 |
 | 콜 디비 등록·배정, 재알림 보내기 | 가능 | 본부 안 | 팀 안 | 팀 안 (매니저·팀원) | 불가 |
 | 콜 목표·자동 채움 설정 | 전 직원 | 본부 안 아래 직급 | 매니저·팀원 | 팀원 | 불가 |
@@ -6612,7 +6776,7 @@ const GD_SECTIONS=[
 ### 대시보드에 보이는 것
 - **출퇴근 카드:** [출근하기]·[퇴근하기] 버튼과 오늘 기록이 있습니다.
 @staff - **오늘 보고와 콜 목표:** 출퇴근 카드에 오늘 일간 보고 제출 여부와 콜 목표가 함께 보입니다.
-- **숫자 4칸:** 이번 달 매출, 전체 주문, 진행중 주문, 마감 임박·초과 건수입니다.
+- **숫자 4칸:** 이번 달 매출, 전체 주문, 진행중 주문, 마감 임박·초과 건수입니다. 마이너스(환불·조정) 주문이 있으면 이번 달 매출은 순매출로 보이고, 아래에 매출과 마이너스 금액이 따로 나옵니다.
 - **마감 임박 주문:** 마감이 3일 이내이거나 이미 지난 주문입니다. 완료 처리한 주문은 빠집니다.
 - **최근 주문:** 최근에 등록한 주문 5건입니다.
 @mgr - **직원별 매출 현황:** 직원 카드를 누르면 주간·월간 매출, 주문 건수, 마감 임박 주문이 펼쳐집니다. 임박 주문 옆 [알림 보내기]를 누르면 그 직원에게 확인 요청 팝업이 갑니다.
@@ -6706,7 +6870,7 @@ const GD_SECTIONS=[
 1. 콜 수, 상담 수, 가망 고객 수가 콜 DB 기록으로 미리 채워져 있는지 확인합니다. 실제와 다르면 직접 고칩니다.
 2. 히스토리에 적지 않은 업무는 "오늘 한 일"에 씁니다. 히스토리가 하나도 없으면 "오늘 한 일"을 꼭 써야 합니다.
 3. "내일 계획"과 "특이사항 · 요청"을 씁니다.
-4. [보고서 만들기]를 누르면 숫자, 통화 결과, 히스토리가 한 장으로 정리된 일간 업무 보고서가 열립니다. 콜 수와 통화 결과는 콜 DB에서 자동으로 들어가므로 따로 적지 않습니다.
+4. [보고서 만들기]를 누르면 숫자, 통화 결과, 히스토리가 한 장으로 정리된 일간 업무 보고서가 열립니다. 통화 결과는 콜 DB 기록 그대로 들어가고, 콜 수 · 상담 수 · 가망 고객 수는 1번에서 확인한 값으로 들어갑니다. 주간 보고의 합계는 제출한 일간 보고의 숫자로 계산되므로, 일간 보고를 빠뜨린 날은 주간 합계에도 빠집니다.
 5. 내용을 확인하고 그 창에서 [제출]을 누릅니다. [이미지로 복사]를 누르면 보고서가 그림으로 복사되어 카카오톡 등에 바로 붙여넣을 수 있습니다. 이미지 복사를 지원하지 않는 브라우저에서는 그림 파일로 저장됩니다.
 
 @staff
@@ -6867,6 +7031,7 @@ const GD_SECTIONS=[
 @mgr - **담당자:** 그 거래처의 담당자로 자동 지정되고, 내 범위 직원으로 바꿀 수 있습니다. 직원의 거래처로 주문을 넣으면 그 직원의 실적과 정산으로 잡힙니다.
 @nohq - **원가:** 입력하지 않습니다. 상품에 연결된 공급사 기준으로 자동 계산되며, 원가와 마진은 화면에 표시되지 않습니다.
 @hq - **원가(매입):** [＋ 공급사 주문 추가]로 매입을 넣으면 원가 합계와 마진이 함께 보입니다. 팀관리자 · 매니저 · 팀원이 넣은 주문은 상품에 연결된 공급사 기준으로 원가가 자동 계산됩니다.
+@hq - **매입 수량:** 상품을 고르면 연결된 공급사 매입이 자동으로 들어가고, 판매 수량을 바꾸면 그 매입 수량도 따라 바뀝니다. 매입 수량을 직접 고친 줄은 그대로 두고, 판매와 수량이 다르면 아래에 경고와 [판매 수량에 맞추기]가 나옵니다. 그대로 저장하면 한 번 더 확인합니다.
 
 ### 주문 목록
 새로 등록한 주문이 맨 위에 나옵니다. 위쪽 필터로 기준(주문일·시작일·마감일)과 기간, 거래처를 고릅니다.
@@ -6891,11 +7056,15 @@ const GD_SECTIONS=[
 | 완료 처리 | 완료로 바꿈. 마감 알림에서 빠짐. 다시 누르면 진행중으로 돌아감 |
 | 삭제 | 주문을 지움. 복구할 수 없음 |
 
+@staff 입금 완료된 주문은 [주문 수정]과 [삭제]가 잠겨 있습니다. 고칠 내용이 있으면 최고관리자에게 요청합니다.
+@admin 입금 완료된 주문은 최고관리자만 수정·삭제·담당자 변경을 할 수 있습니다. 수정 화면 위에 입금 완료 안내가 나옵니다.
+
 ### 연장 처리
 연장 처리를 누르면 이전 주문 내용이 그대로 복사되고, 기간은 기존 마감일 다음 날부터 같은 일수로 잡힙니다. 기간·수량·단가만 고쳐 [연장 등록]을 누르면 새 주문으로 등록됩니다. "기존 주문을 완료 처리"가 체크돼 있으면 이전 주문은 완료로 바뀌어 알림에서 빠집니다.
 
 ### 여러 건 한꺼번에 처리하기
-목록 왼쪽 체크박스로 여러 건을 고르면 위에 일괄 처리 줄이 나타납니다. 완료 처리, 진행중으로, 입금 완료, 입금 해제, 삭제를 한 번에 할 수 있습니다.
+목록 왼쪽 체크박스로 여러 건을 고르면 위에 일괄 처리 줄이 나타납니다. 완료 처리, 진행중으로, 삭제를 한 번에 할 수 있습니다.
+@admin 입금 완료, 입금 해제도 여기서 한 번에 합니다.
 @mgr 담당자 변경도 여기서 한 번에 합니다.
 `},
 
@@ -7001,17 +7170,19 @@ const GD_SECTIONS=[
 
 ### 현금으로 받은 주문
 거래처에서 매출액을 현금으로 직접 받은 주문은 회사에 따로 입금하지 않습니다. 대신 원가와 회사 몫을 담당 직원의 정산금에서 차감합니다.
+현금 수령 등록과 해제는 최고관리자만 할 수 있습니다.
+@staff 현금으로 받은 주문이 있으면 최고관리자에게 금액과 함께 알려 등록을 요청합니다. 정산 상세 내역의 구분 칸에서 💵 현금 / 계좌 여부를 볼 수 있습니다.
 
-1. 매출 ERP의 직원별 정산 관리에서 직원 이름을 누릅니다.
-2. 아래 정산 상세 내역에서 해당 주문의 구분 칸 [계좌]를 누릅니다.
-3. 받은 현금과 메모를 넣고 저장합니다. 정산에서 차감될 금액이 미리 계산되어 보입니다.
-4. 되돌릴 때는 [현금] 버튼을 눌러 [현금 수령 해제]를 누릅니다.
+@admin
+@admin 1. 주문 목록에서 주문을 눌러 상세 창을 열고 [💵 현금 수령 등록]을 누릅니다. 매출 ERP 정산 상세 내역의 구분 칸 [계좌]를 눌러도 됩니다.
+@admin 2. 받은 현금과 메모를 넣고 저장합니다. 정산에서 차감될 금액이 미리 계산되어 보입니다.
+@admin 3. 되돌릴 때는 같은 곳에서 [현금 수령 해제]를 누릅니다.
 
 실지급액은 계좌 건 정산금에서 현금 건 차감액을 뺀 금액입니다.
 
 ### 화면 읽는 법
 | 영역 | 보이는 내용 |
-| 조회 조건 | 집계 기준(주문일·시작일·마감일), 월별 조회 또는 기간 지정, 주문 상태 |
+| 조회 조건 | 집계 기준(주문일·시작일·마감일), 월별 조회 또는 기간 지정, 주문 상태(대기·진행중·기간초과·완료 — 주문 목록 탭과 같은 기준) |
 | 숫자 요약 | 기간 총 매출, 주문 건수, 건당 평균, 거래 거래처 수 |
 | 월별 매출 추이 · 거래처별 매출 순위 | 거래처를 누르면 맨 아래에 그 거래처의 주문 내역이 열림 |
 | 월별 적립 정산금 | 최근 6개월의 달별 실지급 정산금 |
@@ -7023,7 +7194,9 @@ const GD_SECTIONS=[
 @hq 원가와 마진 열은 본부관리자 이상에게만 보입니다.
 
 ### 입금 체크
-거래처 입금을 확인한 주문은 정산 상세 내역 오른쪽 끝 "입금" 체크박스를 누릅니다. 확인 창에서 한 번 더 확인하면 입금 완료로 표시됩니다. 여러 건은 주문 목록에서 체크한 뒤 [입금 완료]로 한 번에 처리합니다.
+@admin 거래처 입금을 확인한 주문은 정산 상세 내역 오른쪽 끝 "입금" 체크박스를 누릅니다. 확인 창에서 한 번 더 확인하면 입금 완료로 표시됩니다. 여러 건은 주문 목록에서 체크한 뒤 [입금 완료]로 한 번에 처리합니다.
+@admin 입금 체크는 최고관리자만 할 수 있습니다. 다른 권한에는 체크박스가 잠긴 채로 보입니다.
+@staff 정산 상세 내역 오른쪽 끝 "입금" 칸에서 입금 여부를 볼 수 있습니다. 입금 체크는 최고관리자만 할 수 있어 이 칸은 잠겨 있습니다. 입금됐는데 체크가 안 돼 있으면 최고관리자에게 요청합니다.
 
 ### 엑셀 다운로드
 1. 매출 ERP 오른쪽 위 [엑셀 다운로드]를 누릅니다.
@@ -7058,7 +7231,7 @@ const GD_SECTIONS=[
 - **팀 인센티브 기본값:** 팀관리자나 매니저 계정을 만들면 팀 순수익 5%가 기본으로 들어갑니다. 비율은 최고관리자가 [수당]에서 사람마다 바꿉니다.
 - **정산율:** 최고관리자가 아닌 관리자가 만든 계정은 정산율 0%로 시작합니다. 최고관리자가 정산율을 넣기 전에는 정산금이 0원으로 계산됩니다.
 - **연락처와 kakao:** 견적서의 담당자 칸에 그대로 표시됩니다.
-- **비밀번호 변경:** [정보수정]에서 새 비밀번호를 넣습니다. 비워 두면 기존 비밀번호가 유지됩니다.
+- **비밀번호 변경:** [정보수정]에서 새 비밀번호를 넣습니다. 비워 두면 기존 비밀번호가 유지됩니다. 비밀번호는 암호화되어 저장되므로 관리자도 지금 비밀번호를 볼 수 없습니다. 잊으면 새로 지정해 줍니다.
 - **삭제 제한:** 주문 이력이 있는 계정은 삭제되지 않습니다.
 @midmgr - **소속이 없으면:** 내 소속 본부나 팀이 지정되지 않았으면 계정을 만들 수 없습니다. 최고관리자에게 소속 지정을 요청합니다.
 
@@ -7094,6 +7267,9 @@ const GD_SECTIONS=[
 | 거래처 담당자 변경, 주문 담당자 변경 | 매니저 이상 |
 | 상품 추가, 기본 판매가 변경 | 최고관리자 |
 | 정산율 변경 | 최고관리자 |
+| 입금 완료 표시 (입금 체크) | 최고관리자 |
+| 현금 수령 등록 · 해제 | 최고관리자 |
+| 입금 완료된 주문의 수정 · 삭제 | 최고관리자 |
 | 견적서의 회사 정보, 입금 계좌, 하단 문구 변경 | 최고관리자 |
 | 사무실 IP 등록 (사무실인데 출근이 안 찍힐 때) | 최고관리자 |
 `},
@@ -7665,12 +7841,13 @@ async function saveUser(uid){
       const patch={...data};
       if(pw) patch.pw=pw;
       await dbUpd('users',uid,patch);
+      delete patch.pw;   // 비밀번호는 화면 데이터에 두지 않음
       Object.assign(target,patch);
       toast('계정 정보를 수정했습니다'+(ovDef?` · 팀 인센티브 기본값(팀 순수익 ${OV_DEFAULT.rate}%) 적용`:''), ovDef?4000:undefined);
     }else{
       if(!id2||!pw){ toast('아이디와 비밀번호를 입력하세요'); return; }
       if(users.some(u=>u.username===id2)){ toast('이미 사용 중인 아이디입니다'); return; }
-      const row=await dbIns('users',{username:id2, pw, rate:0, ...data});
+      const row=await dbInsUser({username:id2, pw, rate:0, ...data});
       users.push(row);
       toast('계정을 생성했습니다'+(ovDef?` · 팀 인센티브 기본값(팀 순수익 ${OV_DEFAULT.rate}%) 적용`:''), ovDef?4000:undefined);
     }
