@@ -681,6 +681,21 @@ tr.selected{background:var(--primary-soft)!important}
 .cash-tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:6px;color:var(--amber);background:var(--amber-soft);white-space:nowrap}
 .cash-tag.acct{color:var(--muted);background:var(--paper)}
 .stat-sub{font-size:11.5px;color:var(--muted);margin-top:4px;font-weight:500}
+/* ---- 18일 P0-2: 정식 로그인 · 계정 관리 ---- */
+#pwBox .sub{line-height:1.7}
+.pw-back{display:block;margin:12px auto 0;color:var(--muted);font-size:12px;text-decoration:underline;background:none;border:0;cursor:pointer}
+.pw-note{font-size:12px;color:var(--muted);line-height:1.6;padding:8px 10px;background:var(--paper-2,#F5F6F8);border-radius:8px;white-space:normal;word-break:keep-all}
+.acct-badge{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#EEF2FF;color:#3B4BA8;border:0;vertical-align:middle;white-space:nowrap}
+.acct-badge.warn{background:#FFF4E5;color:#B45309}
+button.acct-badge{cursor:pointer;text-decoration:underline}
+.temp-pw-box{border:1px solid var(--line);border-radius:10px;padding:6px 14px;margin-bottom:12px}
+.tp-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.tp-row:last-child{border-bottom:0}
+.tp-row span{color:var(--muted);font-size:13px}
+.tp-pw{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:20px;letter-spacing:1px;color:var(--stamp)}
+.tp-note{font-size:12px;color:var(--muted);line-height:1.7;white-space:normal;word-break:keep-all}
+.side-user button+button{margin-left:10px}
+.env-ribbon{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:1000;background:#B45309;color:#fff;font-size:12px;font-weight:700;padding:5px 14px;border-radius:999px;pointer-events:none;opacity:.92}
 
 /* ============================================================
    휴대폰 화면 (폭 900px 이하) — PC 화면에는 영향 없음
@@ -874,7 +889,7 @@ tr.selected{background:var(--primary-soft)!important}
 
 <!-- ===================== 로그인 ===================== -->
 <div id="loginView">
-  <div class="login-box">
+  <div class="login-box" id="loginBox">
     <div class="login-logo"><div class="stamp-mark">루</div><h1>루폰스 정산관리</h1></div>
     <div class="sub">사내 전용 · 계정으로 로그인하세요</div>
     <label>아이디</label>
@@ -883,6 +898,17 @@ tr.selected{background:var(--primary-soft)!important}
     <input id="loginPw" type="password" placeholder="비밀번호 입력" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
     <div class="login-err" id="loginErr">아이디 또는 비밀번호가 올바르지 않습니다.</div>
     <button class="btn btn-primary btn-block" onclick="doLogin()">로그인</button>
+  </div>
+  <div class="login-box" id="pwBox" style="display:none">
+    <div class="login-logo"><div class="stamp-mark">루</div><h1>새 비밀번호 정하기</h1></div>
+    <div class="sub"><b id="pwWho"></b> 님, 임시 비밀번호로 로그인했습니다.<br>계속하려면 본인만 아는 새 비밀번호로 바꿔 주세요.</div>
+    <label>새 비밀번호</label>
+    <input id="pwNew" type="password" placeholder="8자 이상, 영문과 숫자를 함께" autocomplete="new-password">
+    <label>새 비밀번호 확인</label>
+    <input id="pwNew2" type="password" placeholder="한 번 더 입력" autocomplete="new-password" onkeydown="if(event.key==='Enter')pwForceSave()">
+    <div class="login-err" id="pwErr"></div>
+    <button class="btn btn-primary btn-block" onclick="pwForceSave()">변경하고 시작하기</button>
+    <button class="pw-back" onclick="pwForceCancel()">다른 계정으로 로그인</button>
   </div>
 </div>
 
@@ -915,7 +941,7 @@ tr.selected{background:var(--primary-soft)!important}
     </nav>
     <div class="side-user">
       <b id="sideUserName"></b><span id="sideUserRole"></span>
-      <button onclick="logout()">로그아웃</button>
+      <button onclick="pwChangeForm()">비밀번호 변경</button> <button onclick="logout()">로그아웃</button>
     </div>
   </aside>
 
@@ -956,9 +982,15 @@ function dstr(offset){ const d=new Date(today); d.setDate(d.getDate()+offset); r
 /* ============================================================
    Supabase 연동 (데이터 영구 저장 · 팀 공유)
 ============================================================ */
-const SB_URL='https://szmenayblndgwjitqtww.supabase.co';
-const SB_KEY='sb_publishable_BLlvvY7I-MKv2pAwYSSFdA_OYKO1Khg';
-const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY) : null;
+/* 접속 서버: 주소에 'staging'이 들어가거나 ?env=staging 이면 시험(스테이징) 서버. 공개용(publishable) 키만 씀 */
+const SB_ENV = (/staging/i.test(location.hostname) || /[?&]env=staging\b/.test(location.search)) ? 'staging' : 'prod';
+const SB_CONF = {
+  prod:    {url:'https://szmenayblndgwjitqtww.supabase.co', key:'sb_publishable_BLlvvY7I-MKv2pAwYSSFdA_OYKO1Khg'},
+  staging: {url:'https://jomlojsktvqsbxyhhgai.supabase.co', key:'sb_publishable_EEFRm6KTwiOzdPBQOtR26Q_Xx-s0hzs'},
+}[SB_ENV];
+const SB_URL=SB_CONF.url, SB_KEY=SB_CONF.key;
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY,
+  {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:false, storageKey:'lufons-auth-'+SB_ENV}}) : null;
 
 let users=[], clients=[], suppliers=[], supCategories=[], supProducts=[], categories=[], products=[], orders=[], notifications=[], quoteForms=[], samples=[], clientProducts=[];
 let divisions=[], teams=[];   // 조직: 본부 · 팀
@@ -967,6 +999,7 @@ let orgReady=false;           // 조직 테이블(SQL) 적용 여부
 /* DB에 새 테이블·열이 아직 없을 때(SQL 미실행) 안내 */
 const SCHEMA_ERR=/schema cache|Could not find|does not exist|PGRST20[45]|42P01|42703/i;
 function dbErrMsg(error){
+  const sm=srvErrMsg(error); if(sm) return sm;   // 서버 잠금 · 권한 안내
   const m=(error&&error.message)||'서버 오류';
   return SCHEMA_ERR.test(m+' '+((error&&error.code)||'')) ? 'DB 업데이트가 필요합니다 — Supabase에서 최신 SQL을 먼저 실행해주세요' : m;
 }
@@ -985,7 +1018,7 @@ async function dbDel(t,id){
 }
 async function loadAll(){
   const tables=['users','clients','suppliers','supCategories','supProducts','categories','products','orders','notifications','quoteForms','samples','clientProducts'];
-  const res=await Promise.all(tables.map(t=>t==='users'?fetchUsers():sb.from(t).select('*').order('id')));
+  const res=await Promise.all(tables.map(t=>t==='users'?fetchUsers():fetchAllRows(t)));
   for(let i=0;i<res.length;i++){
     if(res[i].error){ console.error(tables[i],res[i].error); toast('데이터를 불러오지 못했습니다: '+tables[i]); return false; }
   }
@@ -1006,6 +1039,7 @@ async function loadAll(){
   }catch(e){ console.warn('org load', e); }
   // 내 계정의 권한·소속을 서버 값으로 최신화
   if(currentUser){ const me=users.find(u=>u.id===currentUser.id); if(me){ currentUser=me; saveSession(me); applyRoleUI(); } }
+  if(!await ocLoad()) return false;   // 원가: 본부관리자 이상만
   return true;
 }
 async function refreshData(){
@@ -1028,7 +1062,7 @@ const wonS = n => n.toLocaleString('ko-KR');
 const clientOf = id => clients.find(c=>c.id===id);
 const userOf = id => users.find(u=>u.id===id);
 const orderTotal = o => o.items.reduce((s,i)=>s+i.price*i.qty,0);
-const orderCost  = o => (o.buyItems||[]).reduce((s,i)=>s+(i.cost||0)*i.qty,0);
+const orderCost  = o => Array.isArray(o.buyItems) ? o.buyItems.reduce((s,i)=>s+(i.cost||0)*i.qty,0) : (Number(o.costTotal)||0);   // 원가 비공개 계정은 서버 합계
 const orderMargin= o => orderTotal(o)-orderCost(o);
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
@@ -1136,17 +1170,27 @@ async function doLogin(){
   const id=document.getElementById('loginId').value.trim();
   const pw=document.getElementById('loginPw').value;
   const err=document.getElementById('loginErr');
+  const say=m=>{ err.textContent=m; err.style.display='block'; };
   err.style.display='none';
-  if(!sb){ err.textContent='서버 연결 모듈을 불러오지 못했습니다. 인터넷 연결을 확인하세요.'; err.style.display='block'; return; }
-  const btn=document.querySelector('#loginView .btn-block');
+  if(!sb){ say('서버 연결 모듈을 불러오지 못했습니다. 인터넷 연결을 확인하세요.'); return; }
+  if(!id||!pw){ say('아이디와 비밀번호를 입력하세요.'); return; }
+  const btn=document.querySelector('#loginView #loginBox .btn-block');
   btn.disabled=true; btn.textContent='로그인 중...';
   try{
-    const {data:u,error}=await appLogin(id,pw);
-    if(error){ err.textContent='서버 연결에 실패했습니다. 잠시 후 다시 시도하세요.'; err.style.display='block'; return; }
-    if(!u){ err.textContent='아이디 또는 비밀번호가 올바르지 않습니다.'; err.style.display='block'; return; }
-    currentUser=u;
-    if(!await loadAll()){ currentUser=null; err.textContent='데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.'; err.style.display='block'; return; }
-    saveSession(u);
+    const {error}=await sb.auth.signInWithPassword({email:loginEmail(id), password:pw});
+    if(error){
+      const bad = error.status===400 || /invalid|credentials/i.test(error.message||'');
+      say(bad ? '아이디 또는 비밀번호가 올바르지 않습니다.' : /rate|too many/i.test(error.message||'') ? '로그인 시도가 너무 많습니다. 잠시 후 다시 시도하세요.' : '서버 연결에 실패했습니다. 잠시 후 다시 시도하세요.');
+      return;
+    }
+    const me=await authMe();
+    if(me.error){ await authSignOut(); say('서버 연결에 실패했습니다. 잠시 후 다시 시도하세요.'); return; }
+    if(!me.data){ await authSignOut(); say('이 로그인에 연결된 직원 계정이 없습니다. 관리자에게 문의하세요.'); return; }
+    currentUser=me.data;
+    document.getElementById('loginPw').value='';
+    if(currentUser.mustChangePw){ pwForceView(); return; }   // 임시 비밀번호 → 새 비밀번호부터
+    if(!await loadAll()){ currentUser=null; await authSignOut(); say('데이터를 불러오지 못했습니다. 잠시 후 다시 시도하세요.'); return; }
+    saveSession(currentUser);
   } finally { btn.disabled=false; btn.textContent='로그인'; }
   enterApp();
   showFeedbackPopup();
@@ -1269,30 +1313,38 @@ async function loadAllRetry(maxTries){
   }
 }
 async function restoreSession(){
+  if(!sb) return;
+  let session=null;
+  try{ const r=await sb.auth.getSession(); session=r&&r.data?r.data.session:null; }catch(e){ console.warn('getSession',e); }
+  if(!session){
+    if(readSession()){ clearSession(); toast('보안을 위해 로그인 방식이 바뀌었습니다. 다시 로그인해 주세요', 4500); }
+    return;   // 로그인 화면 그대로
+  }
   const sess=readSession();
-  if(!sess||!sb) return;
-  // 1) 저장된 스냅샷으로 즉시 화면 진입 (서버 응답 기다리지 않음)
-  if(sess.user){ currentUser=sess.user; enterApp(); }
-  // 2) 서버에서 계정 확인 — 네트워크 오류는 세션을 지우지 않음
+  // 1) 저장된 스냅샷으로 즉시 화면 진입 (첫 로그인 비밀번호 변경 전 계정은 제외)
+  if(sess && sess.user && !sess.user.mustChangePw){ currentUser=sess.user; enterApp(); }
+  // 2) 서버에서 내 계정 확인 — 네트워크 오류는 로그인을 지우지 않음
   let u=null, confirmed=false;
   for(let i=0;i<5 && !confirmed;i++){
     try{
-      const {data,error}=await fetchUserById(sess.id);
+      const {data,error}=await authMe();
       if(!error){ confirmed=true; u=data; }
+      else if(authExpired(error)){ if(currentUser) authKick('로그인이 만료되었습니다. 다시 로그인해 주세요'); else { await authSignOut(); clearSession(); } return; }
       else { connBanner(true,'서버 연결 중... 잠시만 기다려주세요'); await sleep(2000*(i+1)); }
     }catch(e){ await sleep(2000*(i+1)); }
   }
   if(confirmed && !u){ // 계정이 실제로 삭제된 경우에만 로그아웃
-    clearSession(); currentUser=null; connBanner(false);
-    document.getElementById('appView').style.display='none';
-    document.getElementById('loginView').style.display='flex';
-    toast('계정을 찾을 수 없어 로그아웃되었습니다'); return;
+    connBanner(false);
+    if(currentUser) authKick('계정을 찾을 수 없어 로그아웃되었습니다');
+    else { await authSignOut(); clearSession(); toast('계정을 찾을 수 없어 로그아웃되었습니다'); }
+    return;
   }
-  if(u){ currentUser=u; saveSession(u); applyRoleUI(); }
+  if(u){ currentUser=u; saveSession(u); if(document.getElementById('appView').style.display==='block') applyRoleUI(); }
+  if(u && u.mustChangePw){ connBanner(false); pwForceView(); return; }
   if(!currentUser){ connBanner(true,'서버에 연결할 수 없습니다. 연결되면 자동으로 이어집니다'); await sleep(5000); return restoreSession(); }
   // 3) 데이터 로딩 (성공할 때까지 재시도)
   const ok=await loadAllRetry(0);
-  if(!sess.user) enterApp(); else go(currentPage||'dashboard', null, true);
+  if(!(sess && sess.user && !sess.user.mustChangePw)) enterApp(); else go(currentPage||'dashboard', null, true);
   renderBell();
   showFeedbackPopup();
   startDeadlineReminder();
@@ -1343,8 +1395,9 @@ async function readPings(){
   closeModal();
   await sb.from('notifications').update({read:true}).eq('toUserId',currentUser.id);
 }
-function logout(){
-  if(!confirm('로그아웃 할까요?')) return;
+function logout(skipConfirm){
+  if(!skipConfirm && !confirm('로그아웃 할까요?')) return;
+  authSignOut(); try{ closeModal(); showLoginBox('login'); }catch(e){}
   if(reminderTimer){ clearInterval(reminderTimer); reminderTimer=null; }
   connBanner(false);
   currentUser=null; clearSession();
@@ -1465,7 +1518,7 @@ function renderStaffSection(){
     const daily=mine.filter(o=>o.date===todayStr).reduce((s,o)=>s+orderTotal(o),0);
     const weekly=mine.filter(o=>o.date>=weekAgo).reduce((s,o)=>s+orderTotal(o),0);
     const monthly=mine.filter(o=>o.date.startsWith(thisMonth)).reduce((s,o)=>s+orderTotal(o),0);
-    const urgent=mine.filter(o=>o.status==='진행중'&&ddays(o.dueDate)<=3).sort((a,b)=>ddays(a.dueDate)-ddays(b.dueDate));
+    const urgent=mine.filter(o=>orderState(o)!=='완료'&&ddays(o.dueDate)<=3).sort((a,b)=>ddays(a.dueDate)-ddays(b.dueDate));
     return {u, mine, daily, weekly, monthly, urgent};
   }).sort((a,b)=>b.daily-a.daily);
 
@@ -1488,7 +1541,7 @@ function renderStaffSection(){
           <div class="staff-stats">
             <div class="staff-stat"><div class="k">주간 매출 (최근 7일)</div><div class="v">${wonS(weekly)}<small> 원</small></div></div>
             <div class="staff-stat"><div class="k">월간 매출 (이번 달)</div><div class="v">${wonS(monthly)}<small> 원</small></div></div>
-            <div class="staff-stat"><div class="k">주문 건수</div><div class="v">${mine.length}<small> 건</small> <small>(진행중 ${mine.filter(o=>o.status==='진행중').length})</small></div></div>
+            <div class="staff-stat"><div class="k">주문 건수</div><div class="v">${mine.length}<small> 건</small> <small>(진행중 ${mine.filter(o=>orderState(o)==='진행중').length}${(n=>n?` · 기간초과 ${n}`:'')(mine.filter(o=>orderState(o)==='기간초과').length)})</small></div></div>
             <div class="staff-stat ${urgent.length?'hot':''}"><div class="k">마감 임박 · 초과</div><div class="v">${urgent.length}<small> 건</small></div></div>
           </div>
           ${urgent.length?`<div style="padding:0 18px 16px;background:#FBFBF9;overflow-x:auto">
@@ -2000,7 +2053,9 @@ function renderOrderNew(orderId, mode){
       </div>
       <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:20px">
         ${isRenew?`<label style="display:flex;align-items:center;gap:6px;font-size:13px;margin-right:auto;cursor:pointer">
-          <input type="checkbox" id="o_closeOld" checked style="width:16px;height:16px"> 기존 주문을 <b>완료 처리</b> (알림에서 제외)
+          ${paidLocked(src)
+            ?`<input type="checkbox" id="o_closeOld" disabled style="width:16px;height:16px"> 기존 주문은 입금 완료 상태라 <b>완료 처리는 최고관리자만</b> 할 수 있습니다`
+            :`<input type="checkbox" id="o_closeOld" checked style="width:16px;height:16px"> 기존 주문을 <b>완료 처리</b> (알림에서 제외)`}
         </label>`:''}
         <button class="btn btn-ghost" onclick="go('orders')">취소</button>
         <button class="btn btn-primary" style="padding:11px 28px" onclick="saveOrder()">${isRenew?'연장 등록':eo?'수정 저장':'주문 저장'}</button>
@@ -2283,26 +2338,27 @@ async function saveOrder(){
   const srcOrder=orders.find(o=>o.id===(editOrderId||renewFromId))||null;
   const buyItems = canSeeCost()
     ? draftBuy.filter(l=>(l.spId||l.cost>0)&&l.qty>0).map(l=>({spId:l.spId==='direct'?null:l.spId,spName:l.spName||'직접 매입',memo:l.memo,cost:l.cost||0,qty:l.qty}))
-    : deriveBuyItems(items, srcOrder);
+    : [];   // 원가 비공개 계정: 서버가 매입 줄을 만듦
   const userId = isMgr() ? (parseInt(document.getElementById('o_owner').value)||currentUser.id) : currentUser.id;
   if(!inScope(userId)){ toast('담당자는 내 조회 범위의 직원만 지정할 수 있습니다'); return; }
   const formId=parseInt(document.getElementById('o_form').value)||null;
   const orderDate=document.getElementById('o_date').value||dstr(0);
   const payload={clientId, userId, startDate, dueDate, formId, date:orderDate,
-    items:items.map(l=>({productId:l.productId,name:l.name,memo:l.memo,price:l.price,qty:l.qty})),
-    buyItems};
+    items:items.map(l=>({productId:l.productId,name:l.name,memo:l.memo,price:l.price,qty:l.qty}))};
   try{
     if(editOrderId){
       await dbUpd('orders',editOrderId,payload);
       Object.assign(orders.find(o=>o.id===editOrderId),payload);
+      await ocAfterSave(orders.find(o=>o.id===editOrderId), buyItems);
       toast('주문을 수정했습니다');
     }else{
       const extra = renewFromId ? {renewedFrom:renewFromId} : {};
       const row=await dbIns('orders',{...payload, status:'진행중', ...extra});
       orders.push(row);
+      await ocAfterSave(row, buyItems);
       if(renewFromId && document.getElementById('o_closeOld')?.checked){
         const old=orders.find(o=>o.id===renewFromId);
-        if(old && old.status!=='완료'){ await dbUpd('orders',old.id,{status:'완료'}); old.status='완료'; }
+        if(old && old.status!=='완료' && !paidLocked(old)){ await dbUpd('orders',old.id,{status:'완료'}); old.status='완료'; }
       }
       toast(renewFromId?'주문을 연장 등록했습니다':'주문을 저장했습니다');
     }
@@ -2389,6 +2445,7 @@ async function bulkRun(fn, doneMsg){
   toast(`${ok}건 ${doneMsg}`);
 }
 function bulkStatus(st){
+  if(!amAdmin()){ const n=selList().filter(o=>o.paid).length; if(n){ toast(`선택한 주문 중 입금 완료 ${n}건이 있습니다. 입금 완료 주문의 상태는 최고관리자만 바꿀 수 있습니다`, 5000); return; } }
   bulkConfirm(st==='완료'?'일괄 완료 처리':'일괄 진행중 변경', `선택한 ${selectedIds.size}건을 <b>${st}</b> 상태로 변경할까요?`, 'blue',
     `async()=>bulkRun(async o=>{ await dbUpd('orders',o.id,{status:'${st}'}); o.status='${st}'; }, '${st} 처리했습니다')`);
 }
@@ -2464,7 +2521,7 @@ function renderOrderTable(){
             ${paidLocked(o)?`<button class="act-lock" disabled title="${PAID_LOCK_MSG}">🔒 입금 완료 · 수정 불가</button>`:`<button class="blue" onclick="closeActMenus();go('orderEdit',${o.id})">주문 수정</button>`}
             <button class="blue" onclick="closeActMenus();go('quote',${o.id})">견적서</button>
             <button class="blue" onclick="closeActMenus();go('orderRenew',${o.id})">🔁 연장 처리</button>
-            <button onclick="closeActMenus();toggleStatus(${o.id})">${o.status==='완료'?'진행중으로 변경':'완료 처리'}</button>
+            ${paidLocked(o)?'':`<button onclick="closeActMenus();toggleStatus(${o.id})">${o.status==='완료'?'진행중으로 변경':'완료 처리'}</button>`}
             ${paidLocked(o)?'':`<button class="red" onclick="closeActMenus();delOrder(${o.id})">삭제</button>`}
           </div>
         </div>
@@ -2543,6 +2600,7 @@ function orderDetail(id){
 
 async function toggleStatus(id){
   const o=orders.find(o=>o.id===id);
+  if(paidLocked(o)){ toast(PAID_STATUS_MSG); return; }
   const next=o.status==='완료'?'진행중':'완료';
   try{ await dbUpd('orders',id,{status:next}); }catch(e){ return; }
   o.status=next;
@@ -3102,7 +3160,7 @@ function drawErp(){
     <div class="stat"><div class="k">기간 총 매출${negList.length?' (순매출)':''}</div><div class="v">${wonS(total)}<small> 원</small></div>${negList.length?`<div class="stat-sub">매출 ${wonS(posTotal)} · 마이너스 <span style="color:var(--stamp)">${wonS(negTotal)}</span></div>`:''}</div>
     <div class="stat"><div class="k">주문 건수</div><div class="v">${list.length}<small> 건</small></div>${negList.length?`<div class="stat-sub">마이너스 주문 ${negList.length}건 포함</div>`:''}</div>
     <div class="stat"><div class="k">건당 평균</div><div class="v">${wonS(avg)}<small> 원</small></div>${negList.length?'<div class="stat-sub">마이너스 주문 제외</div>':''}</div>
-    <div class="stat"><div class="k">거래 거래처</div><div class="v">${clientIds.length}<small> 곳</small></div></div>`;
+    <div class="stat"><div class="k">거래처</div><div class="v">${clientIds.length}<small> 곳</small></div></div>`;
 
   /* 매출 추이 차트 (일별/월별 자동) */
   const byKey=chartKeys.map(k=> chartMode==='day'
@@ -6625,42 +6683,269 @@ function cashAfterSave(){
 const stripPw = u => { if(!u||typeof u!=='object') return u; const {pw, ...r}=u; return r; };
 const fnMissing = e => !!e && (e.code==='PGRST202' || /Could not find the function/i.test(e.message||''));
 const permDenied = e => !!e && (e.code==='42501' || /permission denied/i.test(e.message||''));
-let usersViaRpc=true;   // 비밀번호 보호 SQL 실행 후: 서버 함수 / 실행 전: 예전 방식
+/* 직원 목록: 서버 함수로만 (비밀번호 열은 서버가 빼고 줌, 로그인한 사람만) */
 async function fetchUsers(){
-  for(let k=0;k<2;k++){
-    if(usersViaRpc){
-      const r=await sb.rpc('app_user_list');
-      if(!r.error) return {data:(r.data||[]).map(stripPw).sort((a,b)=>a.id-b.id), error:null};
-      if(!fnMissing(r.error)) return r;
-      usersViaRpc=false;
-    }else{
-      const r=await sb.from('users').select('*').order('id');
-      if(!r.error) return {data:(r.data||[]).map(stripPw), error:null};
-      if(!permDenied(r.error)) return r;
-      usersViaRpc=true;
-    }
-  }
-  return {data:null, error:{message:'직원 목록을 불러오지 못했습니다'}};
+  const r=await sb.rpc('app_user_list');
+  if(r.error) return r;
+  return {data:(r.data||[]).map(stripPw).sort((a,b)=>a.id-b.id), error:null};
 }
 async function fetchUserById(id){
   const r=await fetchUsers();
   if(r.error) return r;
   return {data:(r.data||[]).find(u=>u.id===id)||null, error:null};
 }
-async function appLogin(id, pw){
-  const r=await sb.rpc('app_login',{p_username:id, p_pw:pw});
-  if(!r.error) return {data:r.data?stripPw(r.data):null, error:null};
-  if(!fnMissing(r.error)) return r;
-  const q=await sb.from('users').select('*').eq('username',id).eq('pw',pw).maybeSingle();   // SQL 실행 전
-  return q.error ? q : {data:q.data?stripPw(q.data):null, error:null};
+
+/* ---------- 4) 입금 완료 주문: 상태 변경도 잠금 ---------- */
+const PAID_STATUS_MSG='입금 완료된 주문은 최고관리자만 상태를 바꿀 수 있습니다';
+
+/* ---------- 5) 1,000건 넘는 표도 끝까지 불러오기 (Supabase는 한 번에 최대 1,000줄) ---------- */
+async function fetchAllRows(t, key){
+  const PAGE=1000; key=key||'id';
+  const first=await sb.from(t).select('*',{count:'exact'}).order(key).range(0,PAGE-1);
+  if(first.error) return first;
+  let all=first.data||[];
+  const total=first.count;
+  if(total==null) return {data:all, error:null};
+  while(all.length<total){
+    const r=await sb.from(t).select('*').order(key).range(all.length, all.length+PAGE-1);
+    if(r.error) return r;
+    if(!r.data||!r.data.length) break;
+    all=all.concat(r.data);
+  }
+  return {data:all, error:null};
 }
-/* 계정 생성: 비밀번호 열은 읽을 수 없으므로 id만 돌려받고 목록에서 다시 가져옴 */
-async function dbInsUser(row){
-  const {data,error}=await sb.from('users').insert(row).select('id').single();
-  if(error){ console.error('users',error); toast('저장 실패: '+dbErrMsg(error), 6000); throw error; }
-  const r=await fetchUsers();
-  return ((r.data||[]).find(u=>u.id===data.id)) || {...stripPw(row), id:data.id};
+/* ============================================================
+   정식 로그인 (Supabase Auth) · 첫 로그인 비밀번호 변경 · 계정 관리 서버 함수 · 원가 분리   — 18일 P0-2
+   · 화면에는 아이디만 씀. 내부 로그인 주소는 아이디@lufons.local
+   · 임시 비밀번호로 들어오면 새 비밀번호로 바꿔야 시작 (서버도 바꾸기 전에는 데이터를 주지 않음)
+   · 계정 만들기 · 임시 비밀번호 발급 · 삭제는 서버 함수(admin-users)가 처리
+   · 원가(매입 줄)는 본부관리자 이상만 order_costs에서 읽고 씀. 그 외에는 서버가 계산한 원가 합계(costTotal)만 받음
+============================================================ */
+const LOGIN_DOMAIN='lufons.local';
+const USERNAME_RE=/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/;
+const loginEmail=id=>String(id||'').trim().toLowerCase()+'@'+LOGIN_DOMAIN;
+const PW_RULE='8자 이상, 영문과 숫자를 함께';
+const pwRuleOk=p=>typeof p==='string' && p.length>=8 && /[A-Za-z]/.test(p) && /\d/.test(p);
+const authExpired=e=>!!e && (e.code==='PGRST301' || e.code==='PGRST303' || /JWT expired/i.test(e.message||''));
+let authLeaving=false;   // 내가 로그아웃하는 중이면 '자동 로그아웃' 안내를 띄우지 않음
+
+/* 서버가 보내는 잠금 코드 → 안내 문구 (힌트가 없는 코드용) */
+const SRV_MSG={
+  REPORT_LOCKED:'보고의 작성자 · 날짜는 바꿀 수 없습니다',
+  REPORT_COMMENT_LOCKED:'본인 보고의 피드백은 고칠 수 없습니다',
+  USER_FIELD_LOCKED:'아이디 · 비밀번호는 계정 관리에서만 바꿀 수 있습니다',
+  NO_ACCOUNT:'연결된 직원 계정이 없습니다',
+  MGR_ONLY:'매니저 이상만 할 수 있습니다',
+  ATT_NOT_ME:'본인 출퇴근만 기록할 수 있습니다',
+  PW_NOT_CHANGED:'임시 비밀번호와 다른 새 비밀번호로 바꿔 주세요',
+};
+function srvErrMsg(error){
+  if(!error) return '';
+  const m=String(error.message||'');
+  if(/^[A-Z_]+$/.test(m)) return error.hint || SRV_MSG[m] || '';
+  if(/row-level security|permission denied/i.test(m)) return '권한이 없습니다 (내 담당 범위가 아니거나 허용되지 않은 작업입니다)';
+  if(authExpired(error)) return '로그인이 만료되었습니다. 새로고침 후 다시 로그인해 주세요';
+  return '';
 }
+
+async function authMe(){
+  const r=await sb.rpc('app_me');
+  if(r.error) return r;
+  return {data:r.data?stripPw(r.data):null, error:null};
+}
+function authSignOut(){
+  if(!sb||!sb.auth) return Promise.resolve();
+  authLeaving=true;
+  return Promise.resolve().then(()=>sb.auth.signOut()).catch(()=>{}).then(()=>{ authLeaving=false; });
+}
+/* 로그인 화면: 'login' 아이디·비밀번호 / 'pw' 첫 로그인 비밀번호 변경 */
+function showLoginBox(which){
+  document.getElementById('appView').style.display='none';
+  document.getElementById('loginView').style.display='flex';
+  document.getElementById('loginBox').style.display = which==='pw' ? 'none' : '';
+  document.getElementById('pwBox').style.display = which==='pw' ? '' : 'none';
+}
+/* 서버가 로그인을 끝낸 경우 (다른 곳에서 임시 비밀번호 발급 · 만료): 확인 없이 로그아웃 */
+function authKick(msg){
+  if(!currentUser) return;
+  try{ logout(true); }catch(e){}
+  toast(msg||'로그인이 끝났습니다. 다시 로그인해 주세요', 5000);
+}
+if(sb && sb.auth && sb.auth.onAuthStateChange){
+  sb.auth.onAuthStateChange(ev=>{
+    if(ev==='SIGNED_OUT' && !authLeaving && currentUser) setTimeout(()=>authKick('로그인이 끝났습니다. 다시 로그인해 주세요'),0);
+  });
+}
+
+/* ---------- 첫 로그인: 새 비밀번호 정하기 ---------- */
+function pwForceView(){
+  showLoginBox('pw');
+  ['pwNew','pwNew2'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  document.getElementById('pwErr').style.display='none';
+  document.getElementById('pwWho').textContent = currentUser ? `${currentUser.name} (${currentUser.username})` : '';
+  setTimeout(()=>{ const el=document.getElementById('pwNew'); if(el) el.focus(); },50);
+}
+/* 비밀번호 바꾸기 + 서버에 '변경 완료' 알림. 문제가 있으면 안내 문구를 돌려줌 */
+async function pwApply(pw){
+  const {error}=await sb.auth.updateUser({password:pw});
+  if(error){
+    const c=error.code||'', m=error.message||'';
+    if(c==='same_password' || /different from the old/i.test(m)) return '지금 비밀번호와 다른 비밀번호로 정해 주세요';
+    if(c==='weak_password' || /weak|at least/i.test(m)) return '비밀번호가 너무 쉽습니다. '+PW_RULE+' 더 길게 정해 주세요';
+    if(c==='reauthentication_needed') return '보안 확인이 필요합니다. 로그아웃 후 다시 로그인해서 바꿔 주세요';
+    if(/session|jwt|expired/i.test(m)) return '로그인이 만료되었습니다. 다시 로그인해 주세요';
+    return '비밀번호를 바꾸지 못했습니다: '+m;
+  }
+  const r=await sb.rpc('app_pw_changed');
+  if(r.error) return srvErrMsg(r.error) || '비밀번호는 바뀌었지만 확인 저장에 실패했습니다. 다시 로그인해 주세요';
+  if(currentUser) currentUser.mustChangePw=false;
+  return '';
+}
+async function pwForceSave(){
+  const a=document.getElementById('pwNew').value, b=document.getElementById('pwNew2').value;
+  const err=document.getElementById('pwErr');
+  const say=m=>{ err.textContent=m; err.style.display='block'; };
+  err.style.display='none';
+  if(!pwRuleOk(a)) return say('비밀번호는 '+PW_RULE+' 정해 주세요');
+  if(a!==b) return say('새 비밀번호 두 칸이 서로 다릅니다');
+  const btn=document.querySelector('#pwBox .btn-block');
+  btn.disabled=true; btn.textContent='변경 중...';
+  try{
+    const m=await pwApply(a);
+    if(m) return say(m);
+    const me=await authMe(); if(me.data) currentUser=me.data;
+    if(!await loadAll()) return say('비밀번호는 바뀌었습니다. 데이터를 불러오지 못했으니 잠시 후 다시 로그인해 주세요.');
+    saveSession(currentUser);
+  } finally { btn.disabled=false; btn.textContent='변경하고 시작하기'; }
+  enterApp();
+  toast('비밀번호를 바꿨습니다. 다음부터 새 비밀번호로 로그인하세요', 3500);
+  showFeedbackPopup();
+  startDeadlineReminder();
+}
+function pwForceCancel(){
+  authSignOut(); currentUser=null; clearSession();
+  showLoginBox('login');
+  document.getElementById('loginPw').value='';
+}
+
+/* ---------- 내 비밀번호 바꾸기 (왼쪽 아래) ---------- */
+function pwChangeForm(){
+  if(!currentUser) return;
+  openModal(`
+  <div class="modal-h"><h3>비밀번호 변경</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div class="field"><label>지금 비밀번호</label><input id="pc_cur" type="password" autocomplete="current-password"></div>
+    <div class="field"><label>새 비밀번호 <span style="font-weight:400;color:var(--muted)">(${PW_RULE})</span></label><input id="pc_new" type="password" autocomplete="new-password"></div>
+    <div class="field"><label>새 비밀번호 확인</label><input id="pc_new2" type="password" autocomplete="new-password" onkeydown="if(event.key==='Enter')pwChangeSave()"></div>
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="closeModal()">취소</button><button class="btn btn-primary" id="pc_btn" onclick="pwChangeSave()">변경</button></div>`);
+  setTimeout(()=>{ const el=document.getElementById('pc_cur'); if(el) el.focus(); },50);
+}
+async function pwChangeSave(){
+  const cur=document.getElementById('pc_cur').value, a=document.getElementById('pc_new').value, b=document.getElementById('pc_new2').value;
+  if(!cur){ toast('지금 비밀번호를 입력하세요'); return; }
+  if(!pwRuleOk(a)){ toast('새 비밀번호는 '+PW_RULE+' 정해 주세요', 3500); return; }
+  if(a!==b){ toast('새 비밀번호 두 칸이 서로 다릅니다'); return; }
+  if(a===cur){ toast('지금 비밀번호와 다른 비밀번호로 정해 주세요'); return; }
+  const btn=document.getElementById('pc_btn'); btn.disabled=true;
+  try{
+    const chk=await sb.auth.signInWithPassword({email:loginEmail(currentUser.username), password:cur});   // 지금 비밀번호 확인
+    if(chk.error){ toast(chk.error.status===400||/invalid/i.test(chk.error.message||'')?'지금 비밀번호가 올바르지 않습니다':'서버에 연결하지 못했습니다', 4000); return; }
+    const m=await pwApply(a);
+    if(m){ toast(m, 5000); return; }
+  } finally { btn.disabled=false; }
+  closeModal(); toast('비밀번호를 바꿨습니다');
+}
+
+/* ---------- 계정 관리 서버 함수 ---------- */
+async function acctCall(body){
+  try{
+    const {data,error}=await sb.functions.invoke('admin-users',{body});
+    if(error){
+      let msg='';
+      try{ const j=await error.context.json(); msg=j&&j.message; }catch(_){}
+      toast(msg||('계정 처리에 실패했습니다: '+(error.message||'')), 6000);
+      return null;
+    }
+    if(data && data.error){ toast(data.message||data.error, 6000); return null; }
+    return data||{};
+  }catch(e){ console.error('admin-users',e); toast('서버에 연결하지 못했습니다. 잠시 후 다시 시도하세요', 5000); return null; }
+}
+async function acctReloadUsers(){ const r=await fetchUsers(); if(!r.error && r.data) users=r.data; }
+function acctPwCell(u, uid){
+  if(!uid) return '<div class="pw-note">만들면 <b>임시 비밀번호</b>가 한 번 표시됩니다. 첫 로그인 때 본인이 새 비밀번호로 바꿉니다.</div>';
+  if(uid===currentUser.id) return '<div class="pw-note">본인 비밀번호는 왼쪽 아래 [비밀번호 변경]에서 바꿉니다.</div>';
+  return `<button type="button" class="btn btn-ghost" style="width:100%" onclick="acctReset(${uid})">임시 비밀번호 발급</button>`;
+}
+function acctBadge(u){
+  if(!u) return '';
+  const can = canManageUser(u) && u.id!==currentUser.id;
+  if(!u.authId) return can ? ` <button class="acct-badge warn" onclick="acctReset(${u.id})" title="눌러서 임시 비밀번호를 발급하면 로그인할 수 있습니다">로그인 없음 · 발급</button>`
+                           : ' <span class="acct-badge warn">로그인 없음</span>';
+  if(u.mustChangePw) return ' <span class="acct-badge" title="임시 비밀번호로 아직 첫 로그인을 하지 않았습니다">비밀번호 변경 전</span>';
+  return '';
+}
+async function acctReset(uid){
+  const u=userOf(uid);
+  if(!u || uid===currentUser.id || !canManageUser(u)){ toast('이 계정을 관리할 권한이 없습니다'); return; }
+  if(!confirm(`${u.name}(${u.username}) 님에게 임시 비밀번호를 발급할까요?\n\n지금 쓰는 비밀번호는 바로 쓸 수 없게 되고, 로그인 중인 기기도 로그아웃됩니다.`)) return;
+  const res=await acctCall({action:'reset', userId:uid});
+  if(!res) return;
+  await acctReloadUsers();
+  closeModal();
+  if(currentPage==='users') renderUsers();
+  acctShowTemp(userOf(uid)||u, res.tempPassword, false);
+}
+function acctShowTemp(u, temp, created, ovDef){
+  openModal(`
+  <div class="modal-h"><h3>${created?'계정을 만들었습니다':'임시 비밀번호를 발급했습니다'}</h3><button class="modal-x" onclick="closeModal()">×</button></div>
+  <div class="modal-b">
+    <div class="temp-pw-box">
+      <div class="tp-row"><span>이름</span><b>${esc(u.name)}</b></div>
+      <div class="tp-row"><span>아이디</span><b>${esc(u.username)}</b></div>
+      <div class="tp-row"><span>임시 비밀번호</span><b class="tp-pw" id="tpPw">${esc(temp)}</b></div>
+    </div>
+    <div class="tp-note">이 창을 닫으면 임시 비밀번호를 다시 볼 수 없습니다. 본인에게 직접 전달하세요.<br>첫 로그인 때 본인이 새 비밀번호로 바꿔야 쓸 수 있습니다.${ovDef?`<br>팀 인센티브 기본값(팀 순수익 ${OV_DEFAULT.rate}%)이 들어갔습니다.`:''}</div>
+  </div>
+  <div class="modal-f"><button class="btn btn-ghost" onclick="acctCopyTemp()">복사</button><button class="btn btn-primary" onclick="closeModal()">확인</button></div>`);
+}
+function acctCopyTemp(){
+  const el=document.getElementById('tpPw'); const t=el?el.textContent:'';
+  const p=navigator.clipboard&&navigator.clipboard.writeText ? navigator.clipboard.writeText(t) : Promise.reject();
+  p.then(()=>toast('임시 비밀번호를 복사했습니다'),()=>toast('복사하지 못했습니다. 화면을 보고 직접 전달하세요'));
+}
+
+/* ---------- 원가(매입 줄) 분리 ---------- */
+/* 본부관리자 이상: order_costs를 읽어 주문에 붙임 / 그 외: 매입 줄 없이 서버 원가 합계(costTotal)만 씀 */
+async function ocLoad(){
+  if(!canSeeCost()){ orders.forEach(o=>{ delete o.buyItems; }); return true; }
+  const r=await fetchAllRows('order_costs','orderId');
+  if(r.error){ console.error('order_costs',r.error); toast('원가 데이터를 불러오지 못했습니다: '+(srvErrMsg(r.error)||r.error.message||'')); return false; }
+  const m=new Map((r.data||[]).map(x=>[x.orderId, Array.isArray(x.buyItems)?x.buyItems:[]]));
+  orders.forEach(o=>{ o.buyItems=m.get(o.id)||[]; });
+  return true;
+}
+/* 주문 저장 뒤: 원가가 보이는 계정은 매입 줄 저장, 아니면 서버가 계산한 합계를 다시 읽음 */
+async function ocAfterSave(o, buyItems){
+  if(!o) return;
+  if(canSeeCost()){
+    const {error}=await sb.from('order_costs').upsert({orderId:o.id, buyItems}, {onConflict:'orderId'});
+    if(error){ console.error('order_costs',error); toast('매입(원가) 저장 실패: '+dbErrMsg(error), 6000); throw error; }
+    o.buyItems=buyItems;
+    o.costTotal=buyItems.reduce((s,i)=>s+(i.cost||0)*(i.qty||0),0);
+  }else{
+    delete o.buyItems;
+    const {data}=await sb.from('orders').select('id,costTotal').eq('id',o.id).maybeSingle();
+    if(data) o.costTotal=data.costTotal;
+  }
+}
+
+/* ---------- 시험 서버(스테이징) 표시 ---------- */
+window.addEventListener('DOMContentLoaded',()=>{
+  if(typeof SB_ENV==='undefined' || SB_ENV!=='staging') return;
+  const el=document.createElement('div'); el.className='env-ribbon'; el.textContent='시험 서버 (스테이징) · 실제 데이터 아님';
+  document.body.appendChild(el);
+});
 /* ============================================================
    이용 가이드 — 왼쪽 메뉴 맨 아래 [이용 가이드]
    · 로그인한 권한에서 쓸 수 있는 기능만 보여 줌 (팀원 / 매니저 · 팀관리자 / 본부관리자 / 최고관리자)
@@ -6690,10 +6975,12 @@ const GD_SECTIONS=[
 루폰스 정산관리는 주문·견적·정산과 영업팀의 근태·콜 업무를 한곳에서 처리하는 사내 전용 도구입니다. 이 가이드에는 내 권한에서 쓸 수 있는 기능만 나옵니다.
 
 ### 로그인
-- 한 번 로그인하면 직접 로그아웃할 때까지 유지됩니다. 여러 기기에서 동시에 접속해도 됩니다.
-@member - 비밀번호를 바꾸거나 잊었을 때는 관리자에게 요청합니다.
-@midmgr - 계정은 직접 가입할 수 없고 관리자가 만듭니다. 내 비밀번호 변경은 상위 관리자에게 요청합니다.
-@admin - 계정은 직접 가입할 수 없고 계정 관리에서 만듭니다. 비밀번호도 계정 관리의 [정보수정]에서 바꿉니다.
+- 아이디와 비밀번호로 로그인합니다. 한 번 로그인하면 직접 로그아웃할 때까지 유지되고, 여러 기기에서 동시에 접속해도 됩니다.
+- **처음 로그인:** 관리자에게 받은 임시 비밀번호로 로그인하면 새 비밀번호 화면이 먼저 나옵니다. 8자 이상, 영문과 숫자를 함께 넣어 정하면 바로 시작합니다.
+- **내 비밀번호 바꾸기:** 왼쪽 아래(휴대폰은 [☰ 메뉴] 맨 아래) [비밀번호 변경]에서 지금 비밀번호와 새 비밀번호를 넣습니다.
+@member - 비밀번호를 잊었으면 관리자에게 임시 비밀번호 발급을 요청합니다.
+@midmgr - 계정은 직접 가입할 수 없고 관리자가 만듭니다. 내 비밀번호를 잊었으면 상위 관리자에게 임시 비밀번호 발급을 요청합니다.
+@admin - 계정은 직접 가입할 수 없고 계정 관리에서 만듭니다. 비밀번호를 잊은 직원은 [정보수정] → [임시 비밀번호 발급]으로 새로 발급합니다. 최고관리자끼리도 서로 발급해 줄 수 있습니다.
 @member - 휴대폰에서도 열립니다. 위쪽 [☰ 메뉴]를 누르면 메뉴가 열리고, 목록은 한 건씩 요약해서 보여 줍니다. 단, 출근과 퇴근은 사무실 인터넷에서만 찍힐 수 있습니다.
 @mgr - 휴대폰에서도 열립니다. 위쪽 [☰ 메뉴]를 누르면 메뉴가 열리고, 목록은 한 건씩 요약해서 보여 줍니다. 한 달 날짜별 근태표처럼 넓은 표는 PC 화면에서만 보입니다.
 
@@ -7056,8 +7343,8 @@ const GD_SECTIONS=[
 | 완료 처리 | 완료로 바꿈. 마감 알림에서 빠짐. 다시 누르면 진행중으로 돌아감 |
 | 삭제 | 주문을 지움. 복구할 수 없음 |
 
-@staff 입금 완료된 주문은 [주문 수정]과 [삭제]가 잠겨 있습니다. 고칠 내용이 있으면 최고관리자에게 요청합니다.
-@admin 입금 완료된 주문은 최고관리자만 수정·삭제·담당자 변경을 할 수 있습니다. 수정 화면 위에 입금 완료 안내가 나옵니다.
+@staff 입금 완료된 주문은 [주문 수정], [삭제], 완료·진행중 변경이 잠겨 있습니다. 연장 처리는 할 수 있지만 기존 주문의 완료 처리는 최고관리자만 합니다. 고칠 내용이 있으면 최고관리자에게 요청합니다.
+@admin 입금 완료된 주문은 최고관리자만 수정·삭제·담당자 변경·상태 변경을 할 수 있습니다. 다른 권한이 연장 처리할 때는 새 주문만 만들어지고 기존 주문은 그대로 둡니다. 수정 화면 위에 입금 완료 안내가 나옵니다.
 
 ### 연장 처리
 연장 처리를 누르면 이전 주문 내용이 그대로 복사되고, 기간은 기존 마감일 다음 날부터 같은 일수로 잡힙니다. 기간·수량·단가만 고쳐 [연장 등록]을 누르면 새 주문으로 등록됩니다. "기존 주문을 완료 처리"가 체크돼 있으면 이전 주문은 완료로 바뀌어 알림에서 빠집니다.
@@ -7183,7 +7470,7 @@ const GD_SECTIONS=[
 ### 화면 읽는 법
 | 영역 | 보이는 내용 |
 | 조회 조건 | 집계 기준(주문일·시작일·마감일), 월별 조회 또는 기간 지정, 주문 상태(대기·진행중·기간초과·완료 — 주문 목록 탭과 같은 기준) |
-| 숫자 요약 | 기간 총 매출, 주문 건수, 건당 평균, 거래 거래처 수 |
+| 숫자 요약 | 기간 총 매출, 주문 건수, 건당 평균, 거래처 수 |
 | 월별 매출 추이 · 거래처별 매출 순위 | 거래처를 누르면 맨 아래에 그 거래처의 주문 내역이 열림 |
 | 월별 적립 정산금 | 최근 6개월의 달별 실지급 정산금 |
 | 직원별 정산 관리 | 주문 수, 매출, 정산율, 정산금, 현금 차감, 실지급액. 이름을 누르면 건별 내역이 열림 |
@@ -7223,15 +7510,17 @@ const GD_SECTIONS=[
 
 ### 계정 만들기
 1. 계정 관리에서 [+ 계정 생성]을 누릅니다.
-2. 이름, 아이디, 비밀번호, 연락처, kakao(카카오톡 ID), 권한(직급), 소속을 넣고 저장합니다.
-@admin 3. [정산율]로 그 직원의 기본 정산율을 넣습니다.
-@midmgr 3. 최고관리자에게 그 직원의 정산율 설정을 요청합니다.
+2. 이름, 아이디(영문 · 숫자), 연락처, kakao(카카오톡 ID), 권한(직급), 소속을 넣고 저장합니다.
+3. 화면에 **임시 비밀번호**가 한 번 표시됩니다. [복사]해서 본인에게 직접 전달합니다. 창을 닫으면 다시 볼 수 없습니다.
+@admin 4. [정산율]로 그 직원의 기본 정산율을 넣습니다.
+@midmgr 4. 최고관리자에게 그 직원의 정산율 설정을 요청합니다.
 
 - **만들 수 있는 권한:** 최고관리자는 모든 권한, 본부관리자는 자기 본부의 팀관리자 · 매니저 · 팀원, 팀관리자와 매니저는 자기 팀의 팀원입니다.
 - **팀 인센티브 기본값:** 팀관리자나 매니저 계정을 만들면 팀 순수익 5%가 기본으로 들어갑니다. 비율은 최고관리자가 [수당]에서 사람마다 바꿉니다.
 - **정산율:** 최고관리자가 아닌 관리자가 만든 계정은 정산율 0%로 시작합니다. 최고관리자가 정산율을 넣기 전에는 정산금이 0원으로 계산됩니다.
 - **연락처와 kakao:** 견적서의 담당자 칸에 그대로 표시됩니다.
-- **비밀번호 변경:** [정보수정]에서 새 비밀번호를 넣습니다. 비워 두면 기존 비밀번호가 유지됩니다. 비밀번호는 암호화되어 저장되므로 관리자도 지금 비밀번호를 볼 수 없습니다. 잊으면 새로 지정해 줍니다.
+- **임시 비밀번호 발급:** 비밀번호를 잊은 직원은 [정보수정] → [임시 비밀번호 발급]을 누릅니다. 발급하는 순간 기존 비밀번호는 쓸 수 없고, 그 직원이 로그인해 있던 기기도 로그아웃됩니다. 비밀번호는 서버에 암호화되어 저장되므로 관리자도 지금 비밀번호를 볼 수 없습니다.
+- **목록의 표시:** [비밀번호 변경 전]은 임시 비밀번호로 아직 첫 로그인을 하지 않은 계정, [로그인 없음 · 발급]은 로그인 계정이 아직 없는 직원입니다. 눌러서 임시 비밀번호를 발급하면 로그인할 수 있습니다.
 - **삭제 제한:** 주문 이력이 있는 계정은 삭제되지 않습니다.
 @midmgr - **소속이 없으면:** 내 소속 본부나 팀이 지정되지 않았으면 계정을 만들 수 없습니다. 최고관리자에게 소속 지정을 요청합니다.
 
@@ -7260,7 +7549,7 @@ const GD_SECTIONS=[
 아래 일은 팀원 계정으로 직접 할 수 없어 관리자에게 요청합니다. 매니저나 팀관리자가 할 수 있는 일은 그쪽에 먼저 요청하면 됩니다.
 
 | 필요한 일 | 할 수 있는 사람 |
-| 비밀번호 변경, 내 연락처·카카오톡 ID 수정 | 매니저 이상 |
+| 비밀번호를 잊음(임시 비밀번호 발급), 내 연락처·카카오톡 ID 수정 | 매니저 이상 |
 | 출퇴근 기록 수정, 외근·반차·휴가·병가 지정 | 매니저 이상 |
 | 디비 추가 배정, 디비 담당자 변경 | 매니저 이상 |
 | 하루 콜 목표 변경, 디비 자동 채움 켜기 | 매니저 이상 |
@@ -7282,7 +7571,8 @@ const GD_SECTIONS=[
 | 새 기능이나 버튼이 안 보임 | Ctrl+Shift+R로 브라우저를 강력 새로고침 |
 @staff | "DB 업데이트가 필요합니다" 같은 안내가 뜸 | 화면을 캡처해 최고관리자에게 전달 |
 @admin | "DB 업데이트가 필요합니다" 또는 "○○.sql을 다시 실행" 안내가 뜸 | 안내에 나온 SQL 파일을 Supabase에서 실행 |
-@staff | 로그인이 안 됨, 비밀번호를 잊음 | 관리자에게 비밀번호 변경을 요청 |
+@staff | 로그인이 안 됨, 비밀번호를 잊음 | 관리자에게 임시 비밀번호 발급을 요청 |
+| 갑자기 로그인 화면으로 돌아감 | 관리자가 임시 비밀번호를 발급했거나 로그인이 만료된 경우. 다시 로그인 |
 @member | 출근이 찍히지 않음 | 사무실 인터넷에 연결됐는지 확인. 휴대폰 데이터나 집에서는 찍히지 않음 |
 @member | 출근이나 퇴근을 빠뜨림 | 관리자에게 기록 수정을 요청 |
 @mgr | 팀원이 출근을 찍을 수 없음 | 사무실 인터넷에 연결됐는지 확인. 사무실 IP가 바뀌었으면 최고관리자가 출퇴근 [설정]에서 다시 등록 |
@@ -7623,7 +7913,7 @@ function renderUsers(){
     <div class="card-b flush">
     <table><thead><tr><th>이름</th><th>아이디</th><th>권한</th><th>소속</th><th>연락처</th><th>kakao</th><th class="num">정산율</th><th>관리자 수당</th><th class="num">등록 주문</th><th style="width:230px"></th></tr></thead><tbody>
     ${list.map(u=>`<tr>
-      <td><b>${esc(u.name)}</b></td><td>${esc(u.username)}</td>
+      <td><b>${esc(u.name)}</b></td><td>${esc(u.username)}${acctBadge(u)}</td>
       <td>${rolePill(u.role)}</td>
       <td>${u.role==='admin'?'<span style="color:var(--muted)">전사</span>':(orgLabel(u)?esc(orgLabel(u)):'<span style="color:var(--amber);font-weight:600">미배정</span>')}</td>
       <td>${u.phone?esc(u.phone):'<span style="color:var(--muted)">미등록</span>'}</td>
@@ -7758,8 +8048,8 @@ function userForm(uid){
   <div class="modal-b">
     <div class="field"><label>이름 <span class="req">*</span></label><input id="f_uname" value="${esc(u.name)}"></div>
     <div class="field-row">
-      <div class="field"><label>아이디 <span class="req">*</span></label><input id="f_uid" value="${esc(u.username)}" ${uid?'disabled':''}></div>
-      <div class="field"><label>비밀번호 ${uid?'<span style="font-weight:400;color:var(--muted)">(변경 시에만 입력)</span>':'<span class="req">*</span>'}</label><input id="f_upw" type="password" placeholder="${uid?'변경하지 않으려면 비워두세요':''}"></div>
+      <div class="field"><label>아이디 <span class="req">*</span></label><input id="f_uid" value="${esc(u.username)}" ${uid?'disabled':''} maxlength="40" placeholder="영문 · 숫자 (예: kim01)" autocomplete="off"></div>
+      <div class="field"><label>비밀번호</label>${acctPwCell(u, uid)}</div>
     </div>
     <div class="field-row">
       <div class="field"><label>연락처</label><input id="f_uphone" value="${esc(u.phone||'')}" placeholder="010-0000-0000"></div>
@@ -7808,7 +8098,6 @@ async function saveUser(uid){
   if(uid && !canManageUser(target)){ toast('이 계정을 수정할 권한이 없습니다'); return; }
   const name=document.getElementById('f_uname').value.trim();
   const id2=document.getElementById('f_uid').value.trim();
-  const pw=document.getElementById('f_upw').value;
   const phone=document.getElementById('f_uphone').value.trim();
   const kakao=document.getElementById('f_ukakao').value.trim();
   let role=document.getElementById('f_urole').value;
@@ -7839,17 +8128,19 @@ async function saveUser(uid){
   try{
     if(uid){
       const patch={...data};
-      if(pw) patch.pw=pw;
       await dbUpd('users',uid,patch);
-      delete patch.pw;   // 비밀번호는 화면 데이터에 두지 않음
       Object.assign(target,patch);
       toast('계정 정보를 수정했습니다'+(ovDef?` · 팀 인센티브 기본값(팀 순수익 ${OV_DEFAULT.rate}%) 적용`:''), ovDef?4000:undefined);
     }else{
-      if(!id2||!pw){ toast('아이디와 비밀번호를 입력하세요'); return; }
-      if(users.some(u=>u.username===id2)){ toast('이미 사용 중인 아이디입니다'); return; }
-      const row=await dbInsUser({username:id2, pw, rate:0, ...data});
-      users.push(row);
-      toast('계정을 생성했습니다'+(ovDef?` · 팀 인센티브 기본값(팀 순수익 ${OV_DEFAULT.rate}%) 적용`:''), ovDef?4000:undefined);
+      if(!id2){ toast('아이디를 입력하세요'); return; }
+      if(!USERNAME_RE.test(id2)||id2.length>40){ toast('아이디는 영문 · 숫자 · 마침표(.) · 밑줄(_) · 하이픈(-)으로 정하세요', 4000); return; }
+      if(users.some(u=>String(u.username).toLowerCase()===id2.toLowerCase())){ toast('이미 사용 중인 아이디입니다'); return; }
+      const res=await acctCall({action:'create', user:{username:id2, ...data}});
+      if(!res||!res.user) return;
+      users.push(stripPw(res.user));
+      closeModal(); applyRoleUI(); renderUsers();
+      acctShowTemp(res.user, res.tempPassword, true, ovDef);
+      return;
     }
   }catch(e){ return; }
   closeModal(); applyRoleUI(); renderUsers();
@@ -7858,8 +8149,8 @@ async function delUser(id){
   const t=userOf(id);
   if(!t||id===currentUser.id||!canManageUser(t)){ toast('이 계정을 삭제할 권한이 없습니다'); return; }
   if(orders.some(o=>o.userId===id)){ toast('주문 이력이 있는 계정은 삭제할 수 없습니다'); return; }
-  if(!confirm('이 계정을 삭제할까요?')) return;
-  try{ await dbDel('users',id); }catch(e){ return; }
+  if(!confirm('이 계정을 삭제할까요?\n로그인 계정도 함께 지워집니다.')) return;
+  if(!await acctCall({action:'delete', userId:id})) return;
   users=users.filter(u=>u.id!==id); renderUsers(); toast('삭제했습니다');
 }
 </script>
