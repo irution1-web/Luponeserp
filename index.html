@@ -1209,7 +1209,7 @@ function startDeadlineReminder(){
   try{ ldRcStart(); ldFillStart(); }catch(e){}
   if(reminderTimer) clearInterval(reminderTimer);
   // 1) 그날 첫 로그인 알림
-  if(!remindDone('login')){ markRemind('login'); showDeadlinePopup('오늘의 마감 확인'); }
+  if(!amAdmin() && !remindDone('login')){ markRemind('login'); showDeadlinePopup('오늘의 마감 확인'); }
   // 2) 오후 2시/5시/6시 재확인 (1분마다 시각 체크)
   reminderTimer=setInterval(checkReminderSlots, 60*1000);
   checkReminderSlots();
@@ -1224,7 +1224,7 @@ function checkReminderSlots(){
   }
   lastDateStr=ds;
   for(const rh of REMIND_HOURS){
-    if(h>=rh && !remindDone('h'+rh)){
+    if(!amAdmin() && h>=rh && !remindDone('h'+rh)){
       markRemind('h'+rh);
       // 이미 다른 팝업이 열려있으면 닫고 알림 표시
       showDeadlinePopup(`${rh-12}시 마감 재확인`, true);
