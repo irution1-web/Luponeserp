@@ -975,8 +975,8 @@ button.acct-badge{cursor:pointer;text-decoration:underline}
 /* ============================================================
    데이터 (브라우저 메모리 저장 — 새로고침 시 초기화)
 ============================================================ */
-Object.defineProperty(window,'today',{get(){ const d=new Date(); d.setHours(0,0,0,0); return d; }});
-function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); } // 로컬 기준 날짜 문자열 (UTC 변환 X)
+Object.defineProperty(window,'today',{get(){ return new Date(kst(new Date().toISOString()).date+'T00:00:00'); }});
+function ymd(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); } // 달력 날짜(로컬 자정 기준 Date) → 'YYYY-MM-DD' (UTC 변환 X)
 function dstr(offset){ const d=new Date(today); d.setDate(d.getDate()+offset); return ymd(d); }
 
 /* ============================================================
@@ -1202,7 +1202,7 @@ async function doLogin(){
 ============================================================ */
 const REMIND_HOURS=[14,17,18];
 let reminderTimer=null;
-function remindKey(slot){ return `lufons_remind_${currentUser?.id}_${ymd(new Date())}_${slot}`; }
+function remindKey(slot){ return `lufons_remind_${currentUser?.id}_${ymd(today)}_${slot}`; }
 function remindDone(slot){ try{ return localStorage.getItem(remindKey(slot))==='1'; }catch(e){ return false; } }
 function markRemind(slot){ try{ localStorage.setItem(remindKey(slot),'1'); }catch(e){} }
 function startDeadlineReminder(){
@@ -1217,8 +1217,8 @@ function startDeadlineReminder(){
 let lastDateStr=null;
 function checkReminderSlots(){
   if(!currentUser) return;
-  const now=new Date(); const h=now.getHours();
-  const ds=ymd(now);
+  const k=kst(new Date().toISOString()); const h=parseInt(k.hm,10);
+  const ds=k.date;
   if(lastDateStr && lastDateStr!==ds){ // 날짜가 바뀜 → 현재 화면 다시 그리기
     lastDateStr=ds; try{ renderBell(); go(currentPage, null, true); }catch(e){}
   }
@@ -1497,7 +1497,7 @@ function renderDashboard(){
       <div class="card-h"><h3>최근 주문</h3><button class="link" onclick="go('orderNew')">+ 주문 등록</button></div>
       <div class="card-b flush">
         ${recent.length ? `<table><thead><tr><th>등록일</th><th>거래처</th><th class="num">금액</th><th>상태</th></tr></thead><tbody>
-          ${recent.map(o=>`<tr><td>${o.date}</td><td><b>${esc(clientOf(o.clientId)?.name||'-')}</b></td><td class="num">${wonS(orderTotal(o))}</td><td><span class="status-pill ${o.status==='완료'?'st-done':'st-ing'}">${o.status}</span></td></tr>`).join('')}
+          ${recent.map(o=>`<tr><td>${o.date}</td><td><b>${esc(clientOf(o.clientId)?.name||'-')}</b></td><td class="num">${wonS(orderTotal(o))}</td><td>${statePill(o)}</td></tr>`).join('')}
         </tbody></table>` : '<div class="empty">등록된 주문이 없습니다</div>'}
       </div>
     </div>
@@ -2655,7 +2655,7 @@ function renderQuote(orderId){
       <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis" title="${esc(o.items.map(i=>i.name).join(', '))}">${esc(o.items[0].name)}${o.items.length>1?` 외 ${o.items.length-1}건`:''}</td>
       <td class="num"><b>${wonS(grand)}</b></td>
       <td>${esc(userOf(o.userId)?.name||'-')}</td>
-      <td><span class="status-pill ${o.status==='완료'?'st-done':'st-ing'}">${o.status}</span></td>
+      <td>${statePill(o)}</td>
       <td style="text-align:right"><button class="mini-btn blue" onclick="event.stopPropagation();go('quote',${o.id})">견적서 보기</button></td>
     </tr>`;
   }).join('')}
@@ -3430,7 +3430,7 @@ function settleDetail(userId){
         :`<button class="mini-btn" onclick="cashForm(${o.id})" title="현금 수령으로 전환">계좌</button>`}
     </td>
     <td class="num" style="font-weight:800;${isCash(o)?'color:var(--stamp)':'color:var(--primary)'}">${isCash(o)?'−'+wonS(orderCashDue(o)):wonS(orderSettle(o))}</td>
-    <td><span class="status-pill ${o.status==='완료'?'st-done':'st-ing'}">${o.status}</span></td>
+    <td>${statePill(o)}</td>
     <td style="text-align:center" onclick="event.stopPropagation()">${amAdmin()
       ?`<input type="checkbox" style="width:17px;height:17px;cursor:pointer" ${o.paid?'checked':''} onclick="event.preventDefault();confirmPaid(${o.id},${o.paid?'false':'true'})">`
       :`<input type="checkbox" class="paid-lock" style="width:17px;height:17px;cursor:not-allowed" ${o.paid?'checked':''} disabled title="입금 확인은 최고관리자만 할 수 있습니다">`}</td>
@@ -3734,7 +3734,7 @@ function erpDetail(cid){
     <td>${esc(o.items[0].name)}${o.items.length>1?` 외 ${o.items.length-1}건`:''}</td>
     <td class="num"><b>${wonS(orderTotal(o))}</b></td>
     <td style="font-size:12px;color:var(--muted)">${o.startDate} ~ ${o.dueDate}</td>
-    <td><span class="status-pill ${o.status==='완료'?'st-done':'st-ing'}">${o.status}</span></td>
+    <td>${statePill(o)}</td>
     <td>${esc(userOf(o.userId)?.name||'-')}</td>
     <td style="text-align:right"><button class="mini-btn blue" onclick="go('quote',${o.id})">견적서</button></td>
   </tr>`).join('')}
@@ -4865,11 +4865,12 @@ async function ldLoadBatches(){
 }
 /* 콜 기록: 보이는 직원 (소속 · 직원 필터) */
 const ldFeedTeamOk = u => ldFeedTeam==='all' || (ldFeedTeam==='none' ? !u.teamId : String(u.teamId)===String(ldFeedTeam));
+const ldFeedAdmins = () => scopeUsers().filter(u=>u.role==='admin');   // 최고관리자(전사) 콜은 소속 필터와 무관하게 항상 포함
 function ldFeedUsers(){
   if(!isMgr()) return [currentUser.id];
   if(ldFeedUser!=='all'){ const id=parseInt(ldFeedUser); return inScope(id)?[id]:[]; }
   if(ldFeedTeam==='all') return [...scopeIds()];
-  return ldStaff().filter(ldFeedTeamOk).map(u=>u.id);
+  return [...new Set([...ldStaff().filter(ldFeedTeamOk).map(u=>u.id), ...ldFeedAdmins().map(u=>u.id)])];
 }
 function ldFeedTeams(){   // 내 범위에 있는 팀 (2개 이상일 때만 소속 필터를 보여 줌)
   const m=new Map(); let none=false;
@@ -5086,7 +5087,7 @@ function ldCallsHtml(){
   const by=uid=>f.byUser.find(x=>x.userId===uid)||{total:0, st:{}};
   const staffIds=new Set(ldStaff().map(u=>u.id));
   const staff=mgr?ldStaff().filter(u=>ldFeedTeamOk(u)&&(ldFeedUser==='all'||String(u.id)===String(ldFeedUser)))
-    .concat(ldFeedUser==='all'&&ldFeedTeam==='all' ? f.byUser.filter(x=>x.total>0&&!staffIds.has(x.userId)).map(x=>userOf(x.userId)).filter(Boolean) : []):[];   // 최고관리자 콜도 표에 (총계와 맞게)
+    .concat(ldFeedUser==='all' ? f.byUser.filter(x=>x.total>0&&!staffIds.has(x.userId)).map(x=>userOf(x.userId)).filter(Boolean) : []):[];   // 관리자(전사) 콜도 소속 필터와 무관하게 표에 (총계와 맞게)
   const teams=mgr?ldFeedTeams():[];
   const range=one?dayLabel(from):`${dayLabel(from)} ~ ${dayLabel(to)}`;
   const goalOf=u=>{ let g=0; for(let d=from; d<=to; d=addDays(d,1)) if(!isWeekend(d)) g+=goalFor(u.id,d)||0; return g; };
